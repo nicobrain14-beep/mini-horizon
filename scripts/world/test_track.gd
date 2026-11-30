@@ -38,6 +38,10 @@ func _ready() -> void:
 	_build_sun()
 	_build_ground()
 	_build_blocks()
+	var link := MapLink.new()                                            # the car's place on the map (track origin = festival)
+	link.car_path = NodePath("../Car")
+	add_child(link)
+	add_child(preload("res://scenes/ui/minimap.tscn").instantiate())     # minimap, bottom left
 	add_child(preload("res://scenes/ui/world_map.tscn").instantiate())   # M opens the map of Valle Alto
 
 

@@ -3,6 +3,7 @@ extends Node
 ## For automated checks, after "--" on the command line:
 ##   --select=<event id>   pick an event      --route   set the GPS route to it
 ##   --zoom=<px per m>     zoom on it          --shot=<path.png>   save a screenshot after a moment and quit
+##   --minimap             show the driving minimap instead of the map screen
 
 @export var player_position: Vector2 = Vector2(-350.0, 250.0)
 @export var player_heading_deg: float = 60.0
@@ -14,7 +15,12 @@ func _ready() -> void:
 	var map: WorldMap = preload("res://scenes/ui/world_map.tscn").instantiate()
 	map.pause_game = false
 	add_child(map)
-	map.open()
+	var opts_early := OS.get_cmdline_user_args()
+	if "--minimap" in opts_early:
+		add_child(preload("res://scenes/ui/minimap.tscn").instantiate())
+		MapData.player_speed = 12.0
+	else:
+		map.open()
 	var opts := {}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)

@@ -5,6 +5,7 @@ extends Node
 ## Data comes from assets/world/*.json, written by the tools in tools/world/.
 
 signal waypoint_changed
+signal waypoint_reached
 signal selection_changed(event_id: String)
 
 const WORLD_SIZE: float = 8000.0
@@ -23,12 +24,17 @@ const TYPES: Dictionary = {
 	"exploracion": {"name": "Exploración", "color": Color(0.95, 0.36, 0.66), "shape": "square"},
 	"festival": {"name": "Festival", "color": Color(1.0, 1.0, 1.0), "shape": "ring"},
 }
+## GPS: how far off the route counts as a detour (the route is worked out again), how close counts as there.
+const REROUTE_DISTANCE: float = 45.0
+const ARRIVE_DISTANCE: float = 30.0
+const REROUTE_CHECK_SECONDS: float = 1.0
 const TYPE_ORDER: Array[String] = ["historia", "asfalto", "tierra", "desafio", "especial", "exploracion", "festival"]
 
 var events: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
 var player_position: Vector2 = Vector2(-350.0, 250.0)     ## world x, z; the game updates it
 var player_heading: float = 0.0                            ## radians, 0 = north (-z), clockwise
+var player_speed: float = 0.0                              ## m/s (the minimap zooms out with it)
 var selected_event: String = ""
 var has_waypoint: bool = false
 var waypoint: Vector2 = Vector2.ZERO
@@ -39,6 +45,7 @@ var route_length: float = 0.0
 var _zone_image: Image
 var _zone_names: Dictionary = {}                           # raster index -> "Zone, City"
 var _graph: RoadGraph
+var _check_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -46,6 +53,28 @@ func _ready() -> void:
 	_add_action(&"map", KEY_M, JOY_BUTTON_BACK)
 	_load_events()
 	_load_zones()
+
+
+## The GPS follows the player: it works the route out again after a detour, and clears it on arrival.
+func _process(delta: float) -> void:
+	if not has_waypoint:
+		return
+	_check_timer -= delta
+	if _check_timer > 0.0:
+		return
+	_check_timer = REROUTE_CHECK_SECONDS
+	if player_position.distance_to(waypoint) < ARRIVE_DISTANCE:
+		clear_waypoint()
+		waypoint_reached.emit()
+	elif route.size() >= 2 and _distance_to_route(player_position) > REROUTE_DISTANCE:
+		set_waypoint(waypoint, waypoint_event)
+
+
+func _distance_to_route(p: Vector2) -> float:
+	var best := INF
+	for k in route.size() - 1:
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, route[k], route[k + 1])))
+	return best
 
 
 func _add_action(action: StringName, key: Key, joy_button: JoyButton) -> void:

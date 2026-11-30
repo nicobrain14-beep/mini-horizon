@@ -241,9 +241,9 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 ### Implementación (orden)
 1. `MapData` (Autoload): lista de eventos con posición, tipo, color, estado (bloqueado/disponible/completado). — Hecho (`scripts/autoload/map_data.gd`).
 2. Herramienta @tool que genera la textura del mapa desde arriba. — Hecho con scripts de Python: `tools/world/paint_atlas.py` (estilo atlas, el del mapa M) y `paint_map.py` (satélite); zonas con nombre en `build_zones.py`.
-3. Minimapa en el HUD.
+3. Minimapa en el HUD. — Hecho (`scenes/ui/minimap.tscn`): redondo, gira con el carro, ruta GPS, distancia, destino pegado al borde, nombre de la zona al entrar.
 4. Mapa completo con zoom, leyenda, filtros y tarjetas. — Hecho (`scenes/ui/world_map.tscn`): lista de misiones a la derecha, estilo GTA V; prueba en `scenes/levels/map_test.tscn`.
-5. Waypoints + GPS con A*. — Hecho (`scripts/world/road_graph.gd`); falta recalcular al desviarse cuando exista el mundo jugable.
+5. Waypoints + GPS con A*. — Hecho (`scripts/world/road_graph.gd`); recalcula la ruta al desviarse y la quita al llegar (`MapData`).
 6. Niebla de mapa y viaje rápido.
 
 ## Misiones y carreras (100 ideas)
