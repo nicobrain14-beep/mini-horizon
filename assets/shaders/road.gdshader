@@ -13,7 +13,7 @@ uniform sampler2D cobble_albedo : source_color, filter_linear_mipmap_anisotropic
 uniform sampler2D cobble_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cobble_arm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float asphalt_scale = 0.22;        // texture repeats per metre
-uniform float cobble_scale = 0.33;
+uniform float cobble_scale = 0.62;
 uniform vec3 white_paint : source_color = vec3(0.88, 0.88, 0.85);
 uniform vec3 yellow_paint : source_color = vec3(0.92, 0.7, 0.16);
 uniform float asphalt_tint = 0.9;

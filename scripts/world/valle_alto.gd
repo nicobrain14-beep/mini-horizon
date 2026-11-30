@@ -44,6 +44,7 @@ func _ready() -> void:
 	_build_sun()
 	_build_terrain()
 	_build_meshes()
+	_build_town()
 	_build_sea()
 	_spawn_player()
 
@@ -244,6 +245,13 @@ func _water_material() -> ShaderMaterial:
 		tex.noise = noise
 		m.set_shader_parameter(p, tex)
 	return m
+
+
+func _build_town() -> void:
+	var town := TownBuilder.new()
+	town.name = "Town"
+	add_child(town)
+	town.build(info.get("houses", []))
 
 
 func _build_sea() -> void:

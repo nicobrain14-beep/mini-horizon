@@ -43,7 +43,7 @@ H4 = np.fromfile(os.path.join(W, 'height_roads.bin'), '<f4').reshape(N, N)
 def bilinear(grid, x, z):
     fx = np.clip((np.asarray(x, np.float64) + SIZE / 2) / CELL, 0, N - 1.0001); fz = np.clip((np.asarray(z, np.float64) + SIZE / 2) / CELL, 0, N - 1.0001)
     ix, iz = fx.astype(int), fz.astype(int); tx, tz = fx - ix, fz - iz
-    g = grid.astype(np.float32)
+    g = grid if grid.dtype == np.float32 else grid.astype(np.float32)
     return (g[iz, ix] * (1 - tx) + g[iz, ix + 1] * tx) * (1 - tz) + (g[iz + 1, ix] * (1 - tx) + g[iz + 1, ix + 1] * tx) * tz
 
 # ---------------------------------------------------------------- terrain heights at 2 m
@@ -223,7 +223,67 @@ for r in R['roads']:
         if best is None or d[i] < best[0]: best = (d[i], P, i)
 _, P, i = best; j = min(i + 1, len(P) - 1); k = max(i - 1, 0)
 heading = math.atan2(P[j][0] - P[k][0], -(P[j][2] - P[k][2]))
-json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK,
+# ---------------------------------------------------------------- houses and walkways (towns)
+# Row houses along town streets, the way Mexican towns are built: facades side by side on the sidewalk,
+# 6-12 m wide, one or two floors, painted walls; corners kept clear at crossings; never on a road or in water.
+rng = np.random.default_rng(21)
+road_px = np.asarray(Image.fromarray(shoulder.astype(np.uint8) * 255))         # paved roads + 1.5 m, 2 m pixels
+def on_road(x, z):
+    j = int((x - AREA['x0']) / AREA['spacing']); i = int((z - AREA['z0']) / AREA['spacing'])
+    return not (0 <= i < NA and 0 <= j < NA) or road_px[i, j] > 0
+WATER_F = C['water'].astype(np.float32)
+def on_water(x, z): return float(bilinear(WATER_F, x, z)) > 0.2
+colonial_m = C['colonial'].astype(np.float32)
+houses = []; HH = {}
+def free_spot(x, z, r):
+    kx, kz = int(x // 20), int(z // 20)
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            for (qx, qz, qr) in HH.get((kx + i, kz + j), ()):
+                if math.hypot(qx - x, qz - z) < (r + qr) * 0.72: return False
+    return True
+walkways = []
+for ri, r in enumerate(R['roads']):
+    if r['kind'] not in TOWN: continue
+    P = np.array(r['pts'], np.float64)
+    ok = np.array([inside(p[0], p[2]) for p in P])
+    if ok.sum() < 3: continue
+    hw = r['hw']
+    t = np.gradient(P[:, [0, 2]], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6); nrm = np.stack([-t[:, 1], t[:, 0]], 1)
+    jd = np.array([junction_dist(p[0], p[2]) for p in P])
+    colonial = float(bilinear(colonial_m, P[len(P) // 2][0], P[len(P) // 2][2])) > 0.4
+    for side in (-1.0, 1.0):
+        # the sidewalk's middle line, for people to walk on
+        cur = []
+        for i in range(len(P)):
+            if ok[i] and jd[i] > hw + 5.0:
+                x, z = P[i][0] + nrm[i][0] * side * (hw + 1.2), P[i][2] + nrm[i][1] * side * (hw + 1.2)
+                cur.append([round(float(x), 2), round(float(terrain_h(x, z)) + LIFT + 0.17, 2), round(float(z), 2)])
+            elif len(cur) > 3: walkways.append(cur[::2]); cur = []
+            else: cur = []
+        if len(cur) > 3: walkways.append(cur[::2])
+        # houses, facade on the sidewalk
+        i = 2
+        while i < len(P) - 2:
+            w = rng.uniform(6.0, 12.0); d = rng.uniform(9.0, 15.0)
+            step = max(int(w / 4.0), 1)
+            if not ok[i] or jd[i] < hw + 9.0: i += 1; continue
+            if rng.random() < 0.06: i += step; continue                    # an empty lot now and then
+            cx = P[i][0] + nrm[i][0] * side * (hw + 2.5 + d / 2); cz = P[i][2] + nrm[i][1] * side * (hw + 2.5 + d / 2)
+            ang = math.atan2(t[i][0], t[i][1])
+            ca, sa = math.cos(ang), math.sin(ang)
+            corners = [(cx + sa * a * w / 2 + ca * b * d / 2, cz + ca * a * w / 2 - sa * b * d / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]   # w along the street, d deep
+            if any(on_road(*c) or on_water(*c) for c in corners) or not free_spot(cx, cz, max(w, d) / 2): i += step; continue
+            hs = [float(terrain_h(*c)) for c in corners]
+            if max(hs) - min(hs) > 4.0: i += step; continue                    # too steep for a house
+            floors = 1 if rng.random() < (0.55 if colonial else 0.75) else 2
+            palette = [0, 1, 2, 3, 4, 5, 6] if colonial else [4, 4, 3, 3, 2, 0, 6]
+            houses.append([round(cx, 2), round(cz, 2), round(w, 2), round(d, 2), round(ang, 4), round(min(hs) - 0.4, 2),
+                           round(max(hs) - min(hs) + 0.4 + floors * 3.1 + 0.6, 2), int(palette[rng.integers(len(palette))]), floors])
+            HH.setdefault((int(cx // 20), int(cz // 20)), []).append((cx, cz, max(w, d) / 2))
+            i += step
+log('houses', len(houses), 'walkways', len(walkways))
+json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK, houses=houses, walkways=walkways,
                spawn=dict(x=round(float(P[i][0]), 2), y=round(float(terrain_h(P[i][0], P[i][2])) + 1.2, 2), z=round(float(P[i][2]), 2), heading=round(heading, 4)),
                meshes=index), open(os.path.join(OUT, 'area_a.json'), 'w'), indent=1)
 log('meshes', len(index), 'blocks', round(len(blob) / 1e6, 1), 'MB')
