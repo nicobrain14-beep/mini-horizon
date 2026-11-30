@@ -130,49 +130,66 @@ dry *= (1 - 0.55 * np.clip(shrub, 0, 1))[..., None]                         # sc
 img = blend(img, dry, M['semidesert'] * 0.85)
 img = blend(img, meadow * 0.55, M['semidesert'] * np.clip((n1 - 0.55) * 4, 0, 1) * 0.6)   # darker scrub patches
 del dry, shrub
-img = blend(img, tex('cracked_red_ground', 140, (88, 70, 60), 0.7), M['ash'] * 0.8)
+img = blend(img, tex('cracked_red_ground', 140, (84, 76, 70), 0.7), M['ash'] * 0.9)
 img = blend(img, tex('rocky_terrain_02', 160, (122, 108, 94), 0.9, contrast=1.7) * tex('aerial_rocks_02', 420, (128, 128, 128), 0.6, contrast=1.4) / 0.5, M['rock'])
 img = blend(img, tex('snow_field_aerial', 180, (214, 220, 228), 0.55), M['snow'])
 img = blend(img, tex('aerial_beach_01', 80, (222, 206, 164), 0.6), M['beach'])
 img = blend(img, tex('aerial_mud_1', 60, (96, 92, 66), 0.6), M['mud'] * 0.4)
 city = np.clip(M['metro'] * 1.0 + M['colonial'] * 0.95 + M['mini'] * 0.85, 0, 1)
 rag = 0.42 + 0.3 * (n1 - 0.5) + 0.25 * (blur(rng.random((PX, PX)).astype(np.float32), 6, 2) - 0.5) * 4
-city = np.clip((city - rag) * 9, 0, 1)                                        # ragged edge instead of a soft oval
-img = blend(img, tex('aerial_asphalt_01', 70, (212, 212, 208), 0.4), city * 0.92)
+city_raw = city
+city = np.clip((city_raw - rag) * 9, 0, 1)                                    # ragged edge instead of a soft oval
+city_soft = np.clip((city_raw - rag + 0.12) * 3.2, 0, 1)                      # the edge dissolves into the country
+greenery = np.clip((n1 - 0.5) * 3, 0, 1) * 0.55 + np.clip((n2 - 0.7) * 4, 0, 1) * 0.4   # yards, parks, empty lots
+lots = Image.new('L', (PX, PX), 0); lotd = ImageDraw.Draw(lots)
+for r in R['roads']:
+    if r['kind'] in ('street', 'calle', 'avenue'):
+        lotd.line([((p[0] + SIZE / 2) / MPP, (p[2] + SIZE / 2) / MPP) for p in r['pts']], fill=255, width=int((2 * r['hw'] + 30) / MPP), joint='curve')
+lots = blur(np.asarray(lots, np.float32) / 255, 1, 2)
+img = blend(img, meadow, lots * 0.85)                                          # yards are grass, not forest
+img = blend(img, tex('aerial_asphalt_01', 70, (190, 190, 186), 0.4), lots * 0.7 * (1 - 0.6 * greenery))
+near_city = blur(np.clip(city_raw * 1.4, 0, 1), 110, 2)                       # loose houses around towns
 log('biomes')
 # relief: north-west light and ambient occlusion
 HSb = blur(HS, 1, 1)
-gz, gx = np.gradient(HSb, MPP)
+gz, gx = np.gradient(HSb * 2.2, MPP)                                          # vertical exaggeration for gentle hills
 nx, ny, nz = -gx, np.ones_like(H), -gz; nl = np.sqrt(nx * nx + ny * ny + nz * nz)
-shade = np.clip((nx * -0.55 + ny * 0.62 + nz * -0.55) / nl, 0, 1) / 0.62
-ao = np.clip(1 + (HSb - blur(HSb, 6)) * 0.02, 0.72, 1.15)
-img *= np.minimum((0.42 + 0.72 * shade) * ao, 1.12)[..., None]
+Lv = np.array([-0.5, 0.72, -0.5]); Lv /= np.linalg.norm(Lv)                    # sun from the north-west
+shade = np.clip((nx * Lv[0] + ny * Lv[1] + nz * Lv[2]) / nl, 0, 1) / Lv[1]     # 1 on flat ground
+del gz, gx, nx, nz, nl
+lr1 = HSb - blur(HSb, 18); lr2 = HSb - blur(HSb, 90)                           # local relief: ridges light, valleys dark
+ao = np.clip(1 + lr1 * 0.016 + lr2 * 0.0045, 0.6, 1.2)
+img *= np.clip((0.28 + 0.72 * shade) * ao, 0.22, 1.08)[..., None]
+del lr1, lr2, ao, shade
+lum_ = img.mean(-1, keepdims=True); img = np.clip(lum_ + (img - lum_) * 1.12, 0, 1)   # a little richer colour
 log('relief')
 # water
 wat = M['water'] > 0.5
-landblur = blur((M['water'] < 0.5).astype(np.float32), 24, 2)
-depth = np.clip(1 - landblur * 3.0, 0, 1)
-ripple = (1.0 + 0.06 * blur(rng.random((PX, PX)).astype(np.float32) - 0.5, 3, 2) * 8)[..., None] * np.ones(3, np.float32)
-deepc = np.array([18, 44, 78], np.float32) / 255; shal = np.array([52, 140, 150], np.float32) / 255
-wcol = ripple / ripple.mean((0, 1)) * (shal * (1 - depth[..., None]) + deepc * depth[..., None])
 inland = (M['lake'] > 0.35) | (DR < 0)
-wcol = np.where((inland & (H > 0.4))[..., None], np.array([44, 108, 130], np.float32) / 255 * (ripple / ripple.mean((0, 1))), wcol)
-img = np.where(wat[..., None], wcol, img)
-shore = wat & (blur((~wat).astype(np.float32), 2, 1) > 0.05)
-img = np.where(shore[..., None], img * 0.45 + np.array([0.86, 0.91, 0.92]) * 0.55, img)
+sea_d = np.clip(-H, 0, 80)
+lake_d = np.clip((1 - blur((M['water'] < 0.5).astype(np.float32), 70, 2)) * 34, 0, 40)
+dep = np.where(inland & (H > 0.4), lake_d, sea_d) * (0.5 + 1.0 * n2) + 3.0 * (n1 - 0.5)
+stops = [(0, (156, 208, 188)), (2.5, (72, 172, 174)), (7, (34, 114, 146)), (16, (20, 68, 110)), (35, (13, 40, 72)), (80, (10, 30, 58))]
+wcol = np.stack([np.interp(dep, [a for a, _ in stops], [c[k] / 255 for _, c in stops]) for k in range(3)], -1).astype(np.float32)
+wcol = np.where((inland & (H > 0.4))[..., None], wcol * np.array([0.82, 0.98, 0.9], np.float32), wcol)   # the lake: greener
+ripple = (1.0 + 0.05 * blur(rng.random((PX, PX)).astype(np.float32) - 0.5, 3, 2) * 8) * (0.94 + 0.12 * n2)
+img = np.where(wat[..., None], wcol * ripple[..., None], img)
+del wcol, ripple, sea_d, lake_d, dep
+surf = wat & (blur((~wat).astype(np.float32), 2, 1) > 0.05) & (blur(M['beach'], 4, 1) > 0.15)   # surf only on beaches
+img = np.where(surf[..., None], img * 0.6 + np.array([0.9, 0.94, 0.94]) * 0.4, img)
 img = np.clip(img, 0, 1)
 log('water')
 
 # ---------------------------------------------------------------- buildings and roads (vector drawing)
 base = Image.fromarray((img * 255).astype(np.uint8), 'RGB')
-del img, ripple, wcol
+del img
 def mp(x, z): return ((x + SIZE / 2) / MPP, (z + SIZE / 2) / MPP)
 CITIES = D['cities']
 mmask, cmask, nmask = M['metro'], M['colonial'], M['mini']
 shadow = Image.new('RGBA', (PX, PX), (0, 0, 0, 0)); sdraw = ImageDraw.Draw(shadow)
 roofs = Image.new('RGBA', (PX, PX), (0, 0, 0, 0)); rdraw = ImageDraw.Draw(roofs)
 ROOF_METRO = [(232, 232, 228), (214, 216, 218), (196, 198, 200), (240, 238, 232), (176, 180, 184), (222, 214, 200)]
-ROOF_COLONIAL = [(184, 96, 64), (196, 112, 76), (170, 84, 58), (226, 214, 196), (200, 120, 80)]
+ROOF_COLONIAL = [(168, 100, 76), (182, 120, 90), (150, 94, 72), (214, 206, 192), (196, 190, 180), (176, 130, 100), (228, 224, 214)]
 ROOF_MINI = [(206, 200, 188), (184, 104, 70), (222, 220, 212), (150, 156, 162), (200, 176, 140)]
 mx, mz = CITIES['ciudad']['x'], CITIES['ciudad']['z']
 for r in R['roads']:
@@ -182,11 +199,16 @@ for r in R['roads']:
         x, z = P[i]; px_, pz_ = int((x + SIZE / 2) / MPP), int((z + SIZE / 2) / MPP)
         if not (0 <= px_ < PX and 0 <= pz_ < PX): continue
         m_, c_, n_ = mmask[pz_, px_], cmask[pz_, px_], nmask[pz_, px_]
-        if city[pz_, px_] < 0.5: continue
+        cv = max(city_soft[pz_, px_], 0.55 * lots[pz_, px_])                  # suburbs along the roads: sparser
+        if cv < 0.05 or rng.random() > cv ** 1.3: continue
         if n2[pz_, px_] > 0.78 and m_ > 0.5: continue                      # parks
         d = P[i + 1] - P[i - 1]; d /= max(np.linalg.norm(d), 1e-6); nrm = np.array([-d[1], d[0]])
         for side in (-1, 1):
-            if rng.random() < 0.05: continue
+            if rng.random() < 0.12:                                          # a tree instead of a house
+                tc = np.array([x, z]) + nrm * side * (r['hw'] + 6 + rng.random() * 8); tr_ = rng.uniform(3, 6)
+                q0, q1 = mp(tc[0] - tr_, tc[1] - tr_), mp(tc[0] + tr_, tc[1] + tr_)
+                sdraw.ellipse([q0[0] + 2, q0[1] + 2, q1[0] + 2, q1[1] + 2], fill=(0, 0, 0, 90))
+                rdraw.ellipse([q0, q1], fill=(46, 74, 40, 255)); continue
             if m_ > 0.5:
                 core = max(0.0, 1 - math.hypot(x - mx, z - mz) / 900)
                 wlen, dep = rng.uniform(14, 34) * (1 + core), rng.uniform(12, 26) * (1 + core); hgt = 2 + core * 10 * rng.random()
@@ -200,8 +222,31 @@ for r in R['roads']:
             poly = [mp(*q) for q in corners]
             off = hgt * 0.9
             sdraw.polygon([(p[0] + off, p[1] + off) for p in poly], fill=(0, 0, 0, 90))
-            shade_c = tuple(int(cc * (0.9 + 0.2 * rng.random())) for cc in col)
+            fk = 0.9 + 0.2 * rng.random(); shade_c = tuple(int(cc * fk) for cc in col)          # one brightness per roof (no tints)
             rdraw.polygon(poly, fill=shade_c + (255,), outline=tuple(int(cc * 0.7) for cc in col) + (255,))
+# loose houses and farms along country roads: many near towns, a few everywhere (the state is lived in)
+ROOF_RURAL = [(206, 200, 188), (178, 112, 82), (222, 220, 212), (150, 156, 162), (196, 176, 146), (120, 124, 128)]
+WATm = M['water']
+for r in R['roads']:
+    if r['kind'] not in ('road', 'dirt', 'hwy'): continue
+    P = np.array(r['pts'])[:, [0, 2]]
+    for i in range(3, len(P) - 3, 5):
+        x, z = P[i]; px_, pz_ = int((x + SIZE / 2) / MPP), int((z + SIZE / 2) / MPP)
+        if not (0 <= px_ < PX and 0 <= pz_ < PX) or city_soft[pz_, px_] > 0.4 or M['snow'][pz_, px_] > 0.2: continue
+        pr = 0.6 * near_city[pz_, px_] + (0.012 if r['kind'] != 'hwy' else 0.004)
+        if rng.random() > pr: continue
+        d = P[i + 1] - P[i - 1]; d /= max(np.linalg.norm(d), 1e-6); nrm = np.array([-d[1], d[0]]); side = 1 if rng.random() < 0.5 else -1
+        for k in range(1 + int(rng.random() < 0.35) + int(rng.random() < 0.15)):   # a house, sometimes a barn and a shed
+            wlen, dep_ = rng.uniform(8, 16), rng.uniform(7, 12)
+            ctr = np.array([x, z]) + d * k * rng.uniform(10, 18) + nrm * side * (r['hw'] + 5 + dep_ / 2 + rng.random() * 10)
+            qx, qz = int((ctr[0] + SIZE / 2) / MPP), int((ctr[1] + SIZE / 2) / MPP)
+            if not (0 <= qx < PX and 0 <= qz < PX) or WATm[qz, qx] > 0.3: continue
+            a_ = rng.uniform(-0.25, 0.25); dd = d * math.cos(a_) + nrm * math.sin(a_); nn = np.array([-dd[1], dd[0]])
+            poly = [mp(*(ctr + dd * a * wlen / 2 + nn * b * dep_ / 2)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            sdraw.polygon([(p[0] + 1.5, p[1] + 1.5) for p in poly], fill=(0, 0, 0, 100))
+            col = ROOF_RURAL[rng.integers(len(ROOF_RURAL))]
+            rdraw.polygon(poly, fill=col + (255,), outline=tuple(int(cc * 0.7) for cc in col) + (255,))
+log('rural houses')
 # the port: piers into the bay along the city shore, container stacks on them
 wat_s = C['water']; mt = C['metro']
 step = 34
@@ -233,8 +278,8 @@ sdraw.ellipse([(mp(sx_ - 190, sz_ - 150)[0] + 5, mp(sx_ - 190, sz_ - 150)[1] + 5
 base = Image.alpha_composite(base.convert('RGBA'), shadow); base = Image.alpha_composite(base, roofs)
 del shadow, roofs; log('buildings')
 lines = Image.new('RGBA', (PX, PX), (0, 0, 0, 0)); ldraw = ImageDraw.Draw(lines)
-STYLE = {'hwy': ((252, 252, 250), 10), 'ring': ((252, 252, 250), 9), 'avenue': ((244, 244, 242), 5), 'road': ((242, 242, 240), 5.5),
-         'calle': ((228, 228, 226), 3), 'street': ((224, 224, 222), 2.5), 'dirt': ((190, 112, 52), 3)}    # clear hierarchy: highway > road > street > dirt
+STYLE = {'hwy': ((252, 252, 250), 8), 'ring': ((252, 252, 250), 7), 'avenue': ((244, 244, 242), 4.5), 'road': ((242, 242, 240), 4.5),
+         'calle': ((228, 228, 226), 2.5), 'street': ((224, 224, 222), 2), 'dirt': ((212, 128, 60), 3)}    # clear hierarchy: highway > road > street > dirt
 MINOR = ('calle', 'street')        # city streets: no dark edge, softer colour, so blocks read as texture
 order = ['dirt', 'street', 'calle', 'road', 'avenue', 'ring', 'hwy']
 for pass_ in ('edge', 'fill'):
@@ -245,7 +290,7 @@ for pass_ in ('edge', 'fill'):
             P = [mp(p[0], p[2]) for p in r['pts']]
             if pass_ == 'edge' and (kind in MINOR or kind == 'dirt'): continue
             if pass_ == 'edge':
-                ldraw.line(P, fill=(20, 26, 22, 110), width=int(round(wpx + 3)), joint='curve')
+                ldraw.line(P, fill=(20, 26, 22, 120), width=int(round(wpx + 2)), joint='curve')
             elif kind == 'dirt':
                 ldraw.line(P, fill=colr + (230,), width=int(round(wpx)), joint='curve')
             else:
@@ -260,8 +305,8 @@ for z, size in ((0, 1024), (1, 2048), (2, 4096)):
     d = os.path.join(OUT, f'z{z}'); os.makedirs(d, exist_ok=True)
     for ty in range(size // 512):
         for tx in range(size // 512):
-            im.crop((tx * 512, ty * 512, tx * 512 + 512, ty * 512 + 512)).save(os.path.join(d, f'{tx}_{ty}.jpg'), quality=86, optimize=True)
-base.resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, 'map_1024.jpg'), quality=88, optimize=True)
+            im.crop((tx * 512, ty * 512, tx * 512 + 512, ty * 512 + 512)).save(os.path.join(d, f'{tx}_{ty}.jpg'), quality=88, optimize=True, subsampling=0)
+base.resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, 'map_1024.jpg'), quality=88, optimize=True, subsampling=0)
 log('tiles')
 
 # ---------------------------------------------------------------- review image: labels + event icons

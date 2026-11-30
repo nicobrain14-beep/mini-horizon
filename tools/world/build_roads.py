@@ -58,12 +58,18 @@ river_g = sample(GX.ravel(), GZ.ravel(), (dist_r < 6).astype(np.float32)).reshap
 wet = sample(GX.ravel(), GZ.ravel(), water.astype(np.float32)).reshape(GN, GN) > 0.35
 blocked = wet & ~river_g                                            # sea and lake: never; rivers: bridges
 used = np.zeros((GN, GN), bool)
+urban_g = sample(GX.ravel(), GZ.ravel(), (C['metro'].astype(np.float32) + C['colonial'].astype(np.float32) + C['mini'].astype(np.float32))).reshape(GN, GN) > 0.2
+def dilate(m, r):
+    o = m.copy()
+    for _ in range(r):
+        n = o.copy(); n[1:] |= o[:-1]; n[:-1] |= o[1:]; n[:, 1:] |= o[:, :-1]; n[:, :-1] |= o[:, 1:]; o = n
+    return o
 NB = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0), (-1, -1, 1.414), (-1, 1, 1.414), (1, -1, 1.414), (1, 1, 1.414),
       (-2, -1, 2.236), (-2, 1, 2.236), (2, -1, 2.236), (2, 1, 2.236), (-1, -2, 2.236), (1, -2, 2.236), (-1, 2, 2.236), (1, 2, 2.236)]
 
 def gcell(p): return int(round((p[1] + SIZE / 2) / G)), int(round((p[0] + SIZE / 2) / G))
 
-def astar(a, b, max_grade, reuse=0.6, margin=1600.0):
+def astar(a, b, max_grade, reuse=0.5, margin=1600.0):
     sz, sx = gcell(a); tz, tx = gcell(b)
     z0 = max(min(sz, tz) - int(margin / G), 1); z1 = min(max(sz, tz) + int(margin / G), GN - 2)
     x0 = max(min(sx, tx) - int(margin / G), 1); x1 = min(max(sx, tx) + int(margin / G), GN - 2)
@@ -71,6 +77,7 @@ def astar(a, b, max_grade, reuse=0.6, margin=1600.0):
     dist = np.full(H_ * W_, np.inf); prev = np.full(H_ * W_, -1, np.int64)
     s = (sz - z0) * W_ + (sx - x0); t = (tz - z0) * W_ + (tx - x0)
     dist[s] = 0; pq = [(0.0, s)]
+    near = dilate(used, 5) & ~used & ~urban_g
     while pq:
         f, cur = heapq.heappop(pq)
         if cur == t: break
@@ -85,6 +92,7 @@ def astar(a, b, max_grade, reuse=0.6, margin=1600.0):
             if grade > max_grade * 1.6: step *= 12
             if river_g[nz, nx]: step += 260
             if used[nz, nx]: step *= reuse
+            elif near[nz, nx]: step *= 2.0
             nd = d0 + step; ni = (nz - z0) * W_ + (nx - x0)
             if nd < dist[ni]:
                 dist[ni] = nd; prev[ni] = cur
@@ -94,8 +102,9 @@ def astar(a, b, max_grade, reuse=0.6, margin=1600.0):
         cz, cx = divmod(cur, W_); path.append((gx[cx + x0], gx[cz + z0])); cur = prev[cur]
     path = path[::-1]
     if len(path) < 2 or path[0] != (gx[sx], gx[sz]): return None
+    shared = [bool(used[gcell((x, z))]) for x, z in path]
     for x, z in path: used[gcell((x, z))] = True
-    return [a] + path[1:-1] + [b]
+    return [a] + path[1:-1] + [b], shared
 
 KIND = {  # half width, max grade, smoothing (point stride, chaikin passes)
     'hwy': (8.0, 0.05, 5, 5), 'ring': (7.5, 0.05, 4, 5), 'avenue': (6.5, 0.07, 3, 4), 'road': (5.0, 0.09, 3, 4),
@@ -104,16 +113,36 @@ roads = []
 def add_route(rid, kind, way, name=''):
     """Routes through the waypoints; a leg that cannot be routed splits the road instead of jumping."""
     way = [land_pt(p) for p in way]
-    pieces, pts = [], []
+    pieces, pts, snap = [], [], []
+    existing = np.vstack([r['pts2'] for r in roads]) if roads else np.zeros((0, 2))
+    def close(join_end):
+        if len(pts) > 4: pieces.append(list(pts)); snap.append((pts_start_join[0], join_end))
+    pts_start_join = [False]
     for a, b in zip(way[:-1], way[1:]):
-        p = astar(a, b, KIND[kind][1] * 1.5)
-        if p is None:
+        res = astar(a, b, KIND[kind][1] * 1.5)
+        if res is None:
             log('  no route', rid, a, b)
-            if len(pts) > 2: pieces.append(pts)
-            pts = []; continue
-        pts += p if not pts else p[1:]
-    if len(pts) > 2: pieces.append(pts)
-    made = None
+            close(False); pts = []; pts_start_join[0] = False; continue
+        p, sh = res
+        for i, (q, was) in enumerate(zip(p, sh)):
+            if pts and i == 0: continue                          # the leg starts where the last one ended
+            if was and 0 < i < len(p) - 1:                       # on an existing road: end the stretch there
+                if pts:
+                    pts.append(q); close(True); pts = []
+                pts_start_join[0] = True; last_shared = q
+                continue
+            if not pts and pts_start_join[0]: pts.append(last_shared)
+            if not pts: pts_start_join[0] = False
+            pts.append(q)
+    close(False)
+    def snap_to(pt):
+        if not len(existing): return pt
+        d = np.hypot(existing[:, 0] - pt[0], existing[:, 1] - pt[1]); i = int(np.argmin(d))
+        return tuple(existing[i]) if d[i] < 40 else pt
+    for k_, (sj, ej) in enumerate(snap):
+        if sj: pieces[k_][0] = snap_to(pieces[k_][0])
+        if ej: pieces[k_][-1] = snap_to(pieces[k_][-1])
+    made = []
     for k, pts in enumerate(pieces):
         stride, passes = KIND[kind][2], KIND[kind][3]
         sm = chaikin(np.array(pts[::stride] + ([pts[-1]] if (len(pts) - 1) % stride else [])), passes)
@@ -128,7 +157,7 @@ def add_route(rid, kind, way, name=''):
             pad = np.vstack([np.repeat(rs[:1], k_, 0), rs, np.repeat(rs[-1:], k_, 0)]); ker = np.ones(2 * k_ + 1) / (2 * k_ + 1)
             sm2 = np.column_stack([np.convolve(pad[:, 0], ker, 'same'), np.convolve(pad[:, 1], ker, 'same')])[k_:-k_]
             sm2[0], sm2[-1] = rs[0], rs[-1]; rs = resample(sm2, 4.0)
-        r = dict(id=rid if k == 0 else f'{rid}_{k}', kind=kind, name=name, pts2=rs); roads.append(r); made = made or r
+        r = dict(id=rid if k == 0 else f'{rid}_{k}', kind=kind, name=name, pts2=rs); roads.append(r); made.append(r)
     return made
 
 PL = {p['id']: (p['x'], p['z']) for p in D['places']}
@@ -225,14 +254,16 @@ while spurs < 45 and tries < 900:
     if abs(q[0]) > 3850 or abs(q[1]) > 3850 or sample(q[0], q[1], WATERF) > 0.1: continue
     if sample(q[0], q[1], C['metro'].astype(np.float32)) > 0.3: continue
     r_new = add_route(f'brecha{spurs}', 'dirt', [tuple(p), q])
-    if r_new is None: continue
+    if not r_new:
+        used[:] = used_before; continue
     # drop spurs that mostly run alongside an existing road
-    near = 0; P2 = r_new['pts2'][::4]
+    near = 0; P2 = np.vstack([r_['pts2'] for r_ in r_new])[::4]
     for x, z in P2:
         zi, xi = gcell((x, z))
         if used_before[max(zi - 2, 0):zi + 3, max(xi - 2, 0):xi + 3].any(): near += 1
     if near > 0.3 * len(P2):
-        roads.remove(r_new); continue
+        for r_ in r_new: roads.remove(r_)
+        used[:] = used_before; continue
     used_before[:] = used
     spurs += 1
 log('main network', len(roads), 'roads')
@@ -277,12 +308,23 @@ def districts(cid, mask, center, radius, n_districts, spacing, kind, center_kind
     return made, len(seeds)
 
 N1 = C['n1'].astype(np.float32)
+def ribbon(mask, center, r_in, r_out):
+    """Towns grow along their roads: a band either side of the main roads, fading out with distance from the centre."""
+    g = np.zeros((N, N), bool)
+    for rd in roads:
+        if rd['kind'] not in ('road', 'hwy', 'ring'): continue
+        p = rd['pts2']; p = p[np.hypot(p[:, 0] - center[0], p[:, 1] - center[1]) < r_out]
+        if len(p): g[np.clip(((p[:, 1] + SIZE / 2) / CELL).astype(int), 0, N - 1), np.clip(((p[:, 0] + SIZE / 2) / CELL).astype(int), 0, N - 1)] = True
+    d = np.hypot(X - center[0], Z - center[1])
+    fade = np.clip((r_out - d) / (r_out - r_in), 0, 1) * (0.55 + 0.45 * N1)
+    return np.maximum(mask, dilate(g, 12).astype(np.float32) * fade * (1 - WATERF))
 log('city streets')
 metro_m = C['metro'].astype(np.float32); col_m = C['colonial'].astype(np.float32); mini_m = C['mini'].astype(np.float32)
+metro_m = ribbon(metro_m, cxz('ciudad'), 1500, 2200); col_m = ribbon(col_m, cxz('san_lucero'), 700, 1300)
 print('  ciudad', districts('ciudad', metro_m, cxz('ciudad'), 1600, 34, (80, 130), 'calle', 'street', 9))
 print('  san_lucero', districts('san_lucero', col_m, cxz('san_lucero'), 800, 13, (55, 90), 'street', 'street', 7))
 for m in ('tlacotal', 'puerto_chico', 'los_magueyes'):
-    print('  ', m, districts(m, mini_m, cxz(m), CITIES[m]['r'] * 1.15, 6, (50, 85), 'street', 'street', 6))
+    print('  ', m, districts(m, ribbon(mini_m, cxz(m), CITIES[m]['r'] * 0.8, CITIES[m]['r'] * 2.2), cxz(m), CITIES[m]['r'] * 1.6, 7, (50, 85), 'street', 'street', 6))
 # radial avenues of Ciudad Alta: from the centre out to the ring road
 for i, p in enumerate(rp[::2]):
     add_route(f'avenida{i}', 'avenue', [off(cxz('ciudad'), 40, 30), p], ['Av. Juárez', 'Av. del Puerto', 'Av. de la Sierra', 'Av. Reforma', 'Av. Volcán', 'Av. Hidalgo', 'Av. Morelos', 'Av. Libertad'][i % 8])

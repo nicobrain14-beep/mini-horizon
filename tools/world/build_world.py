@@ -103,11 +103,16 @@ h += ne_high * (300 + 120 * ridged(P[11], X / 1400, Z / 1400, 4)) * (1 - plateau
 VX, VZ = 650, 1750
 vr = np.hypot((X - VX) * 1.0, (Z - VZ) * 1.12)
 ang = np.arctan2(Z - VZ, X - VX)
-# irregular gullies: ridged noise in polar coordinates, of varying width, fading near the top
-gul = ridged(P[12], (X - VX) / 380 + 0.6 * fbm(P[36], X / 900, Z / 900, 2), (Z - VZ) / 380, 5)
-gullies = 1 - 0.012 * gul * smooth(500, 1200, vr) * (0.6 + 0.4 * fbm(P[37], X / 400, Z / 400, 2))
-lobes = 1 + 0.08 * fbm(P[38], np.cos(ang) * 1.1 + 3.3, np.sin(ang) * 1.1 + 1.7, 2)   # not a perfect cone (slow, no rays)
-cone = 1480 * np.clip(1 - vr / (2500 * lobes), 0, 1) ** 1.85 * gullies * (0.94 + 0.06 * fbm(P[13], X / 600, Z / 600, 3))
+# radial ravines (barrancas): ridged noise in polar coordinates on a warped angle, blended across the seam,
+# deepest on the mid slopes and gone at the crater rim and at the foot
+th = np.mod(ang + 0.30 * fbm(P[36], X / 650, Z / 650, 3), 2 * np.pi)
+ru = vr / 850 + 0.35 * fbm(P[37], X / 450, Z / 450, 2)
+wseam = th / (2 * np.pi)
+gul = ridged(P[12], ru, th * 3.4, 3) * (1 - wseam) + ridged(P[12], ru, (th - 2 * np.pi) * 3.4, 3) * wseam
+gdepth = np.clip(gul * 1.6 - 0.35, 0, 1) * smooth(220, 520, vr) * smooth(1500, 900, vr) * (0.55 + 0.45 * fbm(P[39], X / 500, Z / 500, 2) + 0.45)
+lobes = 1 + 0.08 * fbm(P[38], np.cos(ang) * 1.1 + 3.3, np.sin(ang) * 1.1 + 1.7, 2)   # not a perfect cone
+cone = 1480 * np.clip(1 - vr / (2500 * lobes), 0, 1) ** 1.85 * (0.94 + 0.06 * fbm(P[13], X / 600, Z / 600, 3))
+cone = cone - 38 * gdepth * np.clip(cone / 600, 0, 1)
 cone = np.maximum(cone, 520 * np.clip(1 - np.hypot(X - 1500, Z - 1350) / 900, 0, 1) ** 1.6)   # a side cone
 crater = 90 * (1 - smooth(60, 200, vr + 30 * fbm(P[29], X / 80, Z / 80, 2)))
 h = np.maximum(h, cone - crater)
@@ -148,11 +153,15 @@ def box_blur(a, r, passes=3):
             a = ((np.take(c, range(2 * r + 1, c.shape[ax]), axis=ax) - np.take(c, range(0, c.shape[ax] - 2 * r - 1), axis=ax)) / (2 * r + 1)).astype(np.float32)
     return a
 
-MINIS = {'tlacotal': (-1350, -700, 420), 'puerto_chico': (-2600, 2000, 420), 'los_magueyes': (1300, -1500, 420)}
+MINIS = {'tlacotal': (-1350, -700, 480), 'puerto_chico': (-2600, 2000, 480), 'los_magueyes': (1300, -1500, 480)}
 hb_city = box_blur(h, 25)
 mini_mask = np.zeros_like(h)
 for _id, (cx, cz, r) in MINIS.items():
-    m = (1 - smooth(r * 0.6, r * 1.2, np.hypot(X - cx, Z - cz) + 0.5 * (WX - X) + 160 * fbm(P[26], X / 260, Z / 260, 3))) * smooth(0.5, 0.7, L)
+    a_ = np.arctan2(Z - cz, X - cx); k_ = sum(map(ord, _id))
+    lobe = 1 + 0.45 * fbm(P[26], np.cos(a_) * 1.3 + k_ % 7, np.sin(a_) * 1.3 + k_ % 5, 3)   # arms along valleys and roads
+    st = 1.0 + 0.5 * (k_ % 3) / 2; rot = (k_ % 11) / 11 * np.pi
+    du = ((X - cx) * np.cos(rot) + (Z - cz) * np.sin(rot)) / st; dv = (-(X - cx) * np.sin(rot) + (Z - cz) * np.cos(rot)) * st ** 0.5
+    m = (1 - smooth(r * 0.55, r * 1.2, np.hypot(du, dv) / lobe + 0.35 * (WX - X) + 170 * fbm(P[26], X / 300, Z / 300, 3))) * smooth(0.5, 0.7, L)
     mini_mask = np.maximum(mini_mask, m)
     h = h + (np.maximum(hb_city, 3.0) - h) * m * 0.9
 
@@ -170,7 +179,7 @@ def resample(pts, step):
 
 # ---------------------------------------------------------------- rivers (meandering, always downhill)
 RIVERS = [
-    ('Río Frío', [(-2700, -3900), (-2550, -3000), (-2350, -2200), (-2250, -1500)], 14, 0),
+    ('Río Frío', [(-2250, -1500), (-2350, -2200), (-2550, -3000), (-2700, -3900)], 14, 0),   # the lake's outlet, north to the sea
     ('Río Lento', [(-2700, 200), (-3050, 350), (-3500, 420)], 18, 1),
     ('Río de la Barranca', [(1300, -3950), (1750, -3350), (1650, -2900), (2250, -2550), (2450, -2050), (2950, -1950), (3250, -1550), (3900, -1450)], 16, 2),
     ('Río Manso', [(900, -1700), (1350, -900), (1750, -150), (2350, 300), (2750, 560)], 20, 3),
@@ -184,8 +193,11 @@ for name, ctrl, hw, seed in RIVERS:
     off = 90 * np.sin(s_ / 380 + seed) * (0.6 + 0.4 * np.sin(s_ / 1700)) + 60 * fbm(P[20 + seed], s_ / 450, np.zeros_like(s_) + .3, 4)
     pts = resample(pts + pp * off[:, None], 6.0)
     hs0 = sample(pts[:, 0], pts[:, 1], h)
-    wet = np.nonzero(hs0 < 0.5)[0]                                        # stop where it reaches the sea
-    if len(wet) and wet[0] > 10: pts = pts[:wet[0] + 3]
+    dry = hs0 >= 0.5                                                       # only the stretch on land, from the source to the sea
+    if dry.any():
+        a0 = int(np.argmax(dry)); after = np.nonzero(~dry[a0:])[0]
+        a1 = a0 + int(after[0]) + 3 if len(after) else len(pts)
+        pts = pts[max(a0 - 3, 0):a1]
     y = sample(pts[:, 0], pts[:, 1], h) - 3.0
     y = np.minimum.accumulate(y); y = np.maximum(y, -1.0)
     inl = sample(pts[:, 0], pts[:, 1], lake) > 0.3
@@ -214,17 +226,19 @@ gz, gx = np.gradient(h, CELL)
 slope = np.degrees(np.arctan(np.hypot(gx, gz)))
 n1 = 0.5 + 0.5 * fbm(P[31], X / 220, Z / 220, 4)
 n2 = 0.5 + 0.5 * fbm(P[32], X / 1300, Z / 1300, 4)
-snow = smooth(880, 1040, h + 160 * (n1 - .5)) * smooth(72, 58, slope)
+vg = gdepth * smooth(1200, 500, vr)
+ashz = smooth(1700, 900, vr + 300 * (n2 - 0.5)) * smooth(520, 760, h + 150 * (n1 - 0.5) - 120 * vg)   # above the tree line, broken by ravines
+snow = smooth(960, 1110, h + 140 * (n1 - .5) + 150 * vg) * smooth(72, 58, slope)
 rock = np.clip(smooth(38, 52, slope) + smooth(950, 1100, h) * 0.6, 0, 1) * (1 - snow)
 semidesert = plateau * (0.7 + 0.3 * n2) * (1 - sierra)
 beach_hint = smooth(8, 2, h)
 open_land = np.clip(farm * 0.9 + metro + colonial + beach_hint + smooth(0.68, 0.8, n1) * 0.8, 0, 1)      # clearings come from noise, not from flat ground
 forest = np.clip(0.75 + 0.5 * hilliness + sierra * 0.8 + 0.4 * (n2 - 0.5), 0, 1)
-forest = forest * smooth(1050, 880, h) * (1 - np.clip(open_land, 0, 1)) * (1 - semidesert * 0.7) * (1 - smooth(560, 760, h) * smooth(1700, 1200, vr))
+forest = forest * smooth(1050, 880, h) * (1 - np.clip(open_land, 0, 1)) * (1 - semidesert * 0.7) * (1 - ashz)
 farmland = farm * (1 - forest) * (1 - semidesert)
 beach = smooth(6, 2, h) * land * (1 - pen * 0.7)
 city = np.clip(metro * 0.95 + colonial * 0.8, 0, 1)
-ash = smooth(1500, 900, vr) * smooth(560, 760, h + 60 * (n1 - 0.5)) * (1 - snow)   # bare volcanic soil above the tree line
+ash = ashz * (1 - snow)   # bare volcanic soil above the tree line
 mud = smooth(40, 0, dist_r) * (1 - water) * 0.7
 log('biomes')
 
