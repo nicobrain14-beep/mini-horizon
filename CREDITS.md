@@ -17,3 +17,7 @@ Complementos:
 
 ## Poly Haven (CC0) — added for the open world
 - leafy_grass (terrain grass), concrete_pavement_02 (sidewalks), cobblestone_floor_08 (San Lucero streets), clay_plaster (house walls). https://polyhaven.com
+
+## Characters and animations
+- Universal Animation Library and Universal Animation Library 2 (standard editions), mannequin models and
+  animations by Quaternius — CC0 1.0. https://quaternius.com (downloaded from OpenGameArt).

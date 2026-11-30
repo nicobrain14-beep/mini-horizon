@@ -1,0 +1,191 @@
+class_name NpcManager
+extends Node3D
+## People in the towns: a fixed pool of persons (never created or freed while playing) placed on the
+## sidewalks around the car, between `spawn_min` and `spawn_max` metres away, and sent back to the pool beyond
+## `despawn_distance`. Only near towns, at most `max_people` at a time (the Mac's budget).
+## Random events keep the streets alive: friends stop to talk, someone takes a call, waters the plants, fixes
+## something, nods to a neighbour, a kid runs; people step aside from a car that comes at them and cheer
+## when it drifts past.
+
+@export var car_path: NodePath
+@export_group("Crowd")
+@export var max_people: int = 18
+@export var spawn_min: float = 40.0
+@export var spawn_max: float = 110.0
+@export var despawn_distance: float = 140.0
+@export var check_seconds: float = 0.5
+@export_group("Events")
+@export var event_seconds: Vector2 = Vector2(2.5, 6.0)            ## time between random events
+@export var dodge_look_ahead: float = 1.8                        ## seconds of car travel people watch for
+@export var dodge_half_width: float = 2.6                        ## metres either side of the car's path
+@export var cheer_drift_angle: float = 18.0                      ## degrees of slide that counts as a drift
+
+const LIBRARY := "res://assets/models/characters/npc_animations.res"
+const CELL := 50.0
+
+var walkways: Array[PackedVector3Array] = []
+var _cells: Dictionary = {}                                       # Vector2i -> Array[Vector2i(walk, point)]
+var _ends: Dictionary = {}                                        # Vector2i (20 m) -> Array[Vector2i(walk, end index)]
+var _pool: Array[Npc] = []
+var _active: Array[Npc] = []
+var _car: RigidBody3D
+var _check: float = 0.0
+var _event: float = 3.0
+var _rng := RandomNumberGenerator.new()
+
+
+func setup(walkway_data: Array) -> void:
+	_rng.seed = 7
+	for w: Array in walkway_data:
+		var pts := PackedVector3Array()
+		for p: Array in w:
+			pts.append(Vector3(p[0], p[1], p[2]))
+		if pts.size() < 3:
+			continue
+		var id := walkways.size()
+		walkways.append(pts)
+		for i in pts.size():
+			var c := Vector2i(floori(pts[i].x / CELL), floori(pts[i].z / CELL))
+			if not _cells.has(c):
+				_cells[c] = []
+			(_cells[c] as Array).append(Vector2i(id, i))
+		for e in [0, pts.size() - 1]:
+			var c2 := Vector2i(floori(pts[e].x / 20.0), floori(pts[e].z / 20.0))
+			if not _ends.has(c2):
+				_ends[c2] = []
+			(_ends[c2] as Array).append(Vector2i(id, e))
+	var lib: AnimationLibrary = load(LIBRARY)
+	for i in max_people:
+		var npc := Npc.new()
+		npc.name = "Person%d" % i
+		add_child(npc)
+		npc.setup(i % 2, lib, 1000 + i * 17)
+		npc.visible = false
+		_pool.append(npc)
+	_car = get_node_or_null(car_path) as RigidBody3D
+
+
+func _process(delta: float) -> void:
+	if _car == null:
+		return
+	var car_pos := _car.global_position
+	_check -= delta
+	if _check <= 0.0:
+		_check = check_seconds
+		_despawn_far(car_pos)
+		_spawn_near(car_pos)
+	var vel := _car.linear_velocity
+	var spd := Vector2(vel.x, vel.z).length()
+	var fwd := -_car.global_basis.z
+	var slide := rad_to_deg(Vector2(fwd.x, fwd.z).angle_to(Vector2(vel.x, vel.z))) if spd > 3.0 else 0.0
+	for npc in _active:
+		_watch_car(npc, car_pos, vel, spd, absf(slide))
+		if npc.tick(delta):
+			_at_sidewalk_end(npc)
+	_event -= delta
+	if _event <= 0.0:
+		_event = _rng.randf_range(event_seconds.x, event_seconds.y)
+		_random_event()
+
+
+# ---------------------------------------------------------------- crowd
+func _spawn_near(car_pos: Vector3) -> void:
+	if _pool.is_empty():
+		return
+	var cx := floori(car_pos.x / CELL)
+	var cz := floori(car_pos.z / CELL)
+	var r := int(ceil(spawn_max / CELL))
+	var candidates: Array[Vector2i] = []
+	for i in range(-r, r + 1):
+		for j in range(-r, r + 1):
+			for wp: Vector2i in _cells.get(Vector2i(cx + i, cz + j), []):
+				var d := walkways[wp.x][wp.y].distance_to(car_pos)
+				if d > spawn_min and d < spawn_max:
+					candidates.append(wp)
+	if candidates.is_empty():
+		return
+	for k in mini(2, _pool.size()):                                   # a couple per check: no crowds popping in
+		var wp: Vector2i = candidates[_rng.randi() % candidates.size()]
+		var npc: Npc = _pool.pop_back()
+		npc.visible = true
+		npc.walk_on(walkways[wp.x], wp.x, wp.y, 1 if _rng.randf() < 0.5 else -1)
+		_active.append(npc)
+		if _rng.randf() < 0.25:                                       # some arrive already doing something
+			npc.stand(Npc.ACTIVITIES[_rng.randi() % Npc.ACTIVITIES.size()], _rng.randf_range(4.0, 12.0))
+
+
+func _despawn_far(car_pos: Vector3) -> void:
+	for i in range(_active.size() - 1, -1, -1):
+		var npc := _active[i]
+		if npc.global_position.distance_to(car_pos) > despawn_distance:
+			npc.visible = false
+			npc.partner = null
+			_active.remove_at(i)
+			_pool.append(npc)
+
+
+func _at_sidewalk_end(npc: Npc) -> void:
+	# cross the street to the nearest other sidewalk end within 24 m, or turn back
+	var here := npc.global_position
+	var best: Vector2i = Vector2i(-1, -1)
+	var best_d := 24.0
+	var c := Vector2i(floori(here.x / 20.0), floori(here.z / 20.0))
+	for i in range(-1, 2):
+		for j in range(-1, 2):
+			for e: Vector2i in _ends.get(c + Vector2i(i, j), []):
+				if e.x == npc.path_id:
+					continue
+				var d := walkways[e.x][e.y].distance_to(here)
+				if d < best_d and d > 2.0:
+					best_d = d
+					best = e
+	if best.x >= 0 and _rng.randf() < 0.85:
+		var pts := walkways[best.x]
+		npc.cross_to(pts[best.y], pts, best.x, best.y, 1 if best.y == 0 else -1)
+	else:
+		npc.turn_around()
+
+
+# ---------------------------------------------------------------- the car
+func _watch_car(npc: Npc, car_pos: Vector3, vel: Vector3, spd: float, slide: float) -> void:
+	var rel := npc.global_position - car_pos
+	rel.y = 0.0
+	if rel.length() > 30.0:
+		return
+	if spd > 2.0 and npc.state != Npc.State.DODGE:
+		var vdir := Vector3(vel.x, 0.0, vel.z).normalized()
+		var ahead := rel.dot(vdir)
+		var side := vdir.cross(Vector3.UP).dot(rel)
+		if ahead > -1.0 and ahead < spd * dodge_look_ahead + 4.0 and absf(side) < dodge_half_width:
+			var away := vdir.cross(Vector3.UP) * (signf(side) if side != 0.0 else 1.0) * 3.5
+			npc.dodge(away, ahead < 7.0)
+			return
+	if slide > cheer_drift_angle and spd > 9.0 and rel.length() < 25.0 and npc.state in [Npc.State.WALK, Npc.State.STAND] and _rng.randf() < 0.04:
+		npc.cheer(car_pos)
+
+
+# ---------------------------------------------------------------- random events
+func _random_event() -> void:
+	var walking: Array[Npc] = []
+	for n in _active:
+		if n.state == Npc.State.WALK:
+			walking.append(n)
+	if walking.is_empty():
+		return
+	var a: Npc = walking[_rng.randi() % walking.size()]
+	var roll := _rng.randf()
+	if roll < 0.35:
+		# two people near each other stop and talk
+		for b in walking:
+			if b != a and b.global_position.distance_to(a.global_position) < 9.0:
+				var t := _rng.randf_range(8.0, 20.0)
+				a.talk_with(b, t, true)
+				b.talk_with(a, t, false)
+				return
+		a.stand("Idle_TalkingPhone", _rng.randf_range(6.0, 14.0))
+	elif roll < 0.8:
+		a.stand(Npc.ACTIVITIES[_rng.randi() % Npc.ACTIVITIES.size()], _rng.randf_range(3.0, 10.0))
+	else:
+		# a kid in a hurry: runs to the end of the block
+		a.play("Sprint" if _rng.randf() < 0.5 else "Jog_Fwd", 0.2)
+		a.speed = 4.0

@@ -291,3 +291,8 @@ func _spawn_player() -> void:
 	add_child(link)
 	add_child(preload("res://scenes/ui/minimap.tscn").instantiate())
 	add_child(preload("res://scenes/ui/world_map.tscn").instantiate())
+	var people := NpcManager.new()                       # people on the town sidewalks
+	people.name = "People"
+	people.car_path = NodePath("../Car")
+	add_child(people)
+	people.setup(info.get("walkways", []))
