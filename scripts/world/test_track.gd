@@ -38,6 +38,7 @@ func _ready() -> void:
 	_build_sun()
 	_build_ground()
 	_build_blocks()
+	add_child(preload("res://scenes/ui/world_map.tscn").instantiate())   # M opens the map of Valle Alto
 
 
 func _build_environment() -> void:

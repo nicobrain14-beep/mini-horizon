@@ -280,6 +280,7 @@ def districts(cid, mask, center, radius, n_districts, spacing, kind, center_kind
         if min(math.hypot(p[0] - s[0], p[1] - s[1]) for s in seeds) < radius / math.sqrt(n_districts) * 0.9: continue
         seeds.append(p)
     S = np.array(seeds)
+    DISTRICTS.extend(dict(city=cid, i=k, x=round(float(p[0]), 1), z=round(float(p[1]), 1)) for k, p in enumerate(seeds))
     made = 0
     for k, (sx, sz) in enumerate(seeds):
         ang = rng.random() * math.pi
@@ -308,6 +309,7 @@ def districts(cid, mask, center, radius, n_districts, spacing, kind, center_kind
     return made, len(seeds)
 
 N1 = C['n1'].astype(np.float32)
+DISTRICTS = []
 def ribbon(mask, center, r_in, r_out):
     """Towns grow along their roads: a band either side of the main roads, fading out with distance from the centre."""
     g = np.zeros((N, N), bool)
@@ -396,6 +398,21 @@ for ri, r in enumerate(roads):
                 for (rj, pj, qx, qz) in HJ.get((kx + i, kz + j), ()):
                     if rj != ri and math.hypot(qx - x, qz - z) < 7.0:
                         junction[ri].add(pi); break
+# a road that ends a few metres short of another (smoothing moves lines a little) gets a connector to it,
+# so the GPS can always get from one to the other
+connectors = []
+for ri, r in enumerate(roads):
+    P = r['pts']
+    for end in (0, len(P) - 1):
+        if end in junction[ri]: continue
+        x, _, z = P[end]; kx, kz = int(x // 6), int(z // 6); best = None
+        for i in range(-8, 9):
+            for j in range(-8, 9):
+                for (rj, pj, qx, qz) in HJ.get((kx + i, kz + j), ()):
+                    d = math.hypot(qx - x, qz - z)
+                    if rj != ri and d < 45.0 and (best is None or d < best[0]): best = (d, rj, pj)
+        if best is not None:
+            junction[ri].add(end); junction[best[1]].add(best[2]); connectors.append((ri, end, best[1], best[2], best[0]))
 nodes = []; NH = {}
 def node_at(x, y, z):
     kx, kz = int(x // 12), int(z // 12)
@@ -415,7 +432,10 @@ for ri, r in enumerate(roads):
         if na == nb: continue
         L = float(np.sum(np.hypot(*np.diff(P[a:b + 1, [0, 2]], axis=0).T)))
         edges.append([na, nb, ri, int(a), int(b), round(L, 1)])
-log('graph', len(nodes), 'nodes', len(edges), 'edges')
+for ri, end, rj, pj, d in connectors:                      # road index -1: a straight connector between the two nodes
+    na, nb = node_at(*roads[ri]['pts'][end]), node_at(*roads[rj]['pts'][pj])
+    if na != nb: edges.append([na, nb, -1, 0, 0, round(float(d), 1)])
+log('graph', len(nodes), 'nodes', len(edges), 'edges', len(connectors), 'connectors')
 
 # ---------------------------------------------------------------- events spread over the state
 def road_by(rid): return next((r for r in roads if r['id'] == rid), None)
@@ -478,10 +498,58 @@ for i in range(12):
 for i in range(3):
     r = dirt[rng.integers(len(dirt))]; P = r['pts'][-1]
     ev(f'granero{i}', 'exploracion', 'Granero Olvidado', [round(float(P[0]), 1), round(float(P[1]), 1), round(float(P[2]), 1)], idea=43)
+# what each event is about (ideas from CLAUDE.md), difficulty 1-3 and reward in credits
+INFO = {
+    51: ('Tutorial de manejo: acelera, frena para girar y aprende a derrapar.', 1, 5000),
+    52: ('Lleva el paquete de San Lucero a Ciudad Alta sin dañarlo.', 2, 12000),
+    53: ('Lleva pasajeros por Ciudad Alta sin chocar: cada golpe baja la propina.', 2, 10000),
+    54: ('Lupe necesita piezas para su taller. Búscalas por todo el estado.', 1, 8000),
+    58: ('Llega de Tlacotal a la boda en Puerto Chico antes de que empiece.', 3, 15000),
+    1: ('Tres vueltas por las calles empedradas de San Lucero, entre casas de colores.', 2, 9000),
+    2: ('De la base de la sierra hasta el mirador, subiendo curva tras curva.', 2, 9000),
+    3: ('El mismo camino del mirador, cuesta abajo y con curvas cerradas.', 3, 11000),
+    4: ('Una recta larga en la autopista: gana el que llegue más rápido.', 1, 7000),
+    8: ('Una vuelta completa al Periférico de Ciudad Alta.', 2, 10000),
+    47: ('La costera del sur, entre playas y acantilados.', 2, 9000),
+    13: ('Tierra suelta entre pinos, con saltos y curvas ciegas.', 2, 9000),
+    14: ('Una brecha que cruza el río varias veces.', 2, 9000),
+    18: ('Terracería empinada hasta la antena, en la cima de la meseta.', 3, 11000),
+    41: ('Baja del volcán por la ruta de la ceniza.', 3, 12000),
+    78: ('Carrera sobre la arena de las playas del poniente.', 2, 9000),
+    75: ('Tierra entre campos de maguey y ranchos.', 1, 7000),
+    76: ('Un camino de tierra junto al precipicio de la barranca.', 3, 12000),
+    31: ('Sube el volcán en menos de tres minutos.', 3, 8000),
+    23: ('Pasa por el radar a la mayor velocidad posible.', 1, 3000),
+    24: ('Mantén la mayor velocidad promedio en todo el tramo.', 2, 4000),
+    25: ('Salta lo más lejos que puedas.', 2, 4000),
+    26: ('Encadena derrapes en las curvas para sumar puntos.', 2, 4000),
+    38: ('Persigue una luz que cruza el cielo hasta donde cae.', 3, 25000),
+    40: ('Un rival famoso y muy rápido te reta en la ribera del lago.', 3, 30000),
+    45: ('Llega a uno de los puntos más altos del estado.', 1, 2000),
+    44: ('Rompe el letrero para ganar puntos de experiencia.', 1, 1000),
+    43: ('Un carro abandonado espera dentro del granero.', 1, 5000),
+}
+GIVERS = {'primer_dia': ('Mariana', 'M'), 'mecanico': ('Lupe', 'L'), 'entrega_urgente': ('Don Chema', 'C'),
+          'taxi': ('Don Chema', 'C'), 'llega_tiempo': ('Mariana', 'M')}
+CHAIN = ['primer_dia', 'mecanico', 'entrega_urgente', 'taxi', 'llega_tiempo']           # story missions unlock in this order
+NAMES = {e['id']: e['name'] for e in EV}
+for e in EV:
+    if e.get('idea') in INFO:
+        d, diff, rew = INFO[e['idea']]; e['desc'] = e.get('goal', d); e['difficulty'] = diff; e['reward'] = rew
+    if e['type'] == 'festival': e['desc'] = 'Tu base: el corazón del festival. Desde aquí empiezan las misiones.'
+    if e.get('route') and road_by(e['route']) is not None:
+        e['length'] = round(sum(float(np.sum(np.hypot(*np.diff(r['pts'][:, [0, 2]], axis=0).T))) for r in roads
+                                if r['id'] == e['route'] or r['id'].startswith(e['route'] + '_')))
+    if e['id'] in GIVERS: e['giver'], e['letter'] = GIVERS[e['id']]
+    e['status'] = 'available'
+    if e['id'] in CHAIN and CHAIN.index(e['id']) > 0:
+        e['status'] = 'locked'; e['requires'] = 'Completa «%s»' % NAMES[CHAIN[CHAIN.index(e['id']) - 1]]
+    if e['id'] == 'leyenda': e['status'] = 'locked'; e['requires'] = 'Gana 3 carreras de asfalto'
+    if e['id'] == 'cometa': e['status'] = 'locked'; e['requires'] = 'Completa la historia'
 log('events', len(EV))
 
 out_roads = [dict(id=r['id'], kind=r['kind'], name=r['name'], hw=r['hw'], pts=r['pts'].tolist(),
                   bridge=[int(i) for i in np.nonzero(r['bridge'])[0]]) for r in roads]
-json.dump(dict(roads=out_roads, graph=dict(nodes=nodes, edges=edges)), open(os.path.join(W, 'roads.json'), 'w'), separators=(',', ':'))
+json.dump(dict(roads=out_roads, graph=dict(nodes=nodes, edges=edges), districts=DISTRICTS), open(os.path.join(W, 'roads.json'), 'w'), separators=(',', ':'))
 json.dump(dict(events=EV), open(os.path.join(W, 'events.json'), 'w'), ensure_ascii=False, indent=1)
 log('done', len(roads), 'roads,', sum(len(r['pts']) for r in out_roads), 'points')

@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameManager="*res://scripts/autoload/game_manager.gd"
+MapData="*res://scripts/autoload/map_data.gd"
 
 [display]
 

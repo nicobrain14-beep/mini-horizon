@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://kyubdm4u1tap"
+path="res://.godot/imported/zones_1024.png-d7ebbaafcea4a27800c022a01ed6c351.image"
+
+[deps]
+
+source_file="res://assets/world/map/zones_1024.png"
+dest_files=["res://.godot/imported/zones_1024.png-d7ebbaafcea4a27800c022a01ed6c351.image"]
+
+[params]
+

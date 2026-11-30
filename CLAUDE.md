@@ -239,11 +239,11 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 - Notificación en pantalla al descubrir un evento nuevo ("Nuevo evento descubierto: Sprint de la Sierra").
 
 ### Implementación (orden)
-1. `MapData` (Autoload): lista de eventos con posición, tipo, color, estado (bloqueado/disponible/completado).
-2. Herramienta @tool que genera la textura del mapa desde arriba.
+1. `MapData` (Autoload): lista de eventos con posición, tipo, color, estado (bloqueado/disponible/completado). — Hecho (`scripts/autoload/map_data.gd`).
+2. Herramienta @tool que genera la textura del mapa desde arriba. — Hecho con scripts de Python: `tools/world/paint_atlas.py` (estilo atlas, el del mapa M) y `paint_map.py` (satélite); zonas con nombre en `build_zones.py`.
 3. Minimapa en el HUD.
-4. Mapa completo con zoom, leyenda, filtros y tarjetas.
-5. Waypoints + GPS con A*.
+4. Mapa completo con zoom, leyenda, filtros y tarjetas. — Hecho (`scenes/ui/world_map.tscn`): lista de misiones a la derecha, estilo GTA V; prueba en `scenes/levels/map_test.tscn`.
+5. Waypoints + GPS con A*. — Hecho (`scripts/world/road_graph.gd`); falta recalcular al desviarse cuando exista el mundo jugable.
 6. Niebla de mapa y viaje rápido.
 
 ## Misiones y carreras (100 ideas)

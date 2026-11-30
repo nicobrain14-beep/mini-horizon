@@ -1,0 +1,651 @@
+{
+ "size": 8000.0,
+ "raster": "zones_1024.png",
+ "raster_size": 1024,
+ "zones": [
+  {
+   "index": 1,
+   "id": "sierra_norte",
+   "name": "Sierra del Norte",
+   "kind": "region",
+   "x": -1746.1,
+   "z": -3003.9,
+   "area_km2": 2.32
+  },
+  {
+   "index": 2,
+   "id": "meseta",
+   "name": "Meseta Seca",
+   "kind": "region",
+   "x": 425.8,
+   "z": -3043.0,
+   "area_km2": 4.33
+  },
+  {
+   "index": 3,
+   "id": "barranca",
+   "name": "La Barranca",
+   "kind": "region",
+   "x": 2253.9,
+   "z": -2683.6,
+   "area_km2": 3.35
+  },
+  {
+   "index": 4,
+   "id": "magueyes",
+   "name": "Llano de los Magueyes",
+   "kind": "region",
+   "x": 1675.8,
+   "z": -1269.5,
+   "area_km2": 1.45
+  },
+  {
+   "index": 5,
+   "id": "oriente",
+   "name": "Lomas del Oriente",
+   "kind": "region",
+   "x": 2894.5,
+   "z": -918.0,
+   "area_km2": 0.34
+  },
+  {
+   "index": 6,
+   "id": "ribera",
+   "name": "Ribera del Lago",
+   "kind": "region",
+   "x": -2683.6,
+   "z": -722.7,
+   "area_km2": 0.62
+  },
+  {
+   "index": 7,
+   "id": "monte_oscuro",
+   "name": "Monte Oscuro",
+   "kind": "region",
+   "x": -1293.0,
+   "z": -1918.0,
+   "area_km2": 2.46
+  },
+  {
+   "index": 8,
+   "id": "animas",
+   "name": "Valle de Ánimas",
+   "kind": "region",
+   "x": -144.5,
+   "z": -1300.8,
+   "area_km2": 1.79
+  },
+  {
+   "index": 9,
+   "id": "vega",
+   "name": "Vega del Río",
+   "kind": "region",
+   "x": 605.5,
+   "z": -371.1,
+   "area_km2": 1.15
+  },
+  {
+   "index": 10,
+   "id": "festival",
+   "name": "Llano del Festival",
+   "kind": "region",
+   "x": -293.0,
+   "z": 144.5,
+   "area_km2": 1.73
+  },
+  {
+   "index": 11,
+   "id": "cerros_lucero",
+   "name": "Cerros del Lucero",
+   "kind": "region",
+   "x": -1378.9,
+   "z": 433.6,
+   "area_km2": 0.89
+  },
+  {
+   "index": 12,
+   "id": "ocotes",
+   "name": "Bosque de Ocotes",
+   "kind": "region",
+   "x": -597.7,
+   "z": 1433.6,
+   "area_km2": 1.66
+  },
+  {
+   "index": 13,
+   "id": "tizon",
+   "name": "Cumbres del Tizón",
+   "kind": "region",
+   "x": 644.5,
+   "z": 1769.5,
+   "area_km2": 1.49
+  },
+  {
+   "index": 14,
+   "id": "cerro_chico",
+   "name": "Cerro Chico",
+   "kind": "region",
+   "x": 1582.0,
+   "z": 1457.0,
+   "area_km2": 0.76
+  },
+  {
+   "index": 15,
+   "id": "costa_sur",
+   "name": "Costa del Sur",
+   "kind": "region",
+   "x": -261.7,
+   "z": 2394.5,
+   "area_km2": 0.89
+  },
+  {
+   "index": 16,
+   "id": "poniente",
+   "name": "Playas del Poniente",
+   "kind": "region",
+   "x": -2769.5,
+   "z": 1355.5,
+   "area_km2": 0.68
+  },
+  {
+   "index": 17,
+   "id": "bahia_escondida",
+   "name": "Bahía Escondida",
+   "kind": "region",
+   "x": 1691.4,
+   "z": 2418.0,
+   "area_km2": 1.19
+  },
+  {
+   "index": 18,
+   "id": "punta_azul",
+   "name": "Punta Azul",
+   "kind": "region",
+   "x": 3058.6,
+   "z": 2644.5,
+   "area_km2": 3.99
+  },
+  {
+   "index": 19,
+   "id": "isla",
+   "name": "Isla Gaviota",
+   "kind": "region",
+   "x": -1347.7,
+   "z": 3191.4,
+   "area_km2": 0.16
+  },
+  {
+   "index": 20,
+   "id": "tlacotal",
+   "name": "Tlacotal",
+   "kind": "pueblo",
+   "x": -1246.1,
+   "z": -707.0,
+   "area_km2": 0.38
+  },
+  {
+   "index": 21,
+   "id": "puerto_chico",
+   "name": "Puerto Chico",
+   "kind": "pueblo",
+   "x": -2636.7,
+   "z": 1855.5,
+   "area_km2": 0.34
+  },
+  {
+   "index": 22,
+   "id": "los_magueyes",
+   "name": "Los Magueyes",
+   "kind": "pueblo",
+   "x": 1324.2,
+   "z": -1503.9,
+   "area_km2": 0.53
+  },
+  {
+   "index": 23,
+   "id": "ciudad_0",
+   "name": "Centro",
+   "kind": "colonia",
+   "x": 1878.9,
+   "z": 238.3,
+   "area_km2": 0.16,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 24,
+   "id": "ciudad_1",
+   "name": "El Malecón",
+   "kind": "colonia",
+   "x": 1878.9,
+   "z": 1378.9,
+   "area_km2": 0.13,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 25,
+   "id": "ciudad_2",
+   "name": "La Aduana",
+   "kind": "colonia",
+   "x": 1035.2,
+   "z": 785.2,
+   "area_km2": 0.16,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 26,
+   "id": "ciudad_3",
+   "name": "Las Gaviotas",
+   "kind": "colonia",
+   "x": 1183.6,
+   "z": 410.2,
+   "area_km2": 0.16,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 27,
+   "id": "ciudad_4",
+   "name": "Colonia del Faro",
+   "kind": "colonia",
+   "x": 2253.9,
+   "z": 1285.2,
+   "area_km2": 0.15,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 29,
+   "id": "ciudad_6",
+   "name": "San Telmo",
+   "kind": "colonia",
+   "x": 1621.1,
+   "z": 574.2,
+   "area_km2": 0.14,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 30,
+   "id": "ciudad_7",
+   "name": "Los Arcos",
+   "kind": "colonia",
+   "x": 808.6,
+   "z": 496.1,
+   "area_km2": 0.08,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 31,
+   "id": "ciudad_8",
+   "name": "Jardines del Mar",
+   "kind": "colonia",
+   "x": 2683.6,
+   "z": -753.9,
+   "area_km2": 0.17,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 32,
+   "id": "ciudad_9",
+   "name": "La Estación",
+   "kind": "colonia",
+   "x": 1113.3,
+   "z": 1074.2,
+   "area_km2": 0.03,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 33,
+   "id": "ciudad_10",
+   "name": "Santa Clara",
+   "kind": "colonia",
+   "x": 3058.6,
+   "z": -543.0,
+   "area_km2": 0.11,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 34,
+   "id": "ciudad_11",
+   "name": "Las Brisas",
+   "kind": "colonia",
+   "x": 2558.6,
+   "z": -339.8,
+   "area_km2": 0.15,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 35,
+   "id": "ciudad_12",
+   "name": "Bellavista",
+   "kind": "colonia",
+   "x": 1628.9,
+   "z": -355.5,
+   "area_km2": 0.1,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 37,
+   "id": "ciudad_14",
+   "name": "Las Torres",
+   "kind": "colonia",
+   "x": 1769.5,
+   "z": 1043.0,
+   "area_km2": 0.18,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 39,
+   "id": "ciudad_16",
+   "name": "El Mirador",
+   "kind": "colonia",
+   "x": 972.7,
+   "z": 152.3,
+   "area_km2": 0.11,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 40,
+   "id": "ciudad_17",
+   "name": "San Isidro",
+   "kind": "colonia",
+   "x": 2246.1,
+   "z": -82.0,
+   "area_km2": 0.15,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 41,
+   "id": "ciudad_18",
+   "name": "Los Laureles",
+   "kind": "colonia",
+   "x": 1433.6,
+   "z": 847.7,
+   "area_km2": 0.15,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 42,
+   "id": "ciudad_19",
+   "name": "La Florida",
+   "kind": "colonia",
+   "x": 1402.3,
+   "z": -433.6,
+   "area_km2": 0.1,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 43,
+   "id": "ciudad_20",
+   "name": "Rinconada",
+   "kind": "colonia",
+   "x": 1293.0,
+   "z": 1183.6,
+   "area_km2": 0.07,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 44,
+   "id": "ciudad_21",
+   "name": "Tres Ríos",
+   "kind": "colonia",
+   "x": 1175.8,
+   "z": -207.0,
+   "area_km2": 0.12,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 45,
+   "id": "ciudad_22",
+   "name": "Las Huertas",
+   "kind": "colonia",
+   "x": 1535.2,
+   "z": 1293.0,
+   "area_km2": 0.07,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 46,
+   "id": "ciudad_23",
+   "name": "Villa Marina",
+   "kind": "colonia",
+   "x": 2246.1,
+   "z": -511.7,
+   "area_km2": 0.17,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 47,
+   "id": "ciudad_24",
+   "name": "El Astillero",
+   "kind": "colonia",
+   "x": 1722.7,
+   "z": -628.9,
+   "area_km2": 0.04,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 48,
+   "id": "ciudad_25",
+   "name": "Colonia Volcán",
+   "kind": "colonia",
+   "x": 2691.4,
+   "z": 1402.3,
+   "area_km2": 0.08,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 49,
+   "id": "ciudad_26",
+   "name": "La Palma",
+   "kind": "colonia",
+   "x": 910.2,
+   "z": -105.5,
+   "area_km2": 0.06,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 50,
+   "id": "ciudad_27",
+   "name": "Ciudad Jardín",
+   "kind": "colonia",
+   "x": 1902.3,
+   "z": -238.3,
+   "area_km2": 0.12,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 51,
+   "id": "ciudad_28",
+   "name": "Industrial Norte",
+   "kind": "colonia",
+   "x": 1636.7,
+   "z": -35.2,
+   "area_km2": 0.12,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 52,
+   "id": "ciudad_29",
+   "name": "Pradera",
+   "kind": "colonia",
+   "x": 1433.6,
+   "z": 183.6,
+   "area_km2": 0.14,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 53,
+   "id": "ciudad_30",
+   "name": "El Encino",
+   "kind": "colonia",
+   "x": 2058.6,
+   "z": -691.4,
+   "area_km2": 0.12,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 55,
+   "id": "ciudad_32",
+   "name": "Puerta del Sol",
+   "kind": "colonia",
+   "x": 746.1,
+   "z": 683.6,
+   "area_km2": 0.0,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 56,
+   "id": "ciudad_33",
+   "name": "Lomas del Puerto",
+   "kind": "colonia",
+   "x": 2894.5,
+   "z": -300.8,
+   "area_km2": 0.12,
+   "parent": "Ciudad Alta"
+  },
+  {
+   "index": 57,
+   "id": "san_lucero_0",
+   "name": "Plaza Mayor",
+   "kind": "colonia",
+   "x": -1683.6,
+   "z": 1433.6,
+   "area_km2": 0.12,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 58,
+   "id": "san_lucero_1",
+   "name": "San Juan",
+   "kind": "colonia",
+   "x": -1707.0,
+   "z": 941.4,
+   "area_km2": 0.07,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 59,
+   "id": "san_lucero_2",
+   "name": "El Carmen",
+   "kind": "colonia",
+   "x": -1425.8,
+   "z": 972.7,
+   "area_km2": 0.08,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 60,
+   "id": "san_lucero_3",
+   "name": "La Soledad",
+   "kind": "colonia",
+   "x": -1503.9,
+   "z": 1808.6,
+   "area_km2": 0.07,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 61,
+   "id": "san_lucero_4",
+   "name": "Santa Ana",
+   "kind": "colonia",
+   "x": -1683.6,
+   "z": 761.7,
+   "area_km2": 0.0,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 62,
+   "id": "san_lucero_5",
+   "name": "San Miguelito",
+   "kind": "colonia",
+   "x": -2011.7,
+   "z": 1816.4,
+   "area_km2": 0.17,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 63,
+   "id": "san_lucero_6",
+   "name": "El Calvario",
+   "kind": "colonia",
+   "x": -1394.5,
+   "z": 1527.3,
+   "area_km2": 0.15,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 64,
+   "id": "san_lucero_7",
+   "name": "La Cruz",
+   "kind": "colonia",
+   "x": -1136.7,
+   "z": 1191.4,
+   "area_km2": 0.11,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 65,
+   "id": "san_lucero_8",
+   "name": "Los Lavaderos",
+   "kind": "colonia",
+   "x": -1871.1,
+   "z": 1121.1,
+   "area_km2": 0.07,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 66,
+   "id": "san_lucero_9",
+   "name": "El Tanque",
+   "kind": "colonia",
+   "x": -2246.1,
+   "z": 1324.2,
+   "area_km2": 0.2,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 67,
+   "id": "san_lucero_10",
+   "name": "San Pedro",
+   "kind": "colonia",
+   "x": -2058.6,
+   "z": 957.0,
+   "area_km2": 0.06,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 68,
+   "id": "san_lucero_11",
+   "name": "Las Flores",
+   "kind": "colonia",
+   "x": -1957.0,
+   "z": 1464.8,
+   "area_km2": 0.12,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 69,
+   "id": "san_lucero_12",
+   "name": "El Arenal",
+   "kind": "colonia",
+   "x": -1418.0,
+   "z": 1214.8,
+   "area_km2": 0.07,
+   "parent": "San Lucero"
+  },
+  {
+   "index": 0,
+   "id": "ciudad",
+   "name": "Ciudad Alta",
+   "kind": "ciudad",
+   "x": 2350,
+   "z": 300
+  },
+  {
+   "index": 0,
+   "id": "san_lucero",
+   "name": "San Lucero",
+   "kind": "ciudad",
+   "x": -1650,
+   "z": 1350
+  }
+ ]
+}
