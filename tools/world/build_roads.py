@@ -2,8 +2,8 @@
 
 - Highways, the metropolis ring road, mountain roads, dirt tracks and farm spurs are routed with A*
   over a 16 m cost grid (slope, water, river crossings), so they wind through the land like real roads.
-- City streets are grown per district: each district (colonia) gets its own street angle, block size
-  and a slight wobble, clipped to its own area, so cities look grown, not drawn on a grid.
+- City streets follow a tensor field (Chen et al. 2008): a colonial damero at the centre, colonias with
+  their own grid directions, streets along the shore and along hill contours, all blended, so nothing repeats.
 - The terrain is flattened under every road with soft embankments.
 - The network is saved as a graph (junction nodes + edges) for the GPS (AStar3D in Godot).
 - Races, challenges, missions and collectibles are spread over the whole state.
@@ -268,69 +268,234 @@ while spurs < 45 and tries < 900:
     spurs += 1
 log('main network', len(roads), 'roads')
 
-# ---------------------------------------------------------------- organic city streets (districts)
-def districts(cid, mask, center, radius, n_districts, spacing, kind, center_kind, wobble):
-    cxp, czp = center
-    seeds = [center]
-    for _ in range(4000):
-        if len(seeds) >= n_districts: break
-        a = rng.random() * 6.283; rr = radius * math.sqrt(rng.random())
-        p = (cxp + rr * math.cos(a), czp + rr * math.sin(a))
-        if sample(p[0], p[1], mask) < 0.5 or sample(p[0], p[1], water.astype(np.float32)) > 0.1: continue
-        if min(math.hypot(p[0] - s[0], p[1] - s[1]) for s in seeds) < radius / math.sqrt(n_districts) * 0.9: continue
-        seeds.append(p)
-    S = np.array(seeds)
-    DISTRICTS.extend(dict(city=cid, i=k, x=round(float(p[0]), 1), z=round(float(p[1]), 1)) for k, p in enumerate(seeds))
-    made = 0
-    for k, (sx, sz) in enumerate(seeds):
-        ang = rng.random() * math.pi
-        if k == 0: sp = (spacing[0] * 0.65, spacing[0] * 0.55)
-        else: sp = (rng.uniform(*spacing), rng.uniform(spacing[0] * 0.7, spacing[1] * 0.8))
-        ca, sa = math.cos(ang), math.sin(ang); ext = radius * 0.9
-        ph = rng.random(2) * 1000
-        for axis, step in ((0, sp[0]), (1, sp[1])):
-            for o in np.arange(-ext, ext + 1, step):
-                line = []
-                for t in np.arange(-ext, ext + 1, 6.0):
-                    u, v = (o, t) if axis == 0 else (t, o)
-                    wob = wobble * math.sin((t + ph[axis]) / 70.0) + wobble * 0.5 * math.sin((o + t) / 37.0 + ph[1 - axis])
-                    u += wob if axis == 0 else 0; v += wob if axis == 1 else 0
-                    x = sx + u * ca - v * sa; z = sz + u * sa + v * ca
-                    d2 = (S[:, 0] - x) ** 2 + (S[:, 1] - z) ** 2
-                    rag = 0.35 + 0.55 * float(sample(x, z, N1))
-                    inside = int(np.argmin(d2)) == k and sample(x, z, mask) > rag and sample(x, z, WATERF) < 0.1 and abs(x) < 3950 and abs(z) < 3950
-                    if inside: line.append((x, z))
-                    else:
-                        if len(line) > 6:
-                            roads.append(dict(id=f'{cid}_{made}', kind=center_kind if k == 0 else kind, name='', pts2=resample(np.array(line), 4.0))); made += 1
-                        line = []
-                if len(line) > 6:
-                    roads.append(dict(id=f'{cid}_{made}', kind=center_kind if k == 0 else kind, name='', pts2=resample(np.array(line), 4.0))); made += 1
-    return made, len(seeds)
-
-N1 = C['n1'].astype(np.float32)
+# ---------------------------------------------------------------- city streets from a tensor field
+# Streets follow a field of directions, as in "Interactive Procedural Street Modeling" (Chen, Esch, Wonka,
+# Müller, Zhang; SIGGRAPH 2008). The field blends what shapes real Mexican cities:
+# - the centro: a colonial damero (square blocks, one orientation) around the plaza;
+# - colonias: each its own grid orientation and block shape (often long rectangles), blending smoothly
+#   into the next, so no two parts of a city repeat;
+# - the bay: streets run along the shore (malecón) and down to it;
+# - hills: streets follow the contour lines, narrow and winding ("plato roto"), some without exit;
+# - the big roads: nearby streets run along and across them.
+# Streets are traced as evenly spaced streamlines of the field: arterials first (wide spacing), then local
+# streets seeded on them, so every street starts on another one. Ends that stop near another street are
+# joined to it, so the network is connected; very short leftovers are dropped.
+N1 = C['n1'].astype(np.float32); N2 = C['n2'].astype(np.float32)
 DISTRICTS = []
-def ribbon(mask, center, r_in, r_out):
+def ribbon(mask, center, r_in, r_out, width=18):
     """Towns grow along their roads: a band either side of the main roads, fading out with distance from the centre."""
     g = np.zeros((N, N), bool)
     for rd in roads:
-        if rd['kind'] not in ('road', 'hwy', 'ring'): continue
+        if rd['kind'] not in ('road', 'hwy', 'ring', 'avenue'): continue
         p = rd['pts2']; p = p[np.hypot(p[:, 0] - center[0], p[:, 1] - center[1]) < r_out]
         if len(p): g[np.clip(((p[:, 1] + SIZE / 2) / CELL).astype(int), 0, N - 1), np.clip(((p[:, 0] + SIZE / 2) / CELL).astype(int), 0, N - 1)] = True
     d = np.hypot(X - center[0], Z - center[1])
     fade = np.clip((r_out - d) / (r_out - r_in), 0, 1) * (0.55 + 0.45 * N1)
-    return np.maximum(mask, dilate(g, 12).astype(np.float32) * fade * (1 - WATERF))
-log('city streets')
-metro_m = C['metro'].astype(np.float32); col_m = C['colonial'].astype(np.float32); mini_m = C['mini'].astype(np.float32)
-metro_m = ribbon(metro_m, cxz('ciudad'), 1500, 2200); col_m = ribbon(col_m, cxz('san_lucero'), 700, 1300)
-print('  ciudad', districts('ciudad', metro_m, cxz('ciudad'), 1600, 34, (80, 130), 'calle', 'street', 9))
-print('  san_lucero', districts('san_lucero', col_m, cxz('san_lucero'), 800, 13, (55, 90), 'street', 'street', 7))
-for m in ('tlacotal', 'puerto_chico', 'los_magueyes'):
-    print('  ', m, districts(m, ribbon(mini_m, cxz(m), CITIES[m]['r'] * 0.8, CITIES[m]['r'] * 2.2), cxz(m), CITIES[m]['r'] * 1.6, 7, (50, 85), 'street', 'street', 6))
-# radial avenues of Ciudad Alta: from the centre out to the ring road
+    return np.maximum(mask, dilate(g, width).astype(np.float32) * fade * (1 - WATERF))
+
+def _box(a, r):
+    for ax in (0, 1):
+        c = np.cumsum(np.pad(a, [(r + 1, r) if i == ax else (0, 0) for i in range(2)], mode='edge'), axis=ax)
+        a = (np.take(c, range(2 * r + 1, c.shape[ax]), axis=ax) - np.take(c, range(0, c.shape[ax] - 2 * r - 1), axis=ax)) / (2 * r + 1)
+    return a
+
+def tensor_streets(cid, mask, center, radius, n_colonias, block, damero, organic, art_kind='calle', kind='street'):
+    """Grows the streets of one city. block: (min, max) local street spacing in metres; damero: weight of
+    the square grid at the centre; organic: how much hills and noise bend the streets."""
+    FC = 10.0                                                   # field cell (m)
+    x0, z0 = max(center[0] - radius * 1.35, -3990), max(center[1] - radius * 1.35, -3990)
+    x1, z1 = min(center[0] + radius * 1.35, 3990), min(center[1] + radius * 1.35, 3990)
+    gxs = np.arange(x0, x1, FC); gzs = np.arange(z0, z1, FC); GXc, GZc = np.meshgrid(gxs, gzs)
+    fh, fw = GXc.shape
+    T00 = np.zeros((fh, fw)); T01 = np.zeros((fh, fw))
+    def add(theta, w):
+        nonlocal T00, T01
+        T00 = T00 + w * np.cos(2 * theta); T01 = T01 + w * np.sin(2 * theta)
+    # colonias: one grid each (seed 0 is the centro, a damero)
+    seeds = [center]
+    for _ in range(6000):
+        if len(seeds) >= n_colonias: break
+        a = rng.random() * 6.283; rr = radius * 1.1 * math.sqrt(rng.random())
+        p = (center[0] + rr * math.cos(a), center[1] + rr * math.sin(a))
+        if sample(p[0], p[1], mask) < 0.5 or sample(p[0], p[1], WATERF) > 0.1: continue
+        if min(math.hypot(p[0] - s[0], p[1] - s[1]) for s in seeds) < radius / math.sqrt(n_colonias) * 0.85: continue
+        seeds.append(p)
+    spread = radius / math.sqrt(n_colonias)
+    for k, (sx, sz) in enumerate(seeds):
+        DISTRICTS.append(dict(city=cid, i=k, x=round(float(sx), 1), z=round(float(sz), 1)))
+        th = rng.random() * math.pi
+        d2 = (GXc - sx) ** 2 + (GZc - sz) ** 2
+        add(th, (damero if k == 0 else 1.0) * np.exp(-d2 / (2 * (spread * (1.1 if k == 0 else 0.75)) ** 2)))
+    # the shore: along it (and so also straight down to it)
+    wf = _box(_box(sample(GXc.ravel(), GZc.ravel(), WATERF).reshape(fh, fw), 6), 6)
+    gz_, gx_ = np.gradient(wf)
+    add(np.arctan2(gz_, gx_) + np.pi / 2, 1.6 * np.clip(4 * wf * (1 - wf), 0, 1))
+    # hills: along the contour lines
+    hh = _box(_box(sample(GXc.ravel(), GZc.ravel(), h).reshape(fh, fw), 2), 2)
+    gz_, gx_ = np.gradient(hh, FC)
+    slope = np.hypot(gx_, gz_)
+    add(np.arctan2(gz_, gx_) + np.pi / 2, organic * 2.2 * np.clip((slope - 0.03) / 0.08, 0, 1))
+    # the big roads: along and across them
+    Tr0 = np.zeros((fh, fw)); Tr1 = np.zeros((fh, fw))
+    for rd in roads:
+        if rd['kind'] not in ('hwy', 'ring', 'road', 'avenue'): continue
+        P = rd['pts2']
+        for i in range(2, len(P) - 2, 5):
+            x, z = P[i]
+            if not (x0 <= x < x1 and z0 <= z < z1): continue
+            t = P[i + 1] - P[i - 1]; th = math.atan2(t[1], t[0])
+            ci, cj = int((z - z0) / FC), int((x - x0) / FC); R_ = 14
+            a0, a1, b0, b1 = max(ci - R_, 0), min(ci + R_ + 1, fh), max(cj - R_, 0), min(cj + R_ + 1, fw)
+            w = np.exp(-((GXc[a0:a1, b0:b1] - x) ** 2 + (GZc[a0:a1, b0:b1] - z) ** 2) / (2 * 55.0 ** 2))
+            Tr0[a0:a1, b0:b1] += w * math.cos(2 * th); Tr1[a0:a1, b0:b1] += w * math.sin(2 * th)
+    rn = np.maximum(np.hypot(Tr0, Tr1), 1e-6); rw = np.clip(np.hypot(Tr0, Tr1), 0, 1) * 1.4
+    T00 += Tr0 / rn * rw; T01 += Tr1 / rn * rw
+    # a gentle twist away from the centre (old towns are never perfectly straight)
+    periph = np.clip(np.hypot(GXc - center[0], GZc - center[1]) / radius, 0, 1.3)
+    twist = (sample(GXc.ravel(), GZc.ravel(), N1).reshape(fh, fw) - 0.5) * (0.25 + 0.9 * organic * periph)
+    c2, s2 = np.cos(2 * twist), np.sin(2 * twist)
+    T00, T01 = T00 * c2 - T01 * s2, T00 * s2 + T01 * c2
+    T00, T01 = _box(T00, 2), _box(T01, 2)
+    ANG = 0.5 * np.arctan2(T01, T00)
+    # spacing: denser at the centre, wider and varied outside; blocks longer in one direction in colonias
+    nz2 = sample(GXc.ravel(), GZc.ravel(), N2).reshape(fh, fw)
+    DSEP = (block[0] + (block[1] - block[0]) * np.clip(periph * 0.8 + 0.4 * (nz2 - 0.5), 0, 1))
+    ASPECT = 1.0 + np.clip((periph - 0.15) * 1.2, 0, 0.9) * (0.4 + 0.6 * nz2)
+    def fval(arr, x, z):
+        i = min(max(int((z - z0) / FC), 0), fh - 1); j = min(max(int((x - x0) / FC), 0), fw - 1); return arr[i, j]
+    def fdir(x, z, fam):
+        a = fval(ANG, x, z) + (0.0 if fam == 0 else math.pi / 2); return math.cos(a), math.sin(a)
+    def spacing(x, z, fam, art):
+        d = fval(DSEP, x, z) * (fval(ASPECT, x, z) if fam == 0 else 1.0)
+        return d * (4.2 if art else 1.0)
+    def inside(x, z):
+        if not (x0 + 20 < x < x1 - 20 and z0 + 20 < z < z1 - 20): return False
+        rag = 0.35 + 0.5 * float(sample(x, z, N1))
+        return sample(x, z, mask) > rag and sample(x, z, WATERF) < 0.08
+    HC = 30.0
+    hashes = ({}, {})                                            # points of finished streets, per family
+    def near(hsh, x, z, r):
+        kx, kz = int(x // HC), int(z // HC); n = int(r // HC) + 1; r2 = r * r
+        for i in range(-n, n + 1):
+            for j in range(-n, n + 1):
+                for (qx, qz) in hsh.get((kx + i, kz + j), ()):
+                    if (qx - x) ** 2 + (qz - z) ** 2 < r2: return True
+        return False
+    def put(hsh, pts):
+        for x, z in pts: hsh.setdefault((int(x // HC), int(z // HC)), []).append((x, z))
+    STEP = 8.0
+    def trace(sx, sz, fam, art):
+        halves = []
+        for sign in (1, -1):
+            x, z = sx, sz; dx, dz = fdir(x, z, fam); dx *= sign; dz *= sign; line = []; own = {}
+            for _ in range(500):
+                ax, az = fdir(x, z, fam)
+                if ax * dx + az * dz < 0: ax, az = -ax, -az
+                mx, mz = x + ax * STEP * 0.5, z + az * STEP * 0.5
+                bx, bz = fdir(mx, mz, fam)
+                if bx * ax + bz * az < 0: bx, bz = -bx, -bz
+                nx_, nz_ = x + bx * STEP, z + bz * STEP
+                if not inside(nx_, nz_): break
+                if near(hashes[fam], nx_, nz_, 0.5 * spacing(nx_, nz_, fam, art)): break
+                if len(line) > 6 and near(own, nx_, nz_, STEP * 1.5): break        # no spirals
+                if line: put(own, [line[-3]] if len(line) >= 3 else [])
+                line.append((nx_, nz_)); x, z, dx, dz = nx_, nz_, bx, bz
+            halves.append(line)
+        return halves[1][::-1] + [(sx, sz)] + halves[0]
+    lines = []                                                   # (points, family, arterial)
+    queue = [(center[0], center[1], 0, True), (center[0], center[1], 1, True)]
+    for s in seeds[1:]: queue += [(s[0], s[1], 0, True), (s[0], s[1], 1, True)]
+    for art in (True, False):
+        if not art:                                              # local streets start on the arterials
+            for P, fam, a in lines:
+                for i in range(0, len(P), 6): queue.append((P[i][0], P[i][1], 1 - fam, False))
+            queue += [(s[0], s[1], f, False) for s in seeds for f in (0, 1)]
+        qi = 0
+        while qi < len(queue) and len(lines) < 6000:
+            sx, sz, fam, a = queue[qi]; qi += 1
+            if a != art or not inside(sx, sz): continue
+            if near(hashes[fam], sx, sz, 0.85 * spacing(sx, sz, fam, art)): continue
+            P = trace(sx, sz, fam, art)
+            if len(P) < 5: continue
+            put(hashes[fam], P); lines.append((P, fam, art))
+            for i in range(0, len(P), 3):                       # neighbours: parallel streets one block away
+                x, z = P[i]; j = min(i + 1, len(P) - 1); k = max(i - 1, 0)
+                tx, tz = P[j][0] - P[k][0], P[j][1] - P[k][1]; tl = math.hypot(tx, tz) or 1.0
+                d = spacing(x, z, fam, art)
+                for sgn in (1, -1):
+                    queue.append((x - tz / tl * d * sgn, z + tx / tl * d * sgn, fam, art))
+                if i % 12 == 0: queue.append((x, z, 1 - fam, art))     # and a cross street from here
+    # join ends that stop just short of another street (T-junctions); include the main roads as targets
+    allh = {}
+    for li, (P, fam, a) in enumerate(lines):
+        for x, z in P[::2]: allh.setdefault((int(x // HC), int(z // HC)), []).append((x, z, li))
+    for rd in roads:
+        if rd['kind'] in ('hwy', 'ring', 'road', 'avenue', 'dirt'):
+            for x, z in rd['pts2'][::2]: allh.setdefault((int(x // HC), int(z // HC)), []).append((float(x), float(z), -1))
+    joined = 0
+    for li, (P, fam, a) in enumerate(lines):
+        for end in (0, 1):
+            Q = P if end else P[::-1]
+            if len(Q) < 3: continue
+            ex, ez = Q[-1]; dx, dz = ex - Q[-3][0], ez - Q[-3][1]; dl = math.hypot(dx, dz) or 1.0; dx, dz = dx / dl, dz / dl
+            reach = 0.75 * spacing(ex, ez, fam, False)
+            best = None; kx, kz = int(ex // HC), int(ez // HC)
+            for i in range(-3, 4):
+                for j in range(-3, 4):
+                    for (qx, qz, lj) in allh.get((kx + i, kz + j), ()):
+                        if lj == li: continue
+                        vx, vz = qx - ex, qz - ez; dd = math.hypot(vx, vz)
+                        if 2.0 < dd < reach and (vx * dx + vz * dz) / dd > 0.45 and (best is None or dd < best[0]): best = (dd, qx, qz)
+            if best is not None:
+                n_ = max(int(best[0] // STEP), 1)
+                ext = [(ex + (best[1] - ex) * t / n_, ez + (best[2] - ez) * t / n_) for t in range(1, n_ + 1)]
+                Q = Q + ext; joined += 1
+            P = Q if end else Q[::-1]
+        lines[li] = (P, fam, a)
+    made = 0
+    for P, fam, a in lines:
+        P = np.array(P)
+        if len(P) < 3 or float(np.sum(np.hypot(*np.diff(P, axis=0).T))) < (60 if a else 100): continue   # no stubs
+        roads.append(dict(id=f'{cid}_{made}', kind=art_kind if a else kind, name='', pts2=resample(P, 4.0))); made += 1
+    return made, len(seeds), joined
+
+# radial avenues of Ciudad Alta (centre to the ring road) first: the city's streets align with them
 for i, p in enumerate(rp[::2]):
     add_route(f'avenida{i}', 'avenue', [off(cxz('ciudad'), 40, 30), p], ['Av. Juárez', 'Av. del Puerto', 'Av. de la Sierra', 'Av. Reforma', 'Av. Volcán', 'Av. Hidalgo', 'Av. Morelos', 'Av. Libertad'][i % 8])
+log('city streets')
+metro_m = C['metro'].astype(np.float32); col_m = C['colonial'].astype(np.float32); mini_m = C['mini'].astype(np.float32)
+print('  ciudad', tensor_streets('ciudad', metro_m, cxz('ciudad'), 1600, 26, (78, 120), 2.2, 0.6), flush=True)
+print('  san_lucero', tensor_streets('san_lucero', col_m, cxz('san_lucero'), 800, 9, (72, 100), 3.0, 1.0), flush=True)
+for m in ('tlacotal', 'puerto_chico', 'los_magueyes'):
+    print('  ', m, tensor_streets(m, ribbon(mini_m, cxz(m), CITIES[m]['r'] * 0.8, CITIES[m]['r'] * 2.2), cxz(m), CITIES[m]['r'] * 1.6, 3, (66, 96), 2.5, 1.0), flush=True)
 log('streets done, total roads', len(roads))
+# loose ends: a road piece that stops a little short of another road (where two routes merged) is joined to it
+HJ0 = {}
+for ri, r in enumerate(roads):
+    for pi, (x, z) in enumerate(r['pts2'][::2]): HJ0.setdefault((int(x // 40), int(z // 40)), []).append((ri, float(x), float(z)))
+def nearest_other(x, z, ri, reach):
+    best = None; kx, kz = int(x // 40), int(z // 40); n = int(reach // 40) + 1
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            for (rj, qx, qz) in HJ0.get((kx + i, kz + j), ()):
+                if rj == ri: continue
+                d = math.hypot(qx - x, qz - z)
+                if d < reach and (best is None or d < best[0]): best = (d, qx, qz)
+    return best
+fixed = 0
+for ri, r in enumerate(roads):
+    if r['kind'] not in ('hwy', 'ring', 'road', 'avenue', 'dirt'): continue
+    P = r['pts2']
+    for end in (0, 1):
+        x, z = (P[-1] if end else P[0])
+        b = nearest_other(x, z, ri, 120.0)
+        if b is None or b[0] < 8.0: continue
+        n_ = max(int(b[0] // 4.0), 1)
+        ext = np.array([(x + (b[1] - x) * t / n_, z + (b[2] - z) * t / n_) for t in range(1, n_ + 1)])
+        P = np.vstack([P, ext]) if end else np.vstack([ext[::-1], P])
+        fixed += 1
+    r['pts2'] = P
+log('joined loose road ends', fixed)
 
 # ---------------------------------------------------------------- profiles (heights) with crossings pinned, then carving
 PIN = {}
