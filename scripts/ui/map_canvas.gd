@@ -4,6 +4,8 @@ extends Control
 ## player arrow. Wheel / Q E / gamepad triggers zoom towards the cursor, dragging / WASD / right stick
 ## pan. Clicking a blip selects it, double-clicking sets the route to it, right-click marks any point.
 ## Names are drawn here (not baked in the texture), so they stay sharp and appear by zoom level.
+## Zoomed in, the 8192 px map is drawn on top from 512 px tiles, loaded in the background as they come
+## into view (only the visible ones stay in memory).
 
 signal event_clicked(id: String)
 signal event_activated(id: String)
@@ -11,6 +13,8 @@ signal point_marked(world: Vector2)
 signal cursor_moved(world: Vector2)
 
 const ATLAS_PATH: String = "res://assets/world/map/atlas_4096.jpg"
+const HD_PATH: String = "res://assets/world/map/hd/%d_%d.jpg"
+const HD_TILES: int = 16                           # 16 x 16 tiles of 512 px = the 8192 px map
 
 @export_group("View")
 @export var fit_fraction: float = 0.96            ## at the widest zoom the whole state fills this much of the height
@@ -19,13 +23,18 @@ const ATLAS_PATH: String = "res://assets/world/map/atlas_4096.jpg"
 @export var smoothing: float = 12.0
 @export var pan_speed: float = 900.0              ## screen pixels per second with keys or stick
 @export var colonia_zoom: float = 0.32            ## colonias get their names from this zoom on
+@export var hd_zoom: float = 0.42                 ## from this zoom on the sharp 8192 px tiles are drawn
+@export var tile_cache: int = 64                  ## HD tiles kept in memory (about 0.75 MB each)
 @export_group("Look")
-@export var sea_color: Color = Color(0.5, 0.77, 0.9)
-@export var route_color: Color = Color(0.74, 0.3, 1.0)
-@export var blip_radius: float = 10.0
-@export var region_color: Color = Color(0.13, 0.33, 0.18)
-@export var city_color: Color = Color(0.14, 0.15, 0.17)
-@export var colonia_color: Color = Color(0.28, 0.3, 0.32)
+@export var sea_color: Color = Color(0.11, 0.25, 0.376)
+@export var route_color: Color = Color(0.72, 0.32, 1.0)          ## to a point you marked
+@export var event_route_color: Color = Color(1.0, 0.8, 0.18)     ## to an event
+@export var blip_radius: float = 7.0
+@export var player_scale: float = 0.6
+@export var region_color: Color = Color(0.82, 0.84, 0.82)
+@export var city_color: Color = Color(1.0, 1.0, 1.0)
+@export var colonia_color: Color = Color(0.7, 0.72, 0.74)
+@export var name_outline: Color = Color(0.03, 0.04, 0.05, 0.85)
 
 var hidden_types: Dictionary = {}                 ## event type -> true while filtered out
 var right_inset: float = 0.0                      ## pixels covered by the side panel; the view centres in the rest
@@ -41,6 +50,9 @@ var _hover: String = ""
 var _time: float = 0.0
 var _font: Font
 var _bold: FontVariation
+var _tiles: Dictionary = {}                       # path -> Texture2D
+var _tile_order: Array[String] = []               # oldest first, for dropping tiles out of view
+var _pending: Dictionary = {}                     # path -> true while loading
 
 
 func _ready() -> void:
@@ -129,6 +141,7 @@ func _process(delta: float) -> void:
 	var zoom_out := Input.is_physical_key_pressed(KEY_Q) or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.3
 	if zoom_in != zoom_out:
 		_target_zoom = clampf(_target_zoom * pow(2.2, delta if zoom_in else -delta), min_zoom(), max_zoom)
+	_poll_tiles()
 	var k := 1.0 - exp(-smoothing * delta)
 	_zoom = lerpf(_zoom, _target_zoom, k)
 	_center = _center.lerp(_target_center, k)
@@ -193,6 +206,8 @@ func _draw() -> void:
 	if _texture != null:
 		var tl := world_to_screen(Vector2(-half, -half))
 		draw_texture_rect(_texture, Rect2(tl, world_to_screen(Vector2(half, half)) - tl), false)
+	if _zoom >= hd_zoom:
+		_draw_hd_tiles()
 	_draw_names()
 	_draw_route()
 	for e in MapData.events:
@@ -243,7 +258,7 @@ func _draw_names() -> void:
 		if p.x + w * 0.5 > size.x - right_inset + 16.0:
 			continue                                  # names never sit under the side panel
 		var at := p - Vector2(w * 0.5, -fs * 0.35)
-		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, outline, Color(0.98, 0.98, 0.95, 0.9))
+		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, outline, name_outline)
 		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
@@ -260,27 +275,70 @@ func _draw_route() -> void:
 	pts.append(world_to_screen(MapData.route[MapData.route.size() - 1]))
 	if pts.size() < 2:
 		return
-	draw_polyline(pts, Color(0.1, 0.02, 0.18, 0.55), 8.0, true)
-	draw_polyline(pts, route_color, 5.0, true)
+	var col := event_route_color if MapData.waypoint_event != "" else route_color
+	draw_polyline(pts, Color(0.0, 0.0, 0.0, 0.5), 7.0, true)
+	draw_polyline(pts, col, 4.0, true)
 
 
 func _draw_pin(p: Vector2) -> void:
-	var top := p - Vector2(0, 26)
-	draw_colored_polygon(PackedVector2Array([p, top + Vector2(-9, 4), top + Vector2(9, 4)]), Color(0.1, 0.02, 0.18))
-	draw_circle(top, 11.0, Color(0.1, 0.02, 0.18))
-	draw_circle(top, 8.5, route_color)
-	draw_circle(top, 3.5, Color.WHITE)
+	var col := event_route_color if MapData.waypoint_event != "" else route_color
+	var top := p - Vector2(0, 18)
+	draw_colored_polygon(PackedVector2Array([p, top + Vector2(-6, 3), top + Vector2(6, 3)]), Color(0.04, 0.04, 0.06))
+	draw_circle(top, 8.0, Color(0.04, 0.04, 0.06))
+	draw_circle(top, 6.0, col)
+	draw_circle(top, 2.4, Color.WHITE)
 
 
 func _draw_player(p: Vector2) -> void:
-	var f := Vector2(sin(MapData.player_heading), -cos(MapData.player_heading))
+	var f := Vector2(sin(MapData.player_heading), -cos(MapData.player_heading)) * player_scale
 	var r := Vector2(-f.y, f.x)
 	var tri := PackedVector2Array([p + f * 15.0, p - f * 9.0 + r * 10.0, p - f * 4.0, p - f * 9.0 - r * 10.0])
 	var shadow := PackedVector2Array()
 	for q in tri:
-		shadow.append(q + (q - p).normalized() * 2.5)
+		shadow.append(q + (q - p).normalized() * 2.0)
 	draw_colored_polygon(shadow, Color(0.05, 0.05, 0.08))
 	draw_colored_polygon(tri, Color.WHITE)
+
+
+func _draw_hd_tiles() -> void:
+	var tile_world := MapData.WORLD_SIZE / HD_TILES
+	var half := MapData.WORLD_SIZE * 0.5
+	var a := screen_to_world(Vector2.ZERO)
+	var b := screen_to_world(Vector2(size.x - right_inset * 0.5, size.y))
+	var x0 := clampi(int(floor((a.x + half) / tile_world)), 0, HD_TILES - 1)
+	var x1 := clampi(int(floor((b.x + half) / tile_world)), 0, HD_TILES - 1)
+	var y0 := clampi(int(floor((a.y + half) / tile_world)), 0, HD_TILES - 1)
+	var y1 := clampi(int(floor((b.y + half) / tile_world)), 0, HD_TILES - 1)
+	var side := tile_world * _zoom
+	for ty in range(y0, y1 + 1):
+		for tx in range(x0, x1 + 1):
+			var tex := _tile(tx, ty)
+			if tex != null:
+				var tl := world_to_screen(Vector2(-half + tx * tile_world, -half + ty * tile_world))
+				draw_texture_rect(tex, Rect2(tl, Vector2(side + 1.0, side + 1.0)), false)   # +1 px hides seams
+
+
+func _tile(tx: int, ty: int) -> Texture2D:
+	var path := HD_PATH % [tx, ty]
+	if _tiles.has(path):
+		return _tiles[path]
+	if not _pending.has(path) and ResourceLoader.exists(path):
+		if ResourceLoader.load_threaded_request(path) == OK:
+			_pending[path] = true
+	return null
+
+
+func _poll_tiles() -> void:
+	for path: String in _pending.keys():
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			_tiles[path] = ResourceLoader.load_threaded_get(path)
+			_tile_order.append(path)
+			_pending.erase(path)
+		elif status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_pending.erase(path)
+	while _tile_order.size() > tile_cache:
+		_tiles.erase(_tile_order.pop_front())
 
 
 ## Draws one event blip on any CanvasItem (the map and the list icons use the same shapes).

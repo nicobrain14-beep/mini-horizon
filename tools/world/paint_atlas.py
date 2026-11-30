@@ -1,27 +1,55 @@
-"""Paints the atlas-style map of Valle Alto for the map screen (run after build_zones.py).
+"""Paints the map of Valle Alto for the map screen (run after build_zones.py).
 
-A clean road-atlas look: light blue water that gets paler over the shallows, pale green land with soft
-relief shading from the north-west, darker green woods, sand, dry plateau, snow on the volcano, light grey
-towns with white streets, white roads with a grey casing, dashed dirt tracks, and the zones outlined in
-green (regions) or grey (colonias inside a city). Names are not painted: the map screen draws them so
-they stay sharp at every zoom (a review copy with names is written for checking).
+    python3 tools/world/paint_atlas.py [dark|light]      (default: dark)
 
-Writes assets/world/map/atlas_4096.jpg (the map screen texture), atlas_1024.jpg (minimap) and
-atlas_preview.jpg (2048 px with names, event icons and a legend; for review only).
+dark  - the look of a console open-world pause map, with colour: deep green land and woods with soft relief,
+        olive fields, sandy plateau and beaches, blue water, grey city blocks with building footprints (warm
+        roofs in San Lucero), white roads (no casing), dashed dirt tracks.
+light - a road atlas: pale green land, light blue water, cased roads and zones outlined in green.
+
+Smooth things (land colours, relief, water) are painted at 4096 px; everything with edges (blocks,
+buildings, roads, rivers, borders) is drawn at 8192 px (about 1 m per pixel), so streets stay sharp
+when the map screen zooms in. Names are not painted: the map screen draws them.
+
+Writes assets/world/map/atlas_4096.jpg (whole map), hd/<x>_<y>.jpg (16 x 16 tiles of 512 px, the 8192 px
+map, loaded by the map screen when zoomed in), atlas_1024.jpg (minimap) and atlas_preview.jpg (review).
 """
 import json, math, os, sys, time
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(__file__))
-import build_zones                                              # noqa: E402  (zone borders at full resolution)
+import build_zones                                              # noqa: E402  (zone borders, light style)
 
+STYLE = sys.argv[1] if len(sys.argv) > 1 else 'dark'
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W = os.path.join(ROOT, 'assets', 'world')
 OUT = os.path.join(W, 'map')
-PX = 4096
+PX, HD = 4096, 8192
 T0 = time.time()
 def log(*a): print(f'[{time.time() - T0:5.1f}s]', *a, flush=True)
+
+PALETTES = {
+    'dark': dict(
+        meadow=(80, 98, 70), woods=(54, 82, 56), fields=(108, 112, 70), dry=(128, 114, 84), ash=(96, 90, 86), rock=(106, 100, 92),
+        snow=(206, 212, 220), beach=(178, 162, 112), shade=(0.74, 0.34), lots=(98, 100, 106), park=(72, 108, 70),
+        water_shallow=(58, 118, 146), water_deep=(28, 64, 96), shore=(118, 160, 178), river=(66, 124, 152),
+        buildings=[(126, 128, 134), (136, 138, 142), (118, 120, 126), (142, 140, 136)],
+        buildings_warm=[(156, 116, 94), (168, 132, 106), (150, 138, 124), (176, 150, 120)], pier=(120, 122, 126),
+        roads={'hwy': ((244, 244, 244), 14), 'ring': ((240, 240, 240), 13), 'avenue': ((232, 232, 232), 9), 'road': ((226, 226, 226), 8),
+               'calle': ((200, 202, 204), 5), 'street': ((192, 194, 196), 4)},
+        casing=None, dirt=((178, 146, 104), 3), borders=None),
+    'light': dict(
+        meadow=(200, 222, 162), woods=(178, 207, 142), fields=(220, 230, 170), dry=(232, 223, 182), ash=(212, 206, 194), rock=(214, 208, 192),
+        snow=(247, 249, 251), beach=(242, 232, 188), shade=(0.80, 0.22), lots=(229, 229, 226), park=(186, 218, 158),
+        water_shallow=(178, 226, 242), water_deep=(128, 198, 230), shore=(104, 164, 196), river=(150, 210, 236),
+        buildings=None, pier=(204, 202, 196),
+        roads={'hwy': ((255, 255, 255), 14), 'ring': ((255, 255, 255), 12), 'avenue': ((255, 255, 255), 8), 'road': ((255, 255, 255), 8),
+               'calle': ((255, 255, 255), 4), 'street': ((255, 255, 255), 4)},
+        casing={'hwy': (150, 150, 150), 'ring': (150, 150, 150), 'avenue': (176, 176, 176), 'road': (165, 165, 160), 'calle': (196, 196, 194), 'street': (200, 200, 198)},
+        dirt=((150, 112, 72), 5), borders=((60, 128, 72), (150, 160, 152))),
+}
+PAL = PALETTES[STYLE]
 
 D = json.load(open(os.path.join(W, 'world.json')))
 R = json.load(open(os.path.join(W, 'roads.json')))
@@ -40,85 +68,119 @@ def blur(a, r, passes=3):
             a = ((np.take(c, range(2 * r + 1, c.shape[ax]), axis=ax) - np.take(c, range(0, c.shape[ax] - 2 * r - 1), axis=ax)) / (2 * r + 1)).astype(np.float32)
     return a
 def blend(img, col, w): w = np.clip(w, 0, 1)[..., None]; return img * (1 - w) + np.asarray(col, np.float32) / 255 * w
-def mp(x, z): return ((x + SIZE / 2) / MPP, (z + SIZE / 2) / MPP)
+def hp(x, z): return ((x + SIZE / 2) / SIZE * HD, (z + SIZE / 2) / SIZE * HD)     # world -> 8192 px
 
-M = {k: np.clip(up(C[k]), 0, 1) for k in ('forest', 'farmland', 'semidesert', 'snow', 'rock', 'beach', 'ash', 'n1', 'n2', 'lake')}
+def _len(r): P = np.array(r['pts'])[:, [0, 2]]; return float(np.sum(np.hypot(*np.diff(P, axis=0).T)))
+# street stubs (a few metres of street cut off by a district edge) only make town edges look hairy
+R['roads'] = [r for r in R['roads'] if r['kind'] not in ('street', 'calle') or _len(r) > 70.0]
+M = {k: np.clip(up(C[k]), 0, 1) for k in ('forest', 'farmland', 'semidesert', 'snow', 'rock', 'beach', 'ash', 'n1', 'n2', 'lake', 'metro', 'colonial', 'mini')}
 HS = up(C['h']); H = up(np.fromfile(os.path.join(W, 'height_roads.bin'), '<f4').reshape(N, N))
 log('masks')
 
-# ---------------------------------------------------------------- land colours (flat, soft transitions)
-img = np.empty((PX, PX, 3), np.float32); img[:] = np.array([200, 222, 162], np.float32) / 255        # meadow
-img = blend(img, (178, 207, 142), np.clip(M['forest'] * 1.3, 0, 1) * 0.9)                         # woods
-img = blend(img, (220, 230, 170), M['farmland'] * 0.8)                                            # fields
-img = blend(img, (232, 223, 182), M['semidesert'] * 0.85)                                         # dry plateau
-img = blend(img, (212, 206, 194), M['ash'] * 0.85)
-img = blend(img, (214, 208, 192), M['rock'] * 0.7)
-img = blend(img, (247, 249, 251), M['snow'])
-img = blend(img, (242, 232, 188), np.clip(M['beach'] * 1.4, 0, 1))
-# relief: soft hillshade from the north-west plus local relief, kept light so the map stays readable
+# ---------------------------------------------------------------- 4096 px: land colours, relief, water
+img = np.empty((PX, PX, 3), np.float32); img[:] = np.array(PAL['meadow'], np.float32) / 255
+img = blend(img, PAL['woods'], np.clip(M['forest'] * 1.3, 0, 1) * 0.9)
+img = blend(img, PAL['fields'], M['farmland'] * 0.8)
+img = blend(img, PAL['dry'], M['semidesert'] * 0.85)
+img = blend(img, PAL['ash'], M['ash'] * 0.85)
+img = blend(img, PAL['rock'], M['rock'] * 0.7)
+img = blend(img, PAL['snow'], M['snow'])
+img = blend(img, PAL['beach'], np.clip(M['beach'] * 1.4, 0, 1))
 HSb = blur(HS, 1, 1)
 gz, gx = np.gradient(HSb * 1.6, MPP); nl = np.sqrt(gx * gx + 1 + gz * gz)
 Lv = np.array([-0.5, 0.72, -0.5]); Lv /= np.linalg.norm(Lv)
 shade = np.clip((-gx * Lv[0] + Lv[1] - gz * Lv[2]) / nl, 0, 1) / Lv[1]
 lr = HSb - blur(HSb, 40)
-img *= np.clip(0.80 + 0.22 * shade + lr * 0.0012, 0.66, 1.06)[..., None]
+s0, s1 = PAL['shade']
+img *= np.clip(s0 + s1 * shade + lr * 0.0014, s0 - 0.16, 1.1)[..., None]
 del gz, gx, nl, shade, lr
-img *= (0.985 + 0.03 * M['n1'])[..., None]                                                         # a faint, paper-like variation
-log('land')
-
-# towns: light grey ground along the streets, parks stay green
-lots = Image.new('L', (PX, PX), 0); ld = ImageDraw.Draw(lots)
-for r in R['roads']:
-    if r['kind'] in ('street', 'calle', 'avenue'):
-        ld.line([mp(p[0], p[2]) for p in r['pts']], fill=255, width=int((2 * r['hw'] + 34) / MPP), joint='curve')
-lots = blur(np.asarray(lots, np.float32) / 255, 4, 2)
-lots = np.clip((lots - 0.3) * 3.5, 0, 1)                                     # rounded town edges (no saw teeth)
-park = np.clip((M['n2'] - 0.78) * 6, 0, 1)
-img = blend(img, (229, 229, 226), lots * (1 - park))
-img = blend(img, (186, 218, 158), lots * park)
-log('towns')
-
-# water: pale over the shallows, deeper blue offshore; a thin darker line along every shore
+img *= (0.985 + 0.03 * M['n1'])[..., None]
 wat = up(C['water'].astype(np.float32)) > 0.5
 inland = (M['lake'] > 0.35) & (H > 0.4)
 depth = np.where(inland, 12.0, np.clip(-H, 0, 60)) * (0.6 + 0.8 * M['n2'])
 t = np.clip(depth / 30.0, 0, 1)[..., None]
-wcol = (np.array([178, 226, 242], np.float32) * (1 - t) + np.array([128, 198, 230], np.float32) * t) / 255
+wcol = (np.array(PAL['water_shallow'], np.float32) * (1 - t) + np.array(PAL['water_deep'], np.float32) * t) / 255
 img = np.where(wat[..., None], wcol, img)
-edge = wat & (blur((~wat).astype(np.float32), 1, 1) > 0.02)
-img = np.where(edge[..., None], np.array([104, 164, 196], np.float32) / 255, img)
-log('water')
+log('land and water')
+if PAL['borders']:                                              # light style: zones outlined
+    lab = build_zones.labels(PX)
+    is_col = np.zeros(256, bool)
+    for z in Zj['zones']:
+        if z['index']: is_col[z['index']] = z['kind'] == 'colonia'
+    diff_r = np.zeros((PX, PX), bool); diff_c = np.zeros((PX, PX), bool)
+    for a, b, sl in ((lab[:, 1:], lab[:, :-1], (slice(None), slice(1, None))), (lab[1:, :], lab[:-1, :], (slice(1, None), slice(None)))):
+        d = (a != b) & (a > 0) & (b > 0); both = is_col[a] & is_col[b]
+        diff_r[sl] |= d & ~both; diff_c[sl] |= d & both
+    img = blend(img, PAL['borders'][0], np.clip(blur(diff_r.astype(np.float32), 1, 2) * 3.4, 0, 1) * 0.85)
+    img = blend(img, PAL['borders'][1], np.clip(blur(diff_c.astype(np.float32), 1, 1) * 2.2, 0, 1) * 0.7)
+    del lab, diff_r, diff_c
+    log('borders')
+park = np.clip((M['n2'] - 0.78) * 6, 0, 1)
+base4 = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), 'RGB')
+park4 = Image.fromarray((park * 255).astype(np.uint8), 'L')
+shore4 = Image.fromarray(((wat & (blur((~wat).astype(np.float32), 1, 1) > 0.02)) * 255).astype(np.uint8), 'L')
+del img, wcol, depth, t, wat, inland
 
-# zone borders: green between regions, grey between colonias of the same city
-lab = build_zones.labels(PX)
-kinds = {z['index']: z for z in Zj['zones'] if z['index']}
-is_col = np.zeros(256, bool)
-for i, z in kinds.items(): is_col[i] = z['kind'] == 'colonia'
-diff_r = np.zeros((PX, PX), bool); diff_c = np.zeros((PX, PX), bool)
-for a, b in ((lab[:, 1:], lab[:, :-1]), (lab[1:, :], lab[:-1, :])):
-    d = (a != b) & (a > 0) & (b > 0)
-    both_col = is_col[a] & is_col[b]
-    sl = (slice(None), slice(1, None)) if a.shape[1] == PX - 1 else (slice(1, None), slice(None))
-    diff_r[sl] |= d & ~both_col; diff_c[sl] |= d & both_col
-br = np.clip(blur(diff_r.astype(np.float32), 1, 2) * 3.4, 0, 1)
-bc = np.clip(blur(diff_c.astype(np.float32), 1, 1) * 2.2, 0, 1)
-img = blend(img, (60, 128, 72), br * 0.85)
-img = blend(img, (150, 160, 152), bc * 0.7)
-del lab, diff_r, diff_c, br, bc
-log('borders')
-
-# ---------------------------------------------------------------- vector layer: rivers, roads
-base = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), 'RGB')
-del img
+# ---------------------------------------------------------------- 8192 px: blocks, buildings, rivers, roads
+base = base4.resize((HD, HD), Image.BICUBIC)
+del base4
 dr = ImageDraw.Draw(base)
+# the shore: a thin line where land meets water
+base.paste(PAL['shore'], (0, 0), shore4.resize((HD, HD), Image.BILINEAR).point(lambda v: 255 if v > 100 else 0))
+# city blocks: the ground along the streets, with rounded edges, parks stay green
+lots = Image.new('L', (HD, HD), 0); ld = ImageDraw.Draw(lots)
+for r in R['roads']:
+    if r['kind'] in ('street', 'calle', 'avenue'):
+        ld.line([hp(p[0], p[2]) for p in r['pts']], fill=255, width=int((2 * r['hw'] + 34) / SIZE * HD), joint='curve')
+lots = np.asarray(lots.resize((PX, PX), Image.BILINEAR), np.float32) / 255
+lots = np.clip((blur(lots, 4, 2) - 0.3) * 3.5, 0, 1)
+pk = np.asarray(park4, np.float32) / 255
+lots_m = Image.fromarray((lots * (1 - pk) * 255).astype(np.uint8), 'L').resize((HD, HD), Image.BILINEAR)
+park_m = Image.fromarray((lots * pk * 255).astype(np.uint8), 'L').resize((HD, HD), Image.BILINEAR)
+base.paste(PAL['lots'], (0, 0), lots_m); base.paste(PAL['park'], (0, 0), park_m)
+del lots, pk, lots_m, park_m
+log('blocks')
+# building footprints along the streets (dark style): bigger and taller downtown, small houses in towns
+rng = np.random.default_rng(5)
+if PAL['buildings']:
+    mx, mz = D['cities']['ciudad']['x'], D['cities']['ciudad']['z']
+    def mask_at(name, x, z):
+        i = int(np.clip((z + SIZE / 2) / SIZE * PX, 0, PX - 1)); j = int(np.clip((x + SIZE / 2) / SIZE * PX, 0, PX - 1)); return M[name][i, j]
+    nb = 0
+    for r in R['roads']:
+        if r['kind'] not in ('street', 'calle', 'avenue'): continue
+        P = np.array(r['pts'])[:, [0, 2]]
+        for i in range(2, len(P) - 2, 3):
+            x, z = P[i]
+            d = P[i + 1] - P[i - 1]; d /= max(np.linalg.norm(d), 1e-6); nrm = np.array([-d[1], d[0]])
+            metro, colonial = mask_at('metro', x, z), mask_at('colonial', x, z)
+            for side in (-1, 1):
+                if rng.random() < 0.14: continue
+                if metro > 0.4:
+                    core = max(0.0, 1 - math.hypot(x - mx, z - mz) / 1100)
+                    wl, dp = rng.uniform(12, 26) * (1 + core), rng.uniform(10, 20) * (1 + core * 0.8)
+                elif colonial > 0.4: wl, dp = rng.uniform(8, 14), rng.uniform(9, 15)
+                else: wl, dp = rng.uniform(7, 12), rng.uniform(7, 11)
+                ctr = np.array([x, z]) + nrm * side * (r['hw'] + 3 + dp / 2)
+                poly = [hp(*(ctr + d * a * wl / 2 + nrm * b * dp / 2)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                roofs = PAL['buildings_warm'] if metro <= 0.4 and (colonial > 0.4 or rng.random() < 0.4) else PAL['buildings']   # tile roofs in the towns
+                dr.polygon(poly, fill=roofs[rng.integers(len(roofs))]); nb += 1
+    # loose houses and farms along the country roads
+    for r in R['roads']:
+        if r['kind'] not in ('road', 'dirt'): continue
+        P = np.array(r['pts'])[:, [0, 2]]
+        for i in range(3, len(P) - 3, 7):
+            if rng.random() > 0.05: continue
+            x, z = P[i]; d = P[i + 1] - P[i - 1]; d /= max(np.linalg.norm(d), 1e-6); nrm = np.array([-d[1], d[0]])
+            ctr = np.array([x, z]) + nrm * (1 if rng.random() < 0.5 else -1) * (r['hw'] + 10)
+            wl, dp = rng.uniform(8, 16), rng.uniform(7, 11)
+            dr.polygon([hp(*(ctr + d * a * wl / 2 + nrm * b * dp / 2)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill=PAL['buildings'][0]); nb += 1
+    log('buildings', nb)
+# rivers
 for rv in D['rivers']:
-    dr.line([mp(p[0], p[2]) for p in rv['pts']], fill=(150, 210, 236), width=max(2, int(2 * rv['hw'] / MPP)), joint='curve')
-STYLE = {  # casing colour, fill colour, width in px (at 4096)
-    'hwy': ((150, 150, 150), (255, 255, 255), 7), 'ring': ((150, 150, 150), (255, 255, 255), 6),
-    'avenue': ((176, 176, 176), (255, 255, 255), 4), 'road': ((165, 165, 160), (255, 255, 255), 4),
-    'calle': ((196, 196, 194), (255, 255, 255), 2), 'street': ((200, 200, 198), (255, 255, 255), 2)}
-def dashes(P, on=14, off=10):
-    """Splits a polyline (pixels) into dashes `on` px long with `off` px gaps."""
+    dr.line([hp(p[0], p[2]) for p in rv['pts']], fill=PAL['river'], width=max(3, int(2 * rv['hw'] / SIZE * HD)), joint='curve')
+# dirt tracks: dashes
+def dashes(P, on=22, off=14):
     out, cur, acc, drawing = [], [P[0]], 0.0, True
     for a, b in zip(P[:-1], P[1:]):
         seg = math.hypot(b[0] - a[0], b[1] - a[1])
@@ -131,41 +193,40 @@ def dashes(P, on=14, off=10):
                 drawing = not drawing; acc = 0.0; cur = [a]
     if drawing and len(cur) > 1: out.append(cur)
     return out
+dcol, dw = PAL['dirt']
 for r in R['roads']:
     if r['kind'] == 'dirt':
-        for seg in dashes([mp(p[0], p[2]) for p in r['pts']]):
-            dr.line(seg, fill=(150, 112, 72), width=3)
+        for seg in dashes([hp(p[0], p[2]) for p in r['pts']]): dr.line(seg, fill=dcol, width=dw)
+# roads: minor first, highways last, so the big roads run over the junctions
 order = ['street', 'calle', 'road', 'avenue', 'ring', 'hwy']
-for pass_ in (0, 1):                                            # casings first, then fills, so junctions join cleanly
+for pass_ in ((0, 1) if PAL['casing'] else (1,)):
     for kind in order:
-        cas, fill, w = STYLE[kind]
+        fill, w = PAL['roads'][kind]
         for r in R['roads']:
             if r['kind'] != kind: continue
-            P = [mp(p[0], p[2]) for p in r['pts']]
-            dr.line(P, fill=cas if pass_ == 0 else fill, width=w + 2 if pass_ == 0 else w, joint='curve')
+            P = [hp(p[0], p[2]) for p in r['pts']]
+            if pass_ == 0: dr.line(P, fill=PAL['casing'][kind], width=w + 4, joint='curve')
+            else: dr.line(P, fill=fill, width=w, joint='curve')
 log('roads')
 
-os.makedirs(OUT, exist_ok=True)
-base.save(os.path.join(OUT, 'atlas_4096.jpg'), quality=90, optimize=True, subsampling=0)
-base.resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, 'atlas_1024.jpg'), quality=90, optimize=True, subsampling=0)
+# ---------------------------------------------------------------- outputs
+os.makedirs(os.path.join(OUT, 'hd'), exist_ok=True)
+for ty in range(HD // 512):
+    for tx in range(HD // 512):
+        base.crop((tx * 512, ty * 512, tx * 512 + 512, ty * 512 + 512)).save(os.path.join(OUT, 'hd', f'{tx}_{ty}.jpg'), quality=86, optimize=True, subsampling=0)
+small = base.resize((PX, PX), Image.LANCZOS)
+small.save(os.path.join(OUT, 'atlas_4096.jpg'), quality=90, optimize=True, subsampling=0)
+small.resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, 'atlas_1024.jpg'), quality=90, optimize=True, subsampling=0)
 log('saved')
-
-# ---------------------------------------------------------------- review copy with names and icons
-pv = base.resize((2048, 2048), Image.LANCZOS); dr = ImageDraw.Draw(pv); S = 2048 / SIZE
-FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; FR = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+pv = small.resize((2048, 2048), Image.LANCZOS); d2 = ImageDraw.Draw(pv); S = 2048 / SIZE
+FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+light = STYLE == 'dark'
 for z in Zj['zones']:
+    if z['kind'] == 'colonia': continue
     x, y = (z['x'] + SIZE / 2) * S, (z['z'] + SIZE / 2) * S
-    if z['kind'] == 'ciudad': f, col, txt = ImageFont.truetype(FB, 30), (40, 44, 48), z['name'].upper()
-    elif z['kind'] in ('region', 'pueblo'): f, col, txt = ImageFont.truetype(FB, 17), (34, 86, 48), z['name']
-    else: f, col, txt = ImageFont.truetype(FR, 11), (70, 74, 78), z['name']
-    if z['kind'] == 'ciudad': y -= 40
-    dr.text((x, y), txt, font=f, fill=col, anchor='mm', stroke_width=3 if z['kind'] != 'colonia' else 2, stroke_fill=(250, 250, 246))
-COLORS = {'asfalto': (40, 120, 255), 'tierra': (214, 120, 40), 'desafio': (150, 70, 220), 'especial': (232, 180, 20),
-          'historia': (40, 170, 80), 'exploracion': (236, 80, 160), 'festival': (255, 255, 255)}
-for e in E:
-    x, y = (e['pos'][0] + SIZE / 2) * S, (e['pos'][2] + SIZE / 2) * S; c = COLORS[e['type']]; r = 9
-    if e['status'] == 'locked': c = (150, 150, 150)
-    dr.ellipse((x - r, y - r, x + r, y + r), fill=c, outline=(30, 30, 30) if e['type'] == 'festival' else (255, 255, 255), width=2)
-    if e.get('letter'): dr.text((x, y), e['letter'], font=ImageFont.truetype(FB, 12), fill=(255, 255, 255), anchor='mm')
+    big = z['kind'] == 'ciudad'
+    f = ImageFont.truetype(FB, 28 if big else 15)
+    d2.text((x, y - (36 if big else 0)), z['name'].upper() if big else z['name'], font=f, anchor='mm',
+            fill=(240, 240, 240) if light else (34, 86, 48), stroke_width=3, stroke_fill=(10, 12, 14) if light else (250, 250, 246))
 pv.save(os.path.join(OUT, 'atlas_preview.jpg'), quality=88)
-log('done')
+log('done', STYLE)
