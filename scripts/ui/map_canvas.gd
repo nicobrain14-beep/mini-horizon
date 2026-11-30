@@ -5,7 +5,8 @@ extends Control
 ## pan. Clicking a blip selects it, double-clicking sets the route to it, right-click marks any point.
 ## Names are drawn here (not baked in the texture), so they stay sharp and appear by zoom level.
 ## Zoomed in, the 8192 px map is drawn on top from 512 px tiles, loaded in the background as they come
-## into view (only the visible ones stay in memory).
+## into view (only the visible ones stay in memory). Those tiles show real-looking streets (asphalt,
+## sidewalks, painted lines), so the white map roads fade into real streets as you zoom in.
 
 signal event_clicked(id: String)
 signal event_activated(id: String)
@@ -23,7 +24,8 @@ const HD_TILES: int = 16                           # 16 x 16 tiles of 512 px = t
 @export var smoothing: float = 12.0
 @export var pan_speed: float = 900.0              ## screen pixels per second with keys or stick
 @export var colonia_zoom: float = 0.32            ## colonias get their names from this zoom on
-@export var hd_zoom: float = 0.42                 ## from this zoom on the sharp 8192 px tiles are drawn
+@export var hd_zoom: float = 0.4                  ## from this zoom on the 8192 px tiles (real-looking streets) fade in
+@export var hd_fade: float = 0.6                  ## ...and are fully shown at hd_zoom * (1 + hd_fade)
 @export var tile_cache: int = 64                  ## HD tiles kept in memory (about 0.75 MB each)
 @export_group("Look")
 @export var sea_color: Color = Color(0.11, 0.25, 0.376)
@@ -304,18 +306,19 @@ func _draw_hd_tiles() -> void:
 	var tile_world := MapData.WORLD_SIZE / HD_TILES
 	var half := MapData.WORLD_SIZE * 0.5
 	var a := screen_to_world(Vector2.ZERO)
-	var b := screen_to_world(Vector2(size.x - right_inset * 0.5, size.y))
+	var b := screen_to_world(size)
 	var x0 := clampi(int(floor((a.x + half) / tile_world)), 0, HD_TILES - 1)
 	var x1 := clampi(int(floor((b.x + half) / tile_world)), 0, HD_TILES - 1)
 	var y0 := clampi(int(floor((a.y + half) / tile_world)), 0, HD_TILES - 1)
 	var y1 := clampi(int(floor((b.y + half) / tile_world)), 0, HD_TILES - 1)
 	var side := tile_world * _zoom
+	var fade := Color(1, 1, 1, clampf((_zoom - hd_zoom) / (hd_zoom * hd_fade), 0.0, 1.0))   # map-style roads far, real streets near
 	for ty in range(y0, y1 + 1):
 		for tx in range(x0, x1 + 1):
 			var tex := _tile(tx, ty)
 			if tex != null:
 				var tl := world_to_screen(Vector2(-half + tx * tile_world, -half + ty * tile_world))
-				draw_texture_rect(tex, Rect2(tl, Vector2(side + 1.0, side + 1.0)), false)   # +1 px hides seams
+				draw_texture_rect(tex, Rect2(tl, Vector2(side + 1.0, side + 1.0)), false, fade)   # +1 px hides seams
 
 
 func _tile(tx: int, ty: int) -> Texture2D:

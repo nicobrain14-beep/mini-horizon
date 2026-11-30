@@ -78,6 +78,7 @@ def hp(x, z): return ((x + SIZE / 2) / SIZE * HD, (z + SIZE / 2) / SIZE * HD)   
 
 def _len(r): P = np.array(r['pts'])[:, [0, 2]]; return float(np.sum(np.hypot(*np.diff(P, axis=0).T)))
 # street stubs (a few metres of street cut off by a district edge) only make town edges look hairy
+ROADS_ALL = R['roads']                                        # graph edges index this full list
 R['roads'] = [r for r in R['roads'] if r['kind'] not in ('street', 'calle') or _len(r) > 70.0]
 M = {k: np.clip(up(C[k]), 0, 1) for k in ('forest', 'farmland', 'semidesert', 'snow', 'rock', 'beach', 'ash', 'n1', 'n2', 'lake', 'metro', 'colonial', 'mini')}
 HS = up(C['h']); H = up(np.fromfile(os.path.join(W, 'height_roads.bin'), '<f4').reshape(N, N))
@@ -281,7 +282,38 @@ if PAL['buildings']:
 # rivers
 for rv in D['rivers']:
     dr.line([hp(p[0], p[2]) for p in rv['pts']], fill=PAL['river'], width=max(3, int(2 * rv['hw'] / SIZE * HD)), joint='curve')
-# dirt tracks: dashes
+# ---------------------------------------------------------------- realistic streets for the zoomed-in tiles
+# Asphalt with a real texture, concrete sidewalks in towns, painted lines (yellow centre lines, white lane
+# dashes and edge lines), zebra crossings at town junctions, bridges with railings, earth-coloured dirt
+# tracks. The overview keeps the white map-style roads drawn further below; the map screen fades from one
+# to the other as it zooms in.
+REAL = dict(asphalt={'hwy': (58, 60, 64), 'ring': (60, 62, 66), 'avenue': (66, 68, 72), 'road': (64, 66, 70), 'calle': (72, 74, 78), 'street': (76, 78, 82)},
+            sidewalk=(156, 154, 148), shoulder=(112, 110, 102), white=(214, 214, 208), yellow=(222, 182, 52),
+            dirt=(150, 124, 92), dirt_edge=(124, 110, 84), deck=(150, 150, 148), rail=(38, 40, 44))
+TOWN_KINDS = ('street', 'calle', 'avenue')
+def offset_line(P, off):
+    P = np.asarray(P, float)
+    d = np.gradient(P, axis=0); n = np.stack([-d[:, 1], d[:, 0]], 1); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
+    return P + n * off
+NODES = np.array([[n[0], n[2]] for n in R['graph']['nodes']])
+DEG = np.zeros(len(NODES), int)
+for e in R['graph']['edges']: DEG[e[0]] += 1; DEG[e[1]] += 1
+NH = {}
+for i, (x, z) in enumerate(NODES): NH.setdefault((int(x // 20), int(z // 20)), []).append(i)
+def near_node(P, radius):
+    """True where a point is within `radius` m of a junction (markings stop short of crossings)."""
+    out = np.zeros(len(P), bool)
+    for k, (x, z) in enumerate(P):
+        kx, kz = int(x // 20), int(z // 20)
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for ni in NH.get((kx + i, kz + j), ()):
+                    if DEG[ni] >= 3 and (NODES[ni][0] - x) ** 2 + (NODES[ni][1] - z) ** 2 < radius * radius: out[k] = True
+    return out
+def runs(mask):
+    """Index ranges [a, b) where mask is True."""
+    idx = np.flatnonzero(np.diff(np.concatenate([[0], mask.astype(np.int8), [0]])))
+    return list(zip(idx[::2], idx[1::2]))
 def dashes(P, on=22, off=14):
     out, cur, acc, drawing = [], [P[0]], 0.0, True
     for a, b in zip(P[:-1], P[1:]):
@@ -299,6 +331,94 @@ dcol, dw = PAL['dirt']
 for r in R['roads']:
     if r['kind'] == 'dirt':
         for seg in dashes([hp(p[0], p[2]) for p in r['pts']]): dr.line(seg, fill=dcol, width=dw)
+hd = None
+if PAL['trees']:
+    hd = base.copy(); rd = ImageDraw.Draw(hd)
+    rmask = Image.new('L', (HD, HD), 0); md = ImageDraw.Draw(rmask)
+    k8 = HD / SIZE
+    def px(P): return [hp(x, z) for x, z in P]
+    roads2 = [(r, np.array(r['pts'])[:, [0, 2]]) for r in R['roads']]
+    # dirt tracks: an earth band with soft edges
+    for r, P in roads2:
+        if r['kind'] == 'dirt':
+            rd.line(px(P), fill=REAL['dirt_edge'], width=max(3, int((2 * r['hw'] + 2) * k8)), joint='curve')
+    for r, P in roads2:
+        if r['kind'] == 'dirt':
+            rd.line(px(P), fill=REAL['dirt'], width=max(2, int(2 * r['hw'] * k8)), joint='curve')
+    order_real = ['street', 'calle', 'road', 'avenue', 'ring', 'hwy']
+    # sidewalks in towns, shoulders in the country, bridge decks
+    for kind in order_real:
+        for r, P in roads2:
+            if r['kind'] != kind: continue
+            band = REAL['sidewalk'] if kind in TOWN_KINDS else REAL['shoulder']
+            rd.line(px(P), fill=band, width=int((2 * r['hw'] + (5.0 if kind in TOWN_KINDS else 2.5)) * k8), joint='curve')
+            if r['bridge']:
+                br = np.zeros(len(P), bool); br[r['bridge']] = True
+                for a, b in runs(br):
+                    seg = P[max(a - 2, 0):min(b + 2, len(P))]
+                    if len(seg) < 2: continue
+                    rd.line(px(seg), fill=REAL['rail'], width=int((2 * r['hw'] + 4.0) * k8), joint='curve')
+                    rd.line(px(seg), fill=REAL['deck'], width=int((2 * r['hw'] + 2.0) * k8), joint='curve')
+    # asphalt (and a mask of it for the texture)
+    for kind in order_real:
+        for r, P in roads2:
+            if r['kind'] != kind: continue
+            w = int(2 * r['hw'] * k8)
+            rd.line(px(P), fill=REAL['asphalt'][kind], width=w, joint='curve'); md.line(px(P), fill=255, width=w, joint='curve')
+    log('asphalt')
+    # asphalt texture: real aerial asphalt photo, a little wear
+    if TX.get('aerial_asphalt_01') is not None:
+        arr = np.asarray(hd).copy(); mk = np.asarray(rmask)
+        for y0 in range(0, HD, 512):
+            m_ = mk[y0:y0 + 512].astype(np.float32) / 255
+            if m_.max() == 0: continue
+            X8, Z8 = np.meshgrid(xs8, xs8[y0:y0 + 512])
+            tf = 1 + m_ * (0.16 * (sample_lum(TX['aerial_asphalt_01'], X8, Z8, 30.0) - 1) + 0.05 * (sample_lum(TX['aerial_asphalt_01'], X8, Z8, 210.0, 0.7) - 1))
+            arr[y0:y0 + 512] = np.clip(arr[y0:y0 + 512].astype(np.float32) * np.clip(tf, 0.8, 1.2)[..., None], 0, 255).astype(np.uint8)
+        hd = Image.fromarray(arr, 'RGB'); rd = ImageDraw.Draw(hd); del arr
+    del rmask, md
+    # painted lines: they stop short of crossings
+    def paint(P, off, col, dash=None):
+        Q = offset_line(P, off) if off else P
+        for seg in ([px(Q)] if dash is None else dashes(px(Q), *dash)):
+            if len(seg) > 1: rd.line(seg, fill=col, width=1)
+    for r, P in roads2:
+        kind, hw = r['kind'], r['hw']
+        if kind not in ('hwy', 'ring', 'avenue', 'road', 'calle') or len(P) < 3: continue
+        clear = near_node(P, hw + 9.0)
+        for a, b in runs(~clear):
+            Q = P[a:b]
+            if len(Q) < 3: continue
+            if kind in ('hwy', 'ring'):
+                paint(Q, -0.7, REAL['yellow']); paint(Q, 0.7, REAL['yellow'])
+                for side in (-1, 1):
+                    paint(Q, side * (hw - 1.2), REAL['white'])
+                    paint(Q, side * hw / 2, REAL['white'], (3, 9))
+            elif kind == 'avenue':
+                paint(Q, -0.6, REAL['yellow']); paint(Q, 0.6, REAL['yellow'])
+                for side in (-1, 1): paint(Q, side * hw / 2, REAL['white'], (3, 7))
+            elif kind == 'road':
+                paint(Q, 0, REAL['yellow'], (4, 6))
+                for side in (-1, 1): paint(Q, side * (hw - 0.8), REAL['white'])
+            else:
+                paint(Q, 0, (150, 150, 146), (3, 6))
+    # zebra crossings where town streets meet
+    nz = 0
+    for e in R['graph']['edges']:
+        na, nb, ri, a, b, L = e
+        if ri < 0 or L < 30: continue
+        r = ROADS_ALL[ri]
+        if r['kind'] not in TOWN_KINDS: continue
+        P = np.array(r['pts'])[a:b + 1, [0, 2]]
+        for node, idx, step in ((na, 0, 1), (nb, len(P) - 1, -1)):
+            if DEG[node] < 3 or not (0 <= idx + 3 * step < len(P)): continue
+            c = P[idx + 2 * step]; d = P[idx + 3 * step] - P[idx + step]; d /= max(np.linalg.norm(d), 1e-6); nrm = np.array([-d[1], d[0]])
+            for o in np.arange(-r['hw'] + 0.8, r['hw'] - 0.5, 1.6):
+                q0, q1 = c + nrm * o - d * 1.5, c + nrm * o + d * 1.5
+                rd.line([hp(*q0), hp(*q1)], fill=REAL['white'], width=1)
+            nz += 1
+    log('street lines, zebras', nz)
+
 # roads: minor first, highways last, so the big roads run over the junctions
 order = ['street', 'calle', 'road', 'avenue', 'ring', 'hwy']
 for pass_ in ((0, 1) if PAL['casing'] else (1,)):
@@ -315,7 +435,7 @@ log('roads')
 os.makedirs(os.path.join(OUT, 'hd'), exist_ok=True)
 for ty in range(HD // 512):
     for tx in range(HD // 512):
-        base.crop((tx * 512, ty * 512, tx * 512 + 512, ty * 512 + 512)).save(os.path.join(OUT, 'hd', f'{tx}_{ty}.jpg'), quality=86, optimize=True, subsampling=0)
+        (hd or base).crop((tx * 512, ty * 512, tx * 512 + 512, ty * 512 + 512)).save(os.path.join(OUT, 'hd', f'{tx}_{ty}.jpg'), quality=88, optimize=True, subsampling=0)
 small = base.resize((PX, PX), Image.LANCZOS)
 small.save(os.path.join(OUT, 'atlas_4096.jpg'), quality=90, optimize=True, subsampling=0)
 small.resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, 'atlas_1024.jpg'), quality=90, optimize=True, subsampling=0)
