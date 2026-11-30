@@ -104,7 +104,8 @@ del gz, gx, nl, shade, lr
 img *= (0.985 + 0.03 * M['n1'])[..., None]
 wat = blur(up(C['water'].astype(np.float32)), 2, 2) > 0.5                     # rounded shores (no 4 m steps)
 inland = (M['lake'] > 0.35) & (H > 0.4)
-depth = np.where(inland, 12.0, np.clip(-H, 0, 60)) * (0.6 + 0.8 * M['n2'])
+lake_depth = np.clip((1 - blur((~wat).astype(np.float32), 130, 2)) * 34, 0, 22)         # clear shallows, deeper towards the middle
+depth = np.where(inland, lake_depth, np.clip(-H, 0, 60) * (0.6 + 0.8 * M['n2']))
 t = np.clip(depth / 30.0, 0, 1)[..., None]
 wcol = (np.array(PAL['water_shallow'], np.float32) * (1 - t) + np.array(PAL['water_deep'], np.float32) * t) / 255
 img = np.where(wat[..., None], wcol, img)
@@ -126,7 +127,8 @@ park = np.clip((M['n2'] - 0.78) * 6, 0, 1)
 base4 = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), 'RGB')
 park4 = Image.fromarray((park * 255).astype(np.uint8), 'L')
 shore4 = Image.fromarray(((wat & (blur((~wat).astype(np.float32), 1, 1) > 0.02)) * 255).astype(np.uint8), 'L')
-del img, wcol, depth, t, wat, inland
+water4 = wat.copy()                                            # no trees or ground texture on water
+del img, wcol, depth, t, wat, inland, lake_depth
 
 # ---------------------------------------------------------------- 8192 px: blocks, buildings, rivers, roads
 base = base4.resize((HD, HD), Image.BICUBIC)
@@ -165,11 +167,13 @@ if PAL['trees']:
         X8, Z8 = np.meshgrid(xs8, xs8[y0:y0 + STRIP])
         m = {k: np.repeat(np.repeat(M[k][y0 // 2:(y0 + STRIP) // 2], 2, 0), 2, 1) for k in ('forest', 'farmland', 'semidesert', 'rock', 'beach', 'metro', 'colonial', 'mini', 'snow')}
         f = np.ones(X8.shape, np.float32)
+        dry8 = 1.0 - np.repeat(np.repeat(water4[y0 // 2:(y0 + STRIP) // 2], 2, 0), 2, 1).astype(np.float32)
+        for k_ in m: m[k_] = m[k_] * dry8
         def add(name, w, strength, metres, angle=0.0):
             global f
             if TX.get(name) is not None: f += w * strength * (sample_lum(TX[name], X8, Z8, metres, angle) - 1.0)
         open_land = np.clip(1 - m['forest'] - m['farmland'] - m['semidesert'], 0, 1)
-        add('aerial_grass_rock', open_land, 0.14, 140.0)
+        add('aerial_grass_rock', open_land * dry8, 0.14, 140.0)
         add('forest_leaves_04', m['forest'], 0.1, 40.0)
         add('dry_ground_rocks', m['semidesert'], 0.16, 70.0)
         add('rocky_terrain_02', m['rock'], 0.22, 90.0)
@@ -221,7 +225,7 @@ if PAL['trees']:
             + 0.035 * (1 - M['farmland'][i4, j4] * 0.7)                       # lone trees in the open
             + town * 0.06 + town * park[i4, j4] * 0.5)                        # yards and parks
     dens *= (1 - M['snow'][i4, j4]) * (1 - np.clip(M['rock'][i4, j4] * 1.4, 0, 1)) * (1 - M['ash'][i4, j4] * 0.9) * (1 - M['beach'][i4, j4])
-    dens *= (H[i4, j4] > 0.6) & (np.asarray(shore4)[i4, j4] == 0)
+    dens *= (H[i4, j4] > 0.6) & (np.asarray(shore4)[i4, j4] == 0) & ~water4[i4, j4]
     keep = trng.random((n, n), dtype=np.float32) < dens
     tx_, tz_ = wxp[keep], wzp[keep]
     del gzc, gxc, wxp, wzp, i4, j4, town, dens, keep
