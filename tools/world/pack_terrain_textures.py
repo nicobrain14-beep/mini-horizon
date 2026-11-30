@@ -9,7 +9,7 @@ from PIL import Image
 SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'textures', 'terrain')
 TEXTURES = [  # (terrain id name, Poly Haven id)
-    ('grass', 'aerial_grass_rock'), ('forest', 'forest_ground_04'), ('rock', 'rock_face_03'), ('dry', 'dry_ground_rocks'),
+    ('grass', 'leafy_grass'), ('forest', 'forest_ground_04'), ('rock', 'rock_face_03'), ('dry', 'dry_ground_rocks'),
     ('farm', 'farm_furrows'), ('sand', 'sand_01'), ('snow', 'snow_field_aerial'), ('ash', 'cracked_red_ground'),
     ('mud', 'aerial_mud_1'), ('gravel', 'grass_path_2'),
 ]

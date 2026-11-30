@@ -10,3 +10,5 @@ assets/world/zones.png
 assets/world/cache.npz
 assets/world/height_roads.bin
 __pycache__/
+tools/_*.gd
+tools/_*.gd.uid

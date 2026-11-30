@@ -14,3 +14,6 @@ Modelos 3D:
 
 Complementos:
 - Terrain3D 1.1.0 de TokisanGames — MIT (addons/terrain_3d/LICENSE.txt)
+
+## Poly Haven (CC0) — added for the open world
+- leafy_grass (terrain grass), concrete_pavement_02 (sidewalks), cobblestone_floor_08 (San Lucero streets), clay_plaster (house walls). https://polyhaven.com
