@@ -1,6 +1,6 @@
 """Paints the map of Valle Alto for the map screen (run after build_zones.py).
 
-    python3 tools/world/paint_atlas.py [dark|light]      (default: dark)
+    python3 tools/world/paint_atlas.py [dark|light] [texture folder]      (default: dark)
 
 dark  - the look of a console open-world pause map, with colour: deep green land and woods with soft relief,
         olive fields, sandy plateau and beaches, blue water, grey city blocks with building footprints (warm
@@ -10,6 +10,10 @@ light - a road atlas: pale green land, light blue water, cased roads and zones o
 Smooth things (land colours, relief, water) are painted at 4096 px; everything with edges (blocks,
 buildings, roads, rivers, borders) is drawn at 8192 px (about 1 m per pixel), so streets stay sharp
 when the map screen zooms in. Names are not painted: the map screen draws them.
+Zoomed in, the dark style also shows detail, kept light so the map stays clean: tree crowns with a soft
+shadow (dense in the woods, scattered in fields, parks and yards), field parcels with furrows, and a faint
+ground texture from real aerial photos (Poly Haven, CC0; the folder of 1k JPGs is the second argument,
+without it the ground detail is skipped).
 
 Writes assets/world/map/atlas_4096.jpg (whole map), hd/<x>_<y>.jpg (16 x 16 tiles of 512 px, the 8192 px
 map, loaded by the map screen when zoomed in), atlas_1024.jpg (minimap) and atlas_preview.jpg (review).
@@ -22,6 +26,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import build_zones                                              # noqa: E402  (zone borders, light style)
 
 STYLE = sys.argv[1] if len(sys.argv) > 1 else 'dark'
+TEX_DIR = sys.argv[2] if len(sys.argv) > 2 else None
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W = os.path.join(ROOT, 'assets', 'world')
 OUT = os.path.join(W, 'map')
@@ -38,7 +43,8 @@ PALETTES = {
         buildings_warm=[(156, 116, 94), (168, 132, 106), (150, 138, 124), (176, 150, 120)], pier=(120, 122, 126),
         roads={'hwy': ((244, 244, 244), 14), 'ring': ((240, 240, 240), 13), 'avenue': ((232, 232, 232), 9), 'road': ((226, 226, 226), 8),
                'calle': ((200, 202, 204), 5), 'street': ((192, 194, 196), 4)},
-        casing=None, dirt=((178, 146, 104), 3), borders=None),
+        casing=None, dirt=((178, 146, 104), 3), borders=None,
+        trees=dict(alpha=150, shadow=0.3, colors=[(50, 86, 52), (58, 94, 56), (66, 102, 60), (46, 78, 50), (72, 98, 58)], light=(18, 16, 10))),
     'light': dict(
         meadow=(200, 222, 162), woods=(178, 207, 142), fields=(220, 230, 170), dry=(232, 223, 182), ash=(212, 206, 194), rock=(214, 208, 192),
         snow=(247, 249, 251), beach=(242, 232, 188), shade=(0.80, 0.22), lots=(229, 229, 226), park=(186, 218, 158),
@@ -47,7 +53,7 @@ PALETTES = {
         roads={'hwy': ((255, 255, 255), 14), 'ring': ((255, 255, 255), 12), 'avenue': ((255, 255, 255), 8), 'road': ((255, 255, 255), 8),
                'calle': ((255, 255, 255), 4), 'street': ((255, 255, 255), 4)},
         casing={'hwy': (150, 150, 150), 'ring': (150, 150, 150), 'avenue': (176, 176, 176), 'road': (165, 165, 160), 'calle': (196, 196, 194), 'street': (200, 200, 198)},
-        dirt=((150, 112, 72), 5), borders=((60, 128, 72), (150, 160, 152))),
+        dirt=((150, 112, 72), 5), borders=((60, 128, 72), (150, 160, 152)), trees=None),
 }
 PAL = PALETTES[STYLE]
 
@@ -95,7 +101,7 @@ s0, s1 = PAL['shade']
 img *= np.clip(s0 + s1 * shade + lr * 0.0014, s0 - 0.16, 1.1)[..., None]
 del gz, gx, nl, shade, lr
 img *= (0.985 + 0.03 * M['n1'])[..., None]
-wat = up(C['water'].astype(np.float32)) > 0.5
+wat = blur(up(C['water'].astype(np.float32)), 2, 2) > 0.5                     # rounded shores (no 4 m steps)
 inland = (M['lake'] > 0.35) & (H > 0.4)
 depth = np.where(inland, 12.0, np.clip(-H, 0, 60)) * (0.6 + 0.8 * M['n2'])
 t = np.clip(depth / 30.0, 0, 1)[..., None]
@@ -124,6 +130,65 @@ del img, wcol, depth, t, wat, inland
 # ---------------------------------------------------------------- 8192 px: blocks, buildings, rivers, roads
 base = base4.resize((HD, HD), Image.BICUBIC)
 del base4
+
+# ---------------------------------------------------------------- 8192 px detail: ground texture and field parcels
+def load_lum(name):
+    for ext in ('jpg', 'png'):
+        p = os.path.join(TEX_DIR or '', f'{name}_Diffuse.{ext}')
+        if TEX_DIR and os.path.exists(p):
+            t = np.asarray(Image.open(p).convert('L'), np.float32); return t / max(float(t.mean()), 1e-3)
+    return None
+def sample_lum(T, X, Z, metres, angle=0.0):
+    th, tw = T.shape
+    if angle: ca, sa = np.cos(angle), np.sin(angle); X, Z = X * ca + Z * sa, -X * sa + Z * ca
+    return T[((Z / metres * th) % th).astype(np.int32), ((X / metres * tw) % tw).astype(np.int32)]
+def worley(X, Z, cell, seed):
+    gx_, gz_ = X / cell, Z / cell
+    ix, iz = np.floor(gx_).astype(np.int64), np.floor(gz_).astype(np.int64)
+    f1 = np.full(X.shape, 9.0, np.float32); f2 = np.full(X.shape, 9.0, np.float32); idb = np.zeros(X.shape, np.int64)
+    for dz in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            cx_, cz_ = ix + dx, iz + dz
+            hsh = (cx_ * 374761393 + cz_ * 668265263 + seed * 2246822519) & 0xFFFFFFFF
+            hsh = ((hsh ^ (hsh >> 13)) * 1274126177) & 0xFFFFFFFF
+            d = np.hypot(gx_ - (cx_ + (hsh & 0xFFFF) / 65535.0), gz_ - (cz_ + ((hsh >> 16) & 0xFFFF) / 65535.0)).astype(np.float32)
+            closer = d < f1
+            f2 = np.where(closer, f1, np.minimum(f2, d)); idb = np.where(closer, hsh, idb); f1 = np.where(closer, d, f1)
+    return idb, f2 - f1
+if PAL['trees']:
+    TX = {k: load_lum(k) for k in ('aerial_grass_rock', 'forest_leaves_04', 'farm_furrows', 'rocky_terrain_02', 'aerial_beach_01', 'dry_ground_rocks', 'aerial_asphalt_01')}
+    arr = np.asarray(base).copy()
+    STRIP = 512
+    xs8 = ((np.arange(HD, dtype=np.float32) + 0.5) / HD * SIZE - SIZE / 2)
+    for y0 in range(0, HD, STRIP):
+        X8, Z8 = np.meshgrid(xs8, xs8[y0:y0 + STRIP])
+        m = {k: np.repeat(np.repeat(M[k][y0 // 2:(y0 + STRIP) // 2], 2, 0), 2, 1) for k in ('forest', 'farmland', 'semidesert', 'rock', 'beach', 'metro', 'colonial', 'mini', 'snow')}
+        f = np.ones(X8.shape, np.float32)
+        def add(name, w, strength, metres, angle=0.0):
+            global f
+            if TX.get(name) is not None: f += w * strength * (sample_lum(TX[name], X8, Z8, metres, angle) - 1.0)
+        open_land = np.clip(1 - m['forest'] - m['farmland'] - m['semidesert'], 0, 1)
+        add('aerial_grass_rock', open_land, 0.14, 140.0)
+        add('forest_leaves_04', m['forest'], 0.1, 40.0)
+        add('dry_ground_rocks', m['semidesert'], 0.16, 70.0)
+        add('rocky_terrain_02', m['rock'], 0.22, 90.0)
+        add('aerial_beach_01', m['beach'], 0.1, 60.0)
+        add('aerial_asphalt_01', np.clip(m['metro'] + m['colonial'] + m['mini'], 0, 1), 0.06, 60.0)
+        # fields: parcels of different crops, each its own tone and furrow direction, hedges between them
+        if m['farmland'].max() > 0.02:
+            pid, edge = worley(X8 + 40 * np.sin(Z8 / 230), Z8 + 40 * np.sin(X8 / 260), 140.0, 7)
+            tone = 0.9 + 0.2 * ((pid >> 5) % 97) / 96.0
+            hedge = 0.82 + 0.18 * np.clip(edge / 0.05, 0, 1)
+            fw = m['farmland'] * (pid % 7 != 0)
+            f *= 1 + fw * (tone * hedge - 1)
+            if TX.get('farm_furrows') is not None:
+                ang = ((pid >> 9) % 4) * (np.pi / 4)
+                fur = np.where(ang < 0.5, sample_lum(TX['farm_furrows'], X8, Z8, 24.0), sample_lum(TX['farm_furrows'], X8, Z8, 24.0, np.pi / 2))
+                f += fw * 0.1 * (fur - 1.0)
+        f = np.clip(f, 0.75, 1.25)
+        arr[y0:y0 + STRIP] = np.clip(arr[y0:y0 + STRIP].astype(np.float32) * f[..., None], 0, 255).astype(np.uint8)
+    base = Image.fromarray(arr, 'RGB'); del arr
+    log('ground detail')
 dr = ImageDraw.Draw(base)
 # the shore: a thin line where land meets water
 base.paste(PAL['shore'], (0, 0), shore4.resize((HD, HD), Image.BILINEAR).point(lambda v: 255 if v > 100 else 0))
@@ -140,6 +205,43 @@ park_m = Image.fromarray((lots * pk * 255).astype(np.uint8), 'L').resize((HD, HD
 base.paste(PAL['lots'], (0, 0), lots_m); base.paste(PAL['park'], (0, 0), park_m)
 del lots, pk, lots_m, park_m
 log('blocks')
+# trees: crowns with a soft shadow to the south-east and a light top; dense in the woods, scattered in open
+# land, along rivers, in parks and yards. Semi-transparent, so the map underneath still reads.
+if PAL['trees']:
+    TR = PAL['trees']; trng = np.random.default_rng(11)
+    CELLM = 6.5                                                   # one candidate tree per 6.5 m cell
+    n = int(SIZE / CELLM)
+    gzc, gxc = np.mgrid[0:n, 0:n].astype(np.float32)
+    wxp = (gxc + trng.random((n, n), dtype=np.float32)) * CELLM - SIZE / 2
+    wzp = (gzc + trng.random((n, n), dtype=np.float32)) * CELLM - SIZE / 2
+    i4 = np.clip(((wzp + SIZE / 2) / SIZE * PX).astype(np.int32), 0, PX - 1); j4 = np.clip(((wxp + SIZE / 2) / SIZE * PX).astype(np.int32), 0, PX - 1)
+    town = np.clip(M['metro'] + M['colonial'] + M['mini'], 0, 1)[i4, j4]
+    dens = (np.clip(M['forest'][i4, j4] * 1.15, 0, 1) * 0.56 * (0.7 + 0.6 * M['n2'][i4, j4])
+            + 0.035 * (1 - M['farmland'][i4, j4] * 0.7)                       # lone trees in the open
+            + town * 0.06 + town * park[i4, j4] * 0.5)                        # yards and parks
+    dens *= (1 - M['snow'][i4, j4]) * (1 - np.clip(M['rock'][i4, j4] * 1.4, 0, 1)) * (1 - M['ash'][i4, j4] * 0.9) * (1 - M['beach'][i4, j4])
+    dens *= (H[i4, j4] > 0.6) & (np.asarray(shore4)[i4, j4] == 0)
+    keep = trng.random((n, n), dtype=np.float32) < dens
+    tx_, tz_ = wxp[keep], wzp[keep]
+    del gzc, gxc, wxp, wzp, i4, j4, town, dens, keep
+    radii = trng.uniform(2.0, 4.2, tx_.size).astype(np.float32)
+    cols = trng.integers(0, len(TR['colors']), tx_.size)
+    shadow = Image.new('L', (HD, HD), 0); sd = ImageDraw.Draw(shadow)
+    crowns = Image.new('RGBA', (HD, HD), (0, 0, 0, 0)); cd = ImageDraw.Draw(crowns)
+    k = HD / SIZE
+    for x, z, r, ci in zip(tx_.tolist(), tz_.tolist(), radii.tolist(), cols.tolist()):
+        px, pz, rp = (x + SIZE / 2) * k, (z + SIZE / 2) * k, r * k
+        o = rp * 0.55
+        sd.ellipse((px - rp + o, pz - rp + o, px + rp + o, pz + rp + o), fill=255)
+        c = TR['colors'][ci]
+        cd.ellipse((px - rp, pz - rp, px + rp, pz + rp), fill=c + (TR['alpha'],))
+        hl = rp * 0.5; hx, hz = px - rp * 0.25, pz - rp * 0.25
+        cd.ellipse((hx - hl, hz - hl, hx + hl, hz + hl), fill=tuple(min(255, v + 16) for v in c) + (TR['alpha'],))
+    dark = Image.eval(base, lambda v: int(v * (1 - TR['shadow'])))
+    base = Image.composite(dark, base, shadow); del dark, shadow
+    base = Image.alpha_composite(base.convert('RGBA'), crowns).convert('RGB'); del crowns
+    dr = ImageDraw.Draw(base)
+    log('trees', tx_.size)
 # building footprints along the streets (dark style): bigger and taller downtown, small houses in towns
 rng = np.random.default_rng(5)
 if PAL['buildings']:
