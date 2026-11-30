@@ -1,0 +1,2735 @@
+{
+ "models": [
+  {
+   "uid": "f67e798ce5224c5193ee6e4f87909ded",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/abandoned_house_f67e79.gltf",
+   "size": [
+    3.49,
+    6.0,
+    3.81
+   ],
+   "tris": 2727,
+   "title": "Abandoned House",
+   "author": "christiances",
+   "url": "https://sketchfab.com/3d-models/f67e798ce5224c5193ee6e4f87909ded",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "9738b9a091d84d30aa0d88a4243e5863",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/brazil_house_low_poly_9738b9.gltf",
+   "size": [
+    5.15,
+    6.0,
+    12.75
+   ],
+   "tris": 715,
+   "title": "Brazil House - Low Poly",
+   "author": "BOHNEN",
+   "url": "https://sketchfab.com/3d-models/9738b9a091d84d30aa0d88a4243e5863",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "7164cfffd09743899278ab52f688e566",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/casa_brasileira_7164cf.gltf",
+   "size": [
+    7.08,
+    4.44,
+    6.51
+   ],
+   "tris": 3490,
+   "title": "Casa Brasileira",
+   "author": "SnowziN2",
+   "url": "https://sketchfab.com/3d-models/7164cfffd09743899278ab52f688e566",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "c87942d7d3ba43648920c7f7cd451afc",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/favela_brasileira_2_c87942.gltf",
+   "size": [
+    3.33,
+    6.0,
+    4.5
+   ],
+   "tris": 950,
+   "title": "Favela brasileira 2",
+   "author": "iagoDev",
+   "url": "https://sketchfab.com/3d-models/c87942d7d3ba43648920c7f7cd451afc",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b9797c38e4e645b39f0cda8c05bebd5f",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/favela_brasileira_b9797c.gltf",
+   "size": [
+    4.63,
+    6.0,
+    6.23
+   ],
+   "tris": 780,
+   "title": "Favela brasileira",
+   "author": "iagoDev",
+   "url": "https://sketchfab.com/3d-models/b9797c38e4e645b39f0cda8c05bebd5f",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "03a03568eb0d4c9cbae9b1ce4091b059",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/favelas_03a035.gltf",
+   "size": [
+    30.63,
+    7.5,
+    7.2
+   ],
+   "tris": 4000,
+   "title": "Favelas",
+   "author": "amineloop",
+   "url": "https://sketchfab.com/3d-models/03a03568eb0d4c9cbae9b1ce4091b059",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "c2e0b3bdb90e46a2b3bc77557ef83eee",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/house_2_c2e0b3.gltf",
+   "size": [
+    5.37,
+    3.86,
+    4.91
+   ],
+   "tris": 3999,
+   "title": "House_2",
+   "author": "Bickibarick",
+   "url": "https://sketchfab.com/3d-models/c2e0b3bdb90e46a2b3bc77557ef83eee",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "df5b23ca63b34684afbefac4f4cd4ae1",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/house_with_broken_roof_df5b23.gltf",
+   "size": [
+    9.2,
+    6.0,
+    10.51
+   ],
+   "tris": 4000,
+   "title": "House with broken roof",
+   "author": "blujay",
+   "url": "https://sketchfab.com/3d-models/df5b23ca63b34684afbefac4f4cd4ae1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "e2b6f532e1fe4f7280890971d78183f4",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/modular_slums_e2b6f5.gltf",
+   "size": [
+    17.25,
+    6.74,
+    6.62
+   ],
+   "tris": 4000,
+   "title": "Modular Slums",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/e2b6f532e1fe4f7280890971d78183f4",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "f6548caa15d04a3d987540ac2de486a1",
+   "kind": "barrio",
+   "path": "res://assets/models/buildings/barrio/old_house_f6548c.gltf",
+   "size": [
+    16.0,
+    9.59,
+    11.66
+   ],
+   "tris": 225,
+   "title": "Old House",
+   "author": "iagoDev",
+   "url": "https://sketchfab.com/3d-models/f6548caa15d04a3d987540ac2de486a1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "bbed1d3fdae3493b8f1872c9a9e7e8d4",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/angers_shop_2_france_bbed1d.gltf",
+   "size": [
+    10.0,
+    15.22,
+    15.29
+   ],
+   "tris": 1357,
+   "title": "Angers Shop 2 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/bbed1d3fdae3493b8f1872c9a9e7e8d4",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "4932f0ee237a4edb8fe3fcea0325c683",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/apartment_4932f0.gltf",
+   "size": [
+    7.36,
+    12.0,
+    7.36
+   ],
+   "tris": 6000,
+   "title": "APARTMENT",
+   "author": "avis10046",
+   "url": "https://sketchfab.com/3d-models/4932f0ee237a4edb8fe3fcea0325c683",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "028b4aae19d748459a206a86a84cca30",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/apartment_building_028b4a.gltf",
+   "size": [
+    10.2,
+    13.0,
+    21.2
+   ],
+   "tris": 6000,
+   "title": "Apartment Building",
+   "author": "IDEANESTX",
+   "url": "https://sketchfab.com/3d-models/028b4aae19d748459a206a86a84cca30",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "fa7c256f511946fea3cd819e0f492741",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/apartment_complex_building_fa7c25.gltf",
+   "size": [
+    51.98,
+    12.0,
+    25.7
+   ],
+   "tris": 6000,
+   "title": "Apartment Complex Building",
+   "author": "jimbogies",
+   "url": "https://sketchfab.com/3d-models/fa7c256f511946fea3cd819e0f492741",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "cde0ef76b4ab482bad79d29fe5fb7a88",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/bordeaux_flat_1_corner_france_cde0ef.gltf",
+   "size": [
+    7.72,
+    18.38,
+    11.27
+   ],
+   "tris": 4500,
+   "title": "Bordeaux Flat 1 corner [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/cde0ef76b4ab482bad79d29fe5fb7a88",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "d390f8d7c3064060b03a753ec02c1da1",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/bordeaux_flat_2_corner_france_d390f8.gltf",
+   "size": [
+    26.8,
+    18.58,
+    11.21
+   ],
+   "tris": 2408,
+   "title": "Bordeaux Flat 2 corner [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/d390f8d7c3064060b03a753ec02c1da1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "37204672266b4ca896e7e5d2807c3efb",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/bourges_house_1_france_372046.gltf",
+   "size": [
+    11.31,
+    15.48,
+    23.49
+   ],
+   "tris": 569,
+   "title": "Bourges House 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/37204672266b4ca896e7e5d2807c3efb",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "cc90d39b7473406aa876b1f9e542334f",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/bourges_house_2_france_cc90d3.gltf",
+   "size": [
+    7.4,
+    12.7,
+    15.35
+   ],
+   "tris": 279,
+   "title": "Bourges House 2 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/cc90d39b7473406aa876b1f9e542334f",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b79775c5152e4d0d803d048acab1daac",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/brussels_house_1_belgium_b79775.gltf",
+   "size": [
+    8.0,
+    16.24,
+    15.3
+   ],
+   "tris": 649,
+   "title": "Brussels House 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/b79775c5152e4d0d803d048acab1daac",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "c6ccc9af5b5c4a10b7b34964d9261c16",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/building_apartment_13_c6ccc9.gltf",
+   "size": [
+    12.22,
+    12.0,
+    12.74
+   ],
+   "tris": 1438,
+   "title": "Building Apartment 13",
+   "author": "lowlypoly",
+   "url": "https://sketchfab.com/3d-models/c6ccc9af5b5c4a10b7b34964d9261c16",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "305a61a885b24540af1c408b78a01b45",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/building_apartment_2_305a61.gltf",
+   "size": [
+    18.1,
+    12.0,
+    9.66
+   ],
+   "tris": 2162,
+   "title": "Building Apartment 2",
+   "author": "lowlypoly",
+   "url": "https://sketchfab.com/3d-models/305a61a885b24540af1c408b78a01b45",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "c53cf33d0e1d4e889cf30de1781e5cca",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/chatelaudren_filler_shop_1_france_c53cf3.gltf",
+   "size": [
+    7.22,
+    12.9,
+    13.75
+   ],
+   "tris": 528,
+   "title": "Ch\u00e2telaudren Filler Shop 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/c53cf33d0e1d4e889cf30de1781e5cca",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "69f682e9b7f44b098439abf1264a6dec",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/city_brownstone_building_69f682.gltf",
+   "size": [
+    9.29,
+    12.0,
+    12.85
+   ],
+   "tris": 6000,
+   "title": "City Brownstone Building",
+   "author": "dhiren-sah",
+   "url": "https://sketchfab.com/3d-models/69f682e9b7f44b098439abf1264a6dec",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "21818eaa4c1c402a82baf9031ebaa93a",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/cork_corner_shop_1_ireland_21818e.gltf",
+   "size": [
+    7.55,
+    15.11,
+    15.58
+   ],
+   "tris": 1174,
+   "title": "Cork Corner Shop 1 [Ireland]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/21818eaa4c1c402a82baf9031ebaa93a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "813d5debc1fd4e37a0fb77b1bfe81cf8",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/cork_shop_1_ireland_813d5d.gltf",
+   "size": [
+    8.08,
+    15.86,
+    15.31
+   ],
+   "tris": 567,
+   "title": "Cork Shop 1 [Ireland]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/813d5debc1fd4e37a0fb77b1bfe81cf8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "4b83e5dfcef540a8b5595f925a5d66d4",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/dijon_house_1_france_4b83e5.gltf",
+   "size": [
+    8.0,
+    13.51,
+    12.2
+   ],
+   "tris": 529,
+   "title": "Dijon House 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/4b83e5dfcef540a8b5595f925a5d66d4",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "826461e0501b44db8dc3962225b1e3c5",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/downtown_city_building_04_826461.gltf",
+   "size": [
+    29.37,
+    12.0,
+    17.04
+   ],
+   "tris": 4238,
+   "title": "Downtown City Building 04",
+   "author": "jimbogies",
+   "url": "https://sketchfab.com/3d-models/826461e0501b44db8dc3962225b1e3c5",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "9304c869ff07425399a054d548bdf4fb",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/feluy_village_house_1_belgium_9304c8.gltf",
+   "size": [
+    8.0,
+    11.14,
+    9.0
+   ],
+   "tris": 330,
+   "title": "Feluy Village House 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/9304c869ff07425399a054d548bdf4fb",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b75d4fbbee614c4898ee5214b9fd04aa",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/fumay_house_1_france_b75d4f.gltf",
+   "size": [
+    6.35,
+    10.48,
+    8.3
+   ],
+   "tris": 382,
+   "title": "Fumay House 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/b75d4fbbee614c4898ee5214b9fd04aa",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "dc4f6a49d8a7462b9349936b8dc7256e",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/game_ready_mid_poly_building_dc4f6a.gltf",
+   "size": [
+    9.23,
+    12.0,
+    5.83
+   ],
+   "tris": 6000,
+   "title": "Game Ready Mid Poly Building",
+   "author": "mireubay1",
+   "url": "https://sketchfab.com/3d-models/dc4f6a49d8a7462b9349936b8dc7256e",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8589efeb25284d709934497e02a25421",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/grey_japanease_apartment_8589ef.gltf",
+   "size": [
+    9.85,
+    17.56,
+    17.1
+   ],
+   "tris": 1271,
+   "title": "Grey Japanease Apartment",
+   "author": "kasuga",
+   "url": "https://sketchfab.com/3d-models/8589efeb25284d709934497e02a25421",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8bf9f75a6aeb4b77b195cbc55f21edb8",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/guingamp_shop_1_france_8bf9f7.gltf",
+   "size": [
+    6.93,
+    14.72,
+    6.54
+   ],
+   "tris": 542,
+   "title": "Guingamp Shop 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/8bf9f75a6aeb4b77b195cbc55f21edb8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "7cc11da859b94699b2151d68b7700e09",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/laval_house_1_france_7cc11d.gltf",
+   "size": [
+    8.0,
+    14.7,
+    11.06
+   ],
+   "tris": 611,
+   "title": "Laval House 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/7cc11da859b94699b2151d68b7700e09",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ab4bdb1830e142148121d3a6e876cdb7",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/laval_shop_1_france_ab4bdb.gltf",
+   "size": [
+    8.03,
+    15.78,
+    8.94
+   ],
+   "tris": 931,
+   "title": "Laval Shop 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/ab4bdb1830e142148121d3a6e876cdb7",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "57c557e5881d4268a62b985de51372a8",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/le_mans_corner_57c557.gltf",
+   "size": [
+    22.23,
+    11.07,
+    7.46
+   ],
+   "tris": 1433,
+   "title": "Le Mans Corner",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/57c557e5881d4268a62b985de51372a8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "356a9ae406084ea1b6ef6c5a75cd4b2c",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/le_mans_corner_house_1_b_france_356a9a.gltf",
+   "size": [
+    15.49,
+    11.07,
+    7.46
+   ],
+   "tris": 1334,
+   "title": "Le Mans Corner House 1 b [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/356a9ae406084ea1b6ef6c5a75cd4b2c",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "03a7af7a44c7448ba1601a89ea9a87c2",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/le_mans_house_1_row_03a7af.gltf",
+   "size": [
+    20.11,
+    13.99,
+    10.76
+   ],
+   "tris": 1744,
+   "title": "Le Mans House 1 row",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/03a7af7a44c7448ba1601a89ea9a87c2",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "e4243d45b981443f9042a2a48e2f7040",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/le_mans_house_2_france_e4243d.gltf",
+   "size": [
+    16.15,
+    16.15,
+    15.49
+   ],
+   "tris": 1332,
+   "title": "Le Mans House 2 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/e4243d45b981443f9042a2a48e2f7040",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "0589263b712f4d7d86161213bc38ac62",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/moncontour_house_1_france_058926.gltf",
+   "size": [
+    6.8,
+    12.0,
+    12.01
+   ],
+   "tris": 968,
+   "title": "Moncontour House 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/0589263b712f4d7d86161213bc38ac62",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "2d36cfdf3c924a63a498af0ca4208fe1",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/mons_corner_shop_1_belgium_2d36cf.gltf",
+   "size": [
+    7.32,
+    13.57,
+    7.17
+   ],
+   "tris": 1398,
+   "title": "Mons Corner Shop 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/2d36cfdf3c924a63a498af0ca4208fe1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "dd73f8fc128f4c749b2a094e2cf7d23a",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/mons_house_1_belgium_dd73f8.gltf",
+   "size": [
+    8.0,
+    13.7,
+    10.6
+   ],
+   "tris": 887,
+   "title": "Mons House 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/dd73f8fc128f4c749b2a094e2cf7d23a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b78146b6d8c54ef39ee4f70c27d92b4f",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/mons_house_2_belgium_b78146.gltf",
+   "size": [
+    7.5,
+    12.91,
+    6.4
+   ],
+   "tris": 748,
+   "title": "Mons House 2 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/b78146b6d8c54ef39ee4f70c27d92b4f",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "7397096856d3452fa15ae074f460ad36",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/mons_shop_2_belgium_739709.gltf",
+   "size": [
+    16.2,
+    15.17,
+    15.2
+   ],
+   "tris": 3114,
+   "title": "Mons Shop 2 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/7397096856d3452fa15ae074f460ad36",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "bc509592ce6442eb95239dc8fb40c0e7",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_corner_house_1_belgium_bc5095.gltf",
+   "size": [
+    19.33,
+    13.5,
+    7.3
+   ],
+   "tris": 1382,
+   "title": "Nivelles Corner House 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/bc509592ce6442eb95239dc8fb40c0e7",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "41fff0e0ec9547f1858a38965a70015a",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_corner_house_2_belgium_41fff0.gltf",
+   "size": [
+    7.3,
+    13.5,
+    7.33
+   ],
+   "tris": 782,
+   "title": "Nivelles Corner House 2 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/41fff0e0ec9547f1858a38965a70015a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "bfc66126b51a448faa3db605d9b6b4a9",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_10_belgium_bfc661.gltf",
+   "size": [
+    6.21,
+    12.9,
+    13.62
+   ],
+   "tris": 1185,
+   "title": "Nivelles House 10 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/bfc66126b51a448faa3db605d9b6b4a9",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "e837c48da1a24890a2b43123857e1fe6",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_10b_belgium_e837c4.gltf",
+   "size": [
+    6.21,
+    12.9,
+    13.62
+   ],
+   "tris": 1185,
+   "title": "Nivelles House 10b [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/e837c48da1a24890a2b43123857e1fe6",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "592cc5891ef34ab98abdeaa8b9b1fba8",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_1_belgium_592cc5.gltf",
+   "size": [
+    10.0,
+    12.16,
+    8.47
+   ],
+   "tris": 590,
+   "title": "Nivelles House 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/592cc5891ef34ab98abdeaa8b9b1fba8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "65523e6f1e3c46d9930aa727a457cf0f",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_2_belgium_65523e.gltf",
+   "size": [
+    12.1,
+    11.81,
+    16.44
+   ],
+   "tris": 691,
+   "title": "Nivelles House 2 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/65523e6f1e3c46d9930aa727a457cf0f",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "d6daec922cc246bb84e023a15ac6d6e4",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_3_belgium_d6daec.gltf",
+   "size": [
+    8.1,
+    12.61,
+    14.1
+   ],
+   "tris": 776,
+   "title": "Nivelles House 3 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/d6daec922cc246bb84e023a15ac6d6e4",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "6b4c99fce4c94fc99ba6cfb3b4502e1b",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_4_belgium_6b4c99.gltf",
+   "size": [
+    8.11,
+    11.75,
+    14.78
+   ],
+   "tris": 720,
+   "title": "Nivelles House 4 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/6b4c99fce4c94fc99ba6cfb3b4502e1b",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8d8c5341da4f4487a71897a3762c0aa8",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_5_belgium_8d8c53.gltf",
+   "size": [
+    8.03,
+    11.81,
+    9.33
+   ],
+   "tris": 644,
+   "title": "Nivelles House 5 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/8d8c5341da4f4487a71897a3762c0aa8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8456355d5b74437bb4ac1397166b551a",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_6_belgium_845635.gltf",
+   "size": [
+    20.04,
+    12.46,
+    7.4
+   ],
+   "tris": 1476,
+   "title": "Nivelles House 6 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/8456355d5b74437bb4ac1397166b551a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "7185e6099e964cd2b3547fae7a531e0f",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_6b_belgium_7185e6.gltf",
+   "size": [
+    20.04,
+    12.46,
+    7.4
+   ],
+   "tris": 1476,
+   "title": "Nivelles House 6b [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/7185e6099e964cd2b3547fae7a531e0f",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "359a6fbba4264b46a584f4bcfbf059b1",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_7_belgium_359a6f.gltf",
+   "size": [
+    16.04,
+    10.29,
+    12.6
+   ],
+   "tris": 703,
+   "title": "Nivelles House 7 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/359a6fbba4264b46a584f4bcfbf059b1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "c833292dba6e4d41a750d03471ac52c3",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_8_belgium_c83329.gltf",
+   "size": [
+    7.08,
+    12.53,
+    15.89
+   ],
+   "tris": 1886,
+   "title": "Nivelles House 8 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/c833292dba6e4d41a750d03471ac52c3",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "9a6bbcb6da704592b368e29b87cac11d",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_9_belgium_9a6bbc.gltf",
+   "size": [
+    9.92,
+    11.78,
+    12.25
+   ],
+   "tris": 3458,
+   "title": "Nivelles House 9 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/9a6bbcb6da704592b368e29b87cac11d",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "4796150c8b3248d7abc8b0a8a0d3eeca",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_house_filler_1_belgium_479615.gltf",
+   "size": [
+    4.9,
+    10.69,
+    6.74
+   ],
+   "tris": 296,
+   "title": "Nivelles House Filler 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/4796150c8b3248d7abc8b0a8a0d3eeca",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "209c0097e5ab46fd8be7ca5d904479e9",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/nivelles_shop_1_belgium_209c00.gltf",
+   "size": [
+    8.0,
+    12.51,
+    9.3
+   ],
+   "tris": 543,
+   "title": "Nivelles Shop 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/209c0097e5ab46fd8be7ca5d904479e9",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "a2a27bec2e364496b34ae399ee93cb67",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/old_apartment_building_a2a27b.gltf",
+   "size": [
+    25.44,
+    12.0,
+    17.52
+   ],
+   "tris": 6000,
+   "title": "Old Apartment Building",
+   "author": "jimbogies",
+   "url": "https://sketchfab.com/3d-models/a2a27bec2e364496b34ae399ee93cb67",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "c4a3993ef1e84e6d9d5a15c78da88aae",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/realistic_chicago_buildings_c4a399.gltf",
+   "size": [
+    33.04,
+    12.0,
+    11.23
+   ],
+   "tris": 6000,
+   "title": "Realistic chicago buildings",
+   "author": "99.Miles",
+   "url": "https://sketchfab.com/3d-models/c4a3993ef1e84e6d9d5a15c78da88aae",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "12dc03948fd24f23af477cc8e5445353",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/realistic_tiling_apartment_building_low_12dc03.gltf",
+   "size": [
+    6.48,
+    12.0,
+    7.9
+   ],
+   "tris": 6000,
+   "title": "Realistic Tiling Apartment Building low-poly",
+   "author": "kyantoran",
+   "url": "https://sketchfab.com/3d-models/12dc03948fd24f23af477cc8e5445353",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "f4d633ef44ce42f7b3703d4b464f85a5",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/romedenne_house_1_belgium_f4d633.gltf",
+   "size": [
+    8.57,
+    12.0,
+    14.27
+   ],
+   "tris": 460,
+   "title": "Romedenne House 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/f4d633ef44ce42f7b3703d4b464f85a5",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8f1046c40c9d41b38e18094079a46f72",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/romeree_house_1_belgium_8f1046.gltf",
+   "size": [
+    13.24,
+    12.0,
+    9.84
+   ],
+   "tris": 374,
+   "title": "Romer\u00e9e House 1 [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/8f1046c40c9d41b38e18094079a46f72",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8fb4773d006a4917a65aebf320515998",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/the_facade_of_an_old_house_8fb477.gltf",
+   "size": [
+    23.83,
+    12.05,
+    4.81
+   ],
+   "tris": 6000,
+   "title": "The facade of an old house",
+   "author": "3dhdscan",
+   "url": "https://sketchfab.com/3d-models/8fb4773d006a4917a65aebf320515998",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ba987b3d4a1e4b96822048f5cc32c4ec",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/tramain_house_1_france_ba987b.gltf",
+   "size": [
+    16.57,
+    10.71,
+    12.54
+   ],
+   "tris": 711,
+   "title": "Tramain House 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/ba987b3d4a1e4b96822048f5cc32c4ec",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "af2cdfc8987f437c859ca84d587bfd33",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/troyes_corner_shop_1_france_af2cdf.gltf",
+   "size": [
+    7.45,
+    13.17,
+    7.39
+   ],
+   "tris": 596,
+   "title": "Troyes Corner Shop 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/af2cdfc8987f437c859ca84d587bfd33",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "6ae88d504b2d464ab48e4b417d9c0d83",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/troyes_filler_house_1_france_6ae88d.gltf",
+   "size": [
+    4.2,
+    13.2,
+    10.18
+   ],
+   "tris": 362,
+   "title": "Troyes Filler House 1 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/6ae88d504b2d464ab48e4b417d9c0d83",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "0bbe8284b4db4c60970dd4ebb01ea6f2",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/troyes_house_3_france_0bbe82.gltf",
+   "size": [
+    8.06,
+    10.46,
+    7.36
+   ],
+   "tris": 792,
+   "title": "Troyes House 3 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/0bbe8284b4db4c60970dd4ebb01ea6f2",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "06f769ba852747019ba20472497b3ec3",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/troyes_shop_2_france_06f769.gltf",
+   "size": [
+    8.2,
+    13.15,
+    15.35
+   ],
+   "tris": 538,
+   "title": "Troyes Shop 2 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/06f769ba852747019ba20472497b3ec3",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8fb84880b9234a8a8cbc8b92b46e38a6",
+   "kind": "centro",
+   "path": "res://assets/models/buildings/centro/troyes_shop_7_france_8fb848.gltf",
+   "size": [
+    22.2,
+    12.0,
+    13.34
+   ],
+   "tris": 2763,
+   "title": "Troyes Shop 7 [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/8fb84880b9234a8a8cbc8b92b46e38a6",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8ad6d3cad8a742c9bf6d251f5b8e8c3d",
+   "kind": "church",
+   "path": "res://assets/models/buildings/church/baroque_church_facade_8ad6d3.gltf",
+   "size": [
+    13.46,
+    22.0,
+    3.49
+   ],
+   "tris": 7401,
+   "title": "Baroque church facade",
+   "author": "EduBar95",
+   "url": "https://sketchfab.com/3d-models/8ad6d3cad8a742c9bf6d251f5b8e8c3d",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "3ae37297e7df4d3c9d2a8410579e1d03",
+   "kind": "church",
+   "path": "res://assets/models/buildings/church/couvent_des_recollets_nivelles_belgium_3ae372.gltf",
+   "size": [
+    26.99,
+    22.0,
+    34.37
+   ],
+   "tris": 12598,
+   "title": "Couvent des R\u00e9collets, Nivelles [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/3ae37297e7df4d3c9d2a8410579e1d03",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ae5bcac872ac47f9b644e08aeb19f936",
+   "kind": "church",
+   "path": "res://assets/models/buildings/church/fagnolle_church_belgium_ae5bca.gltf",
+   "size": [
+    10.34,
+    28.64,
+    25.17
+   ],
+   "tris": 905,
+   "title": "Fagnolle Church [Belgium]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/ae5bcac872ac47f9b644e08aeb19f936",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "657c8affcf5e4df2826c5762ef1b2def",
+   "kind": "church",
+   "path": "res://assets/models/buildings/church/low_poly_portuguese_chapel_657c8a.gltf",
+   "size": [
+    27.08,
+    22.0,
+    15.31
+   ],
+   "tris": 3104,
+   "title": "Low Poly Portuguese Chapel",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/657c8affcf5e4df2826c5762ef1b2def",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "943df1b555df4a5588c63605c17bda8e",
+   "kind": "church",
+   "path": "res://assets/models/buildings/church/mother_church_of_itatiaia_brazil_low_pol_943df1.gltf",
+   "size": [
+    34.0,
+    22.0,
+    26.9
+   ],
+   "tris": 11162,
+   "title": "Mother Church of Itatiaia \u2013 Brazil | Low Poly",
+   "author": "DanielGrps",
+   "url": "https://sketchfab.com/3d-models/943df1b555df4a5588c63605c17bda8e",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "2c62facb7ef8497788523ca2ed036d29",
+   "kind": "church",
+   "path": "res://assets/models/buildings/church/osijek_saint_michael_church_2c62fa.gltf",
+   "size": [
+    14.61,
+    22.0,
+    22.29
+   ],
+   "tris": 15000,
+   "title": "Osijek - Saint Michael Church",
+   "author": "archived6216",
+   "url": "https://sketchfab.com/3d-models/2c62facb7ef8497788523ca2ed036d29",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "c6cb2b84c399478fac07049c0c03e023",
+   "kind": "church",
+   "path": "res://assets/models/buildings/church/santa_rita_church_paraty_brazil_low_poly_c6cb2b.gltf",
+   "size": [
+    10.03,
+    12.71,
+    10.58
+   ],
+   "tris": 11440,
+   "title": "Santa Rita Church \u2013 Paraty, Brazil | Low Poly",
+   "author": "DanielGrps",
+   "url": "https://sketchfab.com/3d-models/c6cb2b84c399478fac07049c0c03e023",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "e3ad7db6543545f4ba36360d6f8588b4",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/bahay4_e3ad7d.gltf",
+   "size": [
+    6.93,
+    6.54,
+    5.47
+   ],
+   "tris": 4999,
+   "title": "bahay4",
+   "author": "gwapzfranz",
+   "url": "https://sketchfab.com/3d-models/e3ad7db6543545f4ba36360d6f8588b4",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "a0aabad079de48ecb808d3825955f66a",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/casario_colonial_centro_historico_de_par_a0aaba.gltf",
+   "size": [
+    15.57,
+    12.48,
+    20.59
+   ],
+   "tris": 5000,
+   "title": "Casario Colonial Centro Hist\u00f3rico de Paraty",
+   "author": "DanielGrps",
+   "url": "https://sketchfab.com/3d-models/a0aabad079de48ecb808d3825955f66a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "e5e7aac667844ee2803bafcf384c08a0",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/colonial_house_e5e7aa.gltf",
+   "size": [
+    10.24,
+    6.88,
+    11.55
+   ],
+   "tris": 5000,
+   "title": "Colonial House",
+   "author": "luahart",
+   "url": "https://sketchfab.com/3d-models/e5e7aac667844ee2803bafcf384c08a0",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "28262619cb304134830b4ebeafdf090b",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_1_282626.gltf",
+   "size": [
+    11.13,
+    6.61,
+    4.7
+   ],
+   "tris": 2480,
+   "title": "Low Poly Portuguese Village House 1",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/28262619cb304134830b4ebeafdf090b",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "4e2355f65bf942879113dd3640bba962",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_2_4e2355.gltf",
+   "size": [
+    3.92,
+    3.77,
+    6.45
+   ],
+   "tris": 3272,
+   "title": "Low Poly Portuguese Village House 2",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/4e2355f65bf942879113dd3640bba962",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "994e1e752ac04d02a8918763fbaf3651",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_3_994e1e.gltf",
+   "size": [
+    10.88,
+    6.61,
+    4.88
+   ],
+   "tris": 2452,
+   "title": "Low Poly Portuguese Village House 3",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/994e1e752ac04d02a8918763fbaf3651",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "d2dc18ccd95745f695f634e6ab937109",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/low_poly_portuguese_warehouse_d2dc18.gltf",
+   "size": [
+    11.06,
+    6.44,
+    6.29
+   ],
+   "tris": 2058,
+   "title": "Low Poly Portuguese Warehouse",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/d2dc18ccd95745f695f634e6ab937109",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "6562e2ffeb3c4bd8ae5b714c6600db20",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/low_poly_roman_insula_1_wip_6562e2.gltf",
+   "size": [
+    8.26,
+    6.5,
+    10.82
+   ],
+   "tris": 3618,
+   "title": "Low Poly Roman Insula 1 (WIP)",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/6562e2ffeb3c4bd8ae5b714c6600db20",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8660ef9da4ad40f49f5ad40ee98905c1",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/low_poly_roman_insula_2_wip_8660ef.gltf",
+   "size": [
+    6.02,
+    6.5,
+    7.92
+   ],
+   "tris": 2628,
+   "title": "Low Poly Roman Insula 2 (WIP)",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/8660ef9da4ad40f49f5ad40ee98905c1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "2d2eb795459947aea9f3c7e2c54329b3",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/low_poly_roman_insula_3_wip_2d2eb7.gltf",
+   "size": [
+    3.47,
+    6.5,
+    8.24
+   ],
+   "tris": 1557,
+   "title": "Low Poly Roman Insula 3 (WIP)",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/2d2eb795459947aea9f3c7e2c54329b3",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "dd99bc7dca564b5cb6ccc717c89a4b9d",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/low_poly_roman_insula_4_wip_dd99bc.gltf",
+   "size": [
+    7.83,
+    6.5,
+    7.83
+   ],
+   "tris": 1286,
+   "title": "Low Poly Roman Insula 4 (WIP)",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/dd99bc7dca564b5cb6ccc717c89a4b9d",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8f7b73d6ba1e4642b3230ed15f3db421",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/mexican_house_3_8f7b73.gltf",
+   "size": [
+    7.03,
+    6.74,
+    8.51
+   ],
+   "tris": 5000,
+   "title": "Mexican House 3",
+   "author": "Hollow_Soul_09",
+   "url": "https://sketchfab.com/3d-models/8f7b73d6ba1e4642b3230ed15f3db421",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "39e4bd5bc7cd4fd8857cc2dd1c437fd3",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/mexican_house_4_39e4bd.gltf",
+   "size": [
+    6.67,
+    5.91,
+    6.84
+   ],
+   "tris": 5000,
+   "title": "Mexican House 4",
+   "author": "Hollow_Soul_09",
+   "url": "https://sketchfab.com/3d-models/39e4bd5bc7cd4fd8857cc2dd1c437fd3",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "95ea759ed08840079d4f494ab26aaa42",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/mexico_house_1_95ea75.gltf",
+   "size": [
+    22.05,
+    6.5,
+    13.15
+   ],
+   "tris": 2664,
+   "title": "Mexico house 1",
+   "author": "Hollow_Soul_09",
+   "url": "https://sketchfab.com/3d-models/95ea759ed08840079d4f494ab26aaa42",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "6db7aa6a02384b5caf00591e8ee9b248",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/old_mexican_building_facade_50k_mp_6db7aa.gltf",
+   "size": [
+    13.57,
+    5.16,
+    9.03
+   ],
+   "tris": 5000,
+   "title": "Old  Mexican Building Facade / \ud83d\udcf7 \ud83c\uddf2\ud83c\uddfd / 50K MP",
+   "author": "Notoir",
+   "url": "https://sketchfab.com/3d-models/6db7aa6a02384b5caf00591e8ee9b248",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "4409e375e67b42e38ff77f08d961023e",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/old_moroccan_neighborhood_house_detailed_4409e3.gltf",
+   "size": [
+    5.6,
+    6.57,
+    4.34
+   ],
+   "tris": 5000,
+   "title": "Old Moroccan Neighborhood House - Detailed Asset",
+   "author": "m152027350",
+   "url": "https://sketchfab.com/3d-models/4409e375e67b42e38ff77f08d961023e",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "0b982dcbfbbb487f9a86d57d0bd07b02",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/stonehearth_rayya_s_children_s_house_0b982d.gltf",
+   "size": [
+    9.68,
+    6.5,
+    9.68
+   ],
+   "tris": 5000,
+   "title": "Stonehearth - Rayya's Children's House",
+   "author": "elhafiedz",
+   "url": "https://sketchfab.com/3d-models/0b982dcbfbbb487f9a86d57d0bd07b02",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b9b3c1486c9e435c919ac16fa4845554",
+   "kind": "colonial",
+   "path": "res://assets/models/buildings/colonial/warehouse_b9b3c1.gltf",
+   "size": [
+    12.05,
+    7.28,
+    24.32
+   ],
+   "tris": 5000,
+   "title": "Warehouse",
+   "author": "malovsky",
+   "url": "https://sketchfab.com/3d-models/b9b3c1486c9e435c919ac16fa4845554",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "475fbafbed4843fa8bd003c65ef2cccc",
+   "kind": "hacienda",
+   "path": "res://assets/models/buildings/hacienda/low_poly_ancient_roman_villa_475fba.gltf",
+   "size": [
+    29.84,
+    7.0,
+    13.77
+   ],
+   "tris": 10000,
+   "title": "Low Poly Ancient Roman Villa",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/475fbafbed4843fa8bd003c65ef2cccc",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b4c3e5dd73084bceb1ed1125e26f7f74",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/a_rest_house_for_family_while_traveling_b4c3e5.gltf",
+   "size": [
+    11.24,
+    7.5,
+    16.37
+   ],
+   "tris": 5000,
+   "title": "A Rest House for Family while Traveling",
+   "author": "hericube",
+   "url": "https://sketchfab.com/3d-models/b4c3e5dd73084bceb1ed1125e26f7f74",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "798ffaeadacf4e08a2665785422fb45d",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/american_house_798ffa.gltf",
+   "size": [
+    19.5,
+    8.63,
+    15.47
+   ],
+   "tris": 5000,
+   "title": "American House",
+   "author": "AleixoAlonso",
+   "url": "https://sketchfab.com/3d-models/798ffaeadacf4e08a2665785422fb45d",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b72afa59467d43a3a48f1434b89d3ac2",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/big_house_b72afa.gltf",
+   "size": [
+    22.14,
+    12.15,
+    14.74
+   ],
+   "tris": 4068,
+   "title": "Big House",
+   "author": "darwin.art",
+   "url": "https://sketchfab.com/3d-models/b72afa59467d43a3a48f1434b89d3ac2",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ef24b29004aa46a9a9a7a9865b2aa082",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/brick_red_can_to_come_in_the_house_ef24b2.gltf",
+   "size": [
+    12.4,
+    7.49,
+    14.92
+   ],
+   "tris": 5000,
+   "title": "Brick red can to come in the house",
+   "author": "Alexey.U",
+   "url": "https://sketchfab.com/3d-models/ef24b29004aa46a9a9a7a9865b2aa082",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "a81c9bcf068f47ccb737bead5fac3e0d",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/european_house_1_a81c9b.gltf",
+   "size": [
+    5.64,
+    7.5,
+    10.11
+   ],
+   "tris": 1011,
+   "title": "European House #1",
+   "author": "Satik64",
+   "url": "https://sketchfab.com/3d-models/a81c9bcf068f47ccb737bead5fac3e0d",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "c44f6b63ce494780856947d6c337aa0d",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/european_house_2_c44f6b.gltf",
+   "size": [
+    6.73,
+    7.5,
+    21.18
+   ],
+   "tris": 1653,
+   "title": "European House #2",
+   "author": "Satik64",
+   "url": "https://sketchfab.com/3d-models/c44f6b63ce494780856947d6c337aa0d",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ebdc29841f4d4b1fbc3d63c841a0a48a",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/european_house_3_ebdc29.gltf",
+   "size": [
+    7.21,
+    7.5,
+    15.67
+   ],
+   "tris": 1706,
+   "title": "European House #3",
+   "author": "Satik64",
+   "url": "https://sketchfab.com/3d-models/ebdc29841f4d4b1fbc3d63c841a0a48a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "5b01e3e82b8742709a2380056ce1599b",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/family_house_5b01e3.gltf",
+   "size": [
+    13.96,
+    7.5,
+    12.71
+   ],
+   "tris": 5000,
+   "title": "Family house",
+   "author": "tomas.hukal",
+   "url": "https://sketchfab.com/3d-models/5b01e3e82b8742709a2380056ce1599b",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "bd4f4d5b7fca476cb7d260a605192bc2",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/house_fleetwood_design_50_bd4f4d.gltf",
+   "size": [
+    12.19,
+    4.1,
+    14.47
+   ],
+   "tris": 5000,
+   "title": "House: \"Fleetwood\" (Design 50)",
+   "author": "AleixoAlonso",
+   "url": "https://sketchfab.com/3d-models/bd4f4d5b7fca476cb7d260a605192bc2",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "686f14daaeef42fe82420890813002fd",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/house_glenwood_design_45_686f14.gltf",
+   "size": [
+    11.89,
+    4.1,
+    16.21
+   ],
+   "tris": 4999,
+   "title": "House: \"Glenwood\" (Design 45)",
+   "author": "AleixoAlonso",
+   "url": "https://sketchfab.com/3d-models/686f14daaeef42fe82420890813002fd",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "9784bb9cec634ccb911b889ef5cb1c57",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/house_may_flower_design_371_9784bb.gltf",
+   "size": [
+    13.95,
+    4.1,
+    15.67
+   ],
+   "tris": 5000,
+   "title": "House: \"May-Flower\" (Design 371)",
+   "author": "AleixoAlonso",
+   "url": "https://sketchfab.com/3d-models/9784bb9cec634ccb911b889ef5cb1c57",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ea82ea891829493aadeea889cd473e89",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/low_poly_brick_house_ea82ea.gltf",
+   "size": [
+    11.35,
+    7.5,
+    13.32
+   ],
+   "tris": 1889,
+   "title": "Low-poly Brick House",
+   "author": "Vitalii.Sandula",
+   "url": "https://sketchfab.com/3d-models/ea82ea891829493aadeea889cd473e89",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "45f8ec099315437c870d51f5cadeb457",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/low_poly_house_single_texture_45f8ec.gltf",
+   "size": [
+    25.48,
+    10.7,
+    14.31
+   ],
+   "tris": 1995,
+   "title": "Low poly House, single texture",
+   "author": "danzl0",
+   "url": "https://sketchfab.com/3d-models/45f8ec099315437c870d51f5cadeb457",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "c77dd1988cb6403da4477aecadcc89d6",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/modern_brick_cabin_game_ready_3d_house_c77dd1.gltf",
+   "size": [
+    12.44,
+    6.75,
+    14.65
+   ],
+   "tris": 4281,
+   "title": "Modern Brick Cabin (Game Ready 3D House)",
+   "author": "Everex.agency",
+   "url": "https://sketchfab.com/3d-models/c77dd1988cb6403da4477aecadcc89d6",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ceff67ca56cd47a6b5890f74325ddd7f",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/old_cottage_ceff67.gltf",
+   "size": [
+    9.0,
+    7.5,
+    11.29
+   ],
+   "tris": 5000,
+   "title": "Old Cottage",
+   "author": "LukaszKmak",
+   "url": "https://sketchfab.com/3d-models/ceff67ca56cd47a6b5890f74325ddd7f",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "a6318786f4d040b8b7c6f12929cf3fce",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/traditional_house_designing_a63187.gltf",
+   "size": [
+    14.23,
+    7.51,
+    14.93
+   ],
+   "tris": 5000,
+   "title": "Traditional House Designing",
+   "author": "ALEXMOt",
+   "url": "https://sketchfab.com/3d-models/a6318786f4d040b8b7c6f12929cf3fce",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "5e3e5b5c3d62497798ab136e492b1659",
+   "kind": "house",
+   "path": "res://assets/models/buildings/house/two_story_brick_family_house_5e3e5b.gltf",
+   "size": [
+    16.88,
+    7.63,
+    19.62
+   ],
+   "tris": 5000,
+   "title": "Two-story brick family house.",
+   "author": "soysascha",
+   "url": "https://sketchfab.com/3d-models/5e3e5b5c3d62497798ab136e492b1659",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "341f8e563e84442984f7286f2266fc68",
+   "kind": "kiosk",
+   "path": "res://assets/models/buildings/kiosk/gazebo_341f8e.gltf",
+   "size": [
+    4.96,
+    6.01,
+    4.93
+   ],
+   "tris": 7090,
+   "title": "Gazebo",
+   "author": "tijmenmatthys",
+   "url": "https://sketchfab.com/3d-models/341f8e563e84442984f7286f2266fc68",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "704dee7fa5e54cbc88de174ea1272b60",
+   "kind": "market_hall",
+   "path": "res://assets/models/buildings/market_hall/troyes_market_hall_france_704dee.gltf",
+   "size": [
+    15.84,
+    8.0,
+    22.51
+   ],
+   "tris": 4618,
+   "title": "Troyes Market Hall [France]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/704dee7fa5e54cbc88de174ea1272b60",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "a3e2b245a4c1483ba47206c312b2980c",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/45_riga_corner_office_latvia_a3e2b2.gltf",
+   "size": [
+    24.49,
+    24.2,
+    31.73
+   ],
+   "tris": 999,
+   "title": "45\u00b0 Riga Corner Office [Latvia]",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/a3e2b245a4c1483ba47206c312b2980c",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b33977ec61eb4145bee85f62f39cce69",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/a_high_rise_apartment_building_hotel_pir_b33977.gltf",
+   "size": [
+    21.92,
+    35.2,
+    17.98
+   ],
+   "tris": 8000,
+   "title": "A high-rise apartment building hotel piren.",
+   "author": "soysascha",
+   "url": "https://sketchfab.com/3d-models/b33977ec61eb4145bee85f62f39cce69",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "01b3333d95954c7d952fe423051e1116",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/a_small_commercial_residential_building_01b333.gltf",
+   "size": [
+    32.76,
+    35.13,
+    22.29
+   ],
+   "tris": 8000,
+   "title": "A small commercial-residential building.",
+   "author": "soysascha",
+   "url": "https://sketchfab.com/3d-models/01b3333d95954c7d952fe423051e1116",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "1f392c141b7f4e2ca19d784eb1d7f211",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/abovyan_1_3_office_building_tiny_yerevan_1f392c.gltf",
+   "size": [
+    104.49,
+    19.8,
+    84.24
+   ],
+   "tris": 4370,
+   "title": "Abovyan 1/3 Office Building \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/1f392c141b7f4e2ca19d784eb1d7f211",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "af3420994a734c73b58bcb95cd325d0a",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/abovyan_5_5_tower_tiny_yerevan_af3420.gltf",
+   "size": [
+    69.91,
+    66.6,
+    76.56
+   ],
+   "tris": 8000,
+   "title": "Abovyan 5/5 Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/af3420994a734c73b58bcb95cd325d0a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "3417e787a1a04e989fa38d5ef8a888c1",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/adonts_6_1_apartment_block_tiny_yerevan_3417e7.gltf",
+   "size": [
+    113.33,
+    35.1,
+    115.47
+   ],
+   "tris": 8000,
+   "title": "Adonts 6/1 Apartment Block \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/3417e787a1a04e989fa38d5ef8a888c1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "33442718e4124b25b3652fda16e7d9af",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/agatangeghos_7_apartment_block_tiny_yere_334427.gltf",
+   "size": [
+    110.95,
+    40.0,
+    102.5
+   ],
+   "tris": 8000,
+   "title": "Agatangeghos 7 Apartment Block \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/33442718e4124b25b3652fda16e7d9af",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "8fb664d72f154be4a068a1b9f80c6a07",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/argishti_11_12_crowned_tower_tiny_yereva_8fb664.gltf",
+   "size": [
+    48.24,
+    60.29,
+    39.45
+   ],
+   "tris": 8000,
+   "title": "Argishti 11/12 Crowned Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/8fb664d72f154be4a068a1b9f80c6a07",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "0542fa5076ca4e5499e9cb0fbfeb00f7",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/astergea_flats_1_0542fa.gltf",
+   "size": [
+    54.5,
+    23.5,
+    14.55
+   ],
+   "tris": 4480,
+   "title": "Astergea Flats 1",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/0542fa5076ca4e5499e9cb0fbfeb00f7",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "f83f5c0aef1c412d9cb0056ed6e5634c",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/business_city_building_3d_house_f83f5c.gltf",
+   "size": [
+    27.31,
+    35.0,
+    47.13
+   ],
+   "tris": 8000,
+   "title": "Business City Building, 3D House",
+   "author": "KarltheDesigner",
+   "url": "https://sketchfab.com/3d-models/f83f5c0aef1c412d9cb0056ed6e5634c",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "6004b2218eae491dbc0f8ac2ddb7e351",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/buzand_x_koghbatsi_corner_tower_tiny_yer_6004b2.gltf",
+   "size": [
+    61.72,
+    57.1,
+    42.04
+   ],
+   "tris": 8000,
+   "title": "Buzand x Koghbatsi Corner Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/6004b2218eae491dbc0f8ac2ddb7e351",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "3313ce6ac16e4d86ac3b155adb98490b",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/construction_building_model_3313ce.gltf",
+   "size": [
+    16.91,
+    35.01,
+    11.99
+   ],
+   "tris": 8000,
+   "title": "construction building model",
+   "author": "nslabs",
+   "url": "https://sketchfab.com/3d-models/3313ce6ac16e4d86ac3b155adb98490b",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "0d928b4f665e4803adec4e80cec70ac1",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/contemporary_apartments_2_b_0d928b.gltf",
+   "size": [
+    16.0,
+    12.4,
+    14.3
+   ],
+   "tris": 990,
+   "title": "Contemporary Apartments 2 B",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/0d928b4f665e4803adec4e80cec70ac1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "9e40c1c26e4b4333a37f1d5c40e3d4ea",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/eclipse_tower_9e40c1.gltf",
+   "size": [
+    24.0,
+    53.38,
+    40.0
+   ],
+   "tris": 302,
+   "title": "Eclipse Tower",
+   "author": "amineloop",
+   "url": "https://sketchfab.com/3d-models/9e40c1c26e4b4333a37f1d5c40e3d4ea",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "3b2d330fba5f4e9686f3e55a25ccdb59",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/glendale_hills_khorhrdaran_tower_tiny_ye_3b2d33.gltf",
+   "size": [
+    31.87,
+    64.9,
+    69.37
+   ],
+   "tris": 8000,
+   "title": "Glendale Hills Khorhrdaran Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/3b2d330fba5f4e9686f3e55a25ccdb59",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "18639b05cbbe47ac9499b7046ffb5fb1",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/grand_hotel_yerevan_tiny_yerevan_18639b.gltf",
+   "size": [
+    55.98,
+    21.9,
+    46.67
+   ],
+   "tris": 7999,
+   "title": "Grand Hotel Yerevan \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/18639b05cbbe47ac9499b7046ffb5fb1",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ae6ce5444bc3478a89a72416a5ebc03b",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/high_rise_building_ae6ce5.gltf",
+   "size": [
+    24.41,
+    57.07,
+    12.06
+   ],
+   "tris": 512,
+   "title": "High Rise Building",
+   "author": "usmanghani3381",
+   "url": "https://sketchfab.com/3d-models/ae6ce5444bc3478a89a72416a5ebc03b",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b05e137cee37443e91d750cd9e86d91d",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/high_rise_building_improved_sketchup_reu_b05e13.gltf",
+   "size": [
+    47.16,
+    82.6,
+    47.87
+   ],
+   "tris": 1041,
+   "title": "High rise building (improved SketchUp reupload)",
+   "author": "alwayshasbean",
+   "url": "https://sketchfab.com/3d-models/b05e137cee37443e91d750cd9e86d91d",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "3db1659ca3984bdbb18d9d3838095bea",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/high_rise_office_building_3db165.gltf",
+   "size": [
+    37.09,
+    33.19,
+    18.36
+   ],
+   "tris": 8000,
+   "title": "High Rise Office Building",
+   "author": "fdgasd7",
+   "url": "https://sketchfab.com/3d-models/3db1659ca3984bdbb18d9d3838095bea",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "f8e3323211614a0a914adb837f2beeb0",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/hotel_hrazdan_tiny_yerevan_f8e332.gltf",
+   "size": [
+    25.33,
+    62.36,
+    25.05
+   ],
+   "tris": 1972,
+   "title": "Hotel Hrazdan \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/f8e3323211614a0a914adb837f2beeb0",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "fc9656d4633b4eb4b76e30b695bad057",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/house_fc9656.gltf",
+   "size": [
+    46.79,
+    44.94,
+    25.55
+   ],
+   "tris": 8000,
+   "title": "House",
+   "author": "vd.olex",
+   "url": "https://sketchfab.com/3d-models/fc9656d4633b4eb4b76e30b695bad057",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "10282a4763474b1697ea1e9a26852014",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/kajaznuni_6_apartment_slab_tiny_yerevan_10282a.gltf",
+   "size": [
+    87.63,
+    33.34,
+    60.92
+   ],
+   "tris": 8000,
+   "title": "Kajaznuni 6 Apartment Slab \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/10282a4763474b1697ea1e9a26852014",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "960f94164713442ba28d42faf0311ec8",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/khorenatsi_13_office_tower_tiny_yerevan_960f94.gltf",
+   "size": [
+    50.15,
+    54.1,
+    48.68
+   ],
+   "tris": 1914,
+   "title": "Khorenatsi 13 Office Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/960f94164713442ba28d42faf0311ec8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "2c2d318537bf4d67992ae5154084def3",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/khorenatsi_31_2_tower_tiny_yerevan_2c2d31.gltf",
+   "size": [
+    39.88,
+    68.7,
+    49.15
+   ],
+   "tris": 4562,
+   "title": "Khorenatsi 31/2 Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/2c2d318537bf4d67992ae5154084def3",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "d67a76c45f2e4688b241122c7548dd41",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/king_pap_4_6_residential_block_tiny_yere_d67a76.gltf",
+   "size": [
+    96.03,
+    41.1,
+    94.1
+   ],
+   "tris": 8000,
+   "title": "King Pap 4/6 Residential Block \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/d67a76c45f2e4688b241122c7548dd41",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "0dd032eacd914142b6ccf5416e371b9e",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/komitas_15_residential_tower_tiny_yereva_0dd032.gltf",
+   "size": [
+    75.25,
+    61.0,
+    77.74
+   ],
+   "tris": 8000,
+   "title": "Komitas 15 Residential Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/0dd032eacd914142b6ccf5416e371b9e",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "1374acd7b3904ba38f2e4a98fcf3fdea",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/komitas_59_residential_towers_tiny_yerev_1374ac.gltf",
+   "size": [
+    115.81,
+    67.2,
+    128.04
+   ],
+   "tris": 7999,
+   "title": "Komitas 59 Residential Towers \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/1374acd7b3904ba38f2e4a98fcf3fdea",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "68f94b122e114c67bfcee71b56bde8eb",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/lemkin_14_apartment_slab_tiny_yerevan_68f94b.gltf",
+   "size": [
+    58.76,
+    33.34,
+    94.88
+   ],
+   "tris": 7999,
+   "title": "Lemkin 14 Apartment Slab \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/68f94b122e114c67bfcee71b56bde8eb",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "62c202d512834515b457753291266c20",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/leo_1_residential_tower_tiny_yerevan_62c202.gltf",
+   "size": [
+    60.95,
+    70.65,
+    69.68
+   ],
+   "tris": 8000,
+   "title": "Leo 1 Residential Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/62c202d512834515b457753291266c20",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b6584e6de72d44a5a61122dc1ae96033",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/low_poly_building_v_2_b6584e.gltf",
+   "size": [
+    54.64,
+    42.55,
+    44.77
+   ],
+   "tris": 7999,
+   "title": "Low-Poly building V.2",
+   "author": "Karim.Fares",
+   "url": "https://sketchfab.com/3d-models/b6584e6de72d44a5a61122dc1ae96033",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "979cedfd516f4f73858c22e205b60d65",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/mashtots_buzand_apartments_tiny_yerevan_979ced.gltf",
+   "size": [
+    97.8,
+    30.9,
+    94.92
+   ],
+   "tris": 8000,
+   "title": "Mashtots & Buzand Apartments \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/979cedfd516f4f73858c22e205b60d65",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ace3194d157447548dbdb87d14122b18",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/modern_mid_rise_flats_ace319.gltf",
+   "size": [
+    24.0,
+    20.95,
+    16.0
+   ],
+   "tris": 1933,
+   "title": "Modern Mid-rise Flats",
+   "author": "Lost_Gecko",
+   "url": "https://sketchfab.com/3d-models/ace3194d157447548dbdb87d14122b18",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "7bb061bcf7bf4f1c8e3cb35e663a14a8",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/modern_office_tower_7bb061.gltf",
+   "size": [
+    23.04,
+    56.38,
+    18.65
+   ],
+   "tris": 8000,
+   "title": "Modern Office tower",
+   "author": "JAwws",
+   "url": "https://sketchfab.com/3d-models/7bb061bcf7bf4f1c8e3cb35e663a14a8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "65f63fcf1e9a4bd1872f07a6bc750eba",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/modern_tower_office_apartment_building_65f63f.gltf",
+   "size": [
+    47.67,
+    27.02,
+    47.69
+   ],
+   "tris": 8000,
+   "title": "modern tower office apartment building",
+   "author": "ziguratarchitecturestudio",
+   "url": "https://sketchfab.com/3d-models/65f63fcf1e9a4bd1872f07a6bc750eba",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "94883dedf4054bb3b1ea98e9c862b0f0",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/modern_tower_office_apartment_building_94883d.gltf",
+   "size": [
+    47.67,
+    27.02,
+    47.69
+   ],
+   "tris": 8000,
+   "title": "modern tower office apartment building",
+   "author": "ziguratarchitecturestudio",
+   "url": "https://sketchfab.com/3d-models/94883dedf4054bb3b1ea98e9c862b0f0",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "3cb320b993d84a1380511532878df078",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/modern_tower_office_apartment_house_home_3cb320.gltf",
+   "size": [
+    27.55,
+    23.0,
+    28.1
+   ],
+   "tris": 8000,
+   "title": "modern tower office apartment house home",
+   "author": "ziguratarchitecturestudio",
+   "url": "https://sketchfab.com/3d-models/3cb320b993d84a1380511532878df078",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "a057bf3379b24c23a18a82ec884e4f04",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/modern_tower_office_apartment_house_home_a057bf.gltf",
+   "size": [
+    58.59,
+    58.42,
+    36.38
+   ],
+   "tris": 8000,
+   "title": "modern tower office apartment house home",
+   "author": "ziguratarchitecturestudio",
+   "url": "https://sketchfab.com/3d-models/a057bf3379b24c23a18a82ec884e4f04",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "a893e34a24b5480db4cd81f221e92679",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/modern_tower_office_apartment_house_home_a893e3.gltf",
+   "size": [
+    27.55,
+    23.0,
+    50.46
+   ],
+   "tris": 8000,
+   "title": "modern tower office apartment house home",
+   "author": "ziguratarchitecturestudio",
+   "url": "https://sketchfab.com/3d-models/a893e34a24b5480db4cd81f221e92679",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "efbb749fb03e4fb39354c6a3895d89d7",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/modern_tower_office_apartment_house_home_efbb74.gltf",
+   "size": [
+    68.3,
+    31.03,
+    36.58
+   ],
+   "tris": 8000,
+   "title": "modern tower office apartment house home",
+   "author": "ziguratarchitecturestudio",
+   "url": "https://sketchfab.com/3d-models/efbb749fb03e4fb39354c6a3895d89d7",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "271da091449742c39fc9218180dfca06",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/monte_melkonian_ave_tower_tiny_yerevan_271da0.gltf",
+   "size": [
+    54.32,
+    69.85,
+    67.88
+   ],
+   "tris": 8000,
+   "title": "Monte Melkonian Ave Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/271da091449742c39fc9218180dfca06",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "55697fad9ac84e9baa6d4aa17e49666c",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/moskovyan_28_apartment_slab_tiny_yerevan_55697f.gltf",
+   "size": [
+    123.13,
+    31.8,
+    82.04
+   ],
+   "tris": 8000,
+   "title": "Moskovyan 28 Apartment Slab \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/55697fad9ac84e9baa6d4aa17e49666c",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "89a2335c19cf45da931a055346eac8f4",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/papazyan_lane_118_1_tower_tiny_yerevan_89a233.gltf",
+   "size": [
+    60.39,
+    54.6,
+    55.56
+   ],
+   "tris": 8000,
+   "title": "Papazyan Lane 118/1 Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/89a2335c19cf45da931a055346eac8f4",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "cde68a5798584d5888cabe145bc0a72a",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/paris_hotel_pap_tagavori_4_6_tiny_yereva_cde68a.gltf",
+   "size": [
+    71.61,
+    48.55,
+    72.38
+   ],
+   "tris": 8000,
+   "title": "Paris Hotel, Pap Tagavori 4/6 \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/cde68a5798584d5888cabe145bc0a72a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "f74619b846a24aa1adc03ed001ba6427",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/paronyan_street_new_block_tiny_yerevan_f74619.gltf",
+   "size": [
+    77.08,
+    41.7,
+    125.94
+   ],
+   "tris": 7999,
+   "title": "Paronyan Street New Block \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/f74619b846a24aa1adc03ed001ba6427",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "dfb2634194124b36a0718d866d96050e",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/pavstos_buzand_7_tiny_yerevan_dfb263.gltf",
+   "size": [
+    61.93,
+    32.7,
+    77.16
+   ],
+   "tris": 8000,
+   "title": "Pavstos Buzand 7 \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/dfb2634194124b36a0718d866d96050e",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "e13b8d72ed05410d90f67a6de8288d06",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/pushkin_25_tower_tiny_yerevan_e13b8d.gltf",
+   "size": [
+    48.63,
+    74.0,
+    41.99
+   ],
+   "tris": 8000,
+   "title": "Pushkin 25 Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/e13b8d72ed05410d90f67a6de8288d06",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "1fc97eaa61664237b20b7b32dbb3a059",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/residental_tower_office_apartment_buildi_1fc97e.gltf",
+   "size": [
+    38.39,
+    37.82,
+    26.27
+   ],
+   "tris": 8000,
+   "title": "residental tower office  apartment building",
+   "author": "ziguratarchitecturestudio",
+   "url": "https://sketchfab.com/3d-models/1fc97eaa61664237b20b7b32dbb3a059",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "3ebd778b561e449da2a80616dcef1906",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/rostom_29_residences_tiny_yerevan_3ebd77.gltf",
+   "size": [
+    94.6,
+    57.1,
+    95.91
+   ],
+   "tris": 8000,
+   "title": "Rostom 29 Residences \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/3ebd778b561e449da2a80616dcef1906",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b771d5ebded0482c99a16d53e0c76d04",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/russian_five_story_building_free_downloa_b771d5.gltf",
+   "size": [
+    46.7,
+    35.0,
+    31.42
+   ],
+   "tris": 5850,
+   "title": "Russian five-story building (Free Download)",
+   "author": "visitingskipertv",
+   "url": "https://sketchfab.com/3d-models/b771d5ebded0482c99a16d53e0c76d04",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "1b38df8e31934d0bb37517afb32f07c3",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/sayat_nova_19_1_tower_tiny_yerevan_1b38df.gltf",
+   "size": [
+    68.31,
+    75.2,
+    71.4
+   ],
+   "tris": 8000,
+   "title": "Sayat-Nova 19/1 Tower \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/1b38df8e31934d0bb37517afb32f07c3",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "5397e971d9e64e8795aaba00d3cb149e",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/sayat_nova_40_twin_towers_tiny_yerevan_5397e9.gltf",
+   "size": [
+    93.86,
+    57.55,
+    93.8
+   ],
+   "tris": 8000,
+   "title": "Sayat-Nova 40 Twin Towers \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/5397e971d9e64e8795aaba00d3cb149e",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "441cccb27b964c689a27e8df4d22eaf8",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/soviet_style_apartment_building_3d_model_441ccc.gltf",
+   "size": [
+    11.59,
+    18.03,
+    13.62
+   ],
+   "tris": 7998,
+   "title": "Soviet-Style Apartment Building 3D Model",
+   "author": "daonware",
+   "url": "https://sketchfab.com/3d-models/441cccb27b964c689a27e8df4d22eaf8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "e390ca07ba50469fa17aa73691ff9153",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/tashir_mall_tiny_yerevan_e390ca.gltf",
+   "size": [
+    70.51,
+    30.1,
+    61.49
+   ],
+   "tris": 8000,
+   "title": "Tashir Mall \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/e390ca07ba50469fa17aa73691ff9153",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "a8ff57a615944494b77403856e7d2b44",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/theatre_and_cinema_institute_tiny_yereva_a8ff57.gltf",
+   "size": [
+    88.88,
+    22.24,
+    61.74
+   ],
+   "tris": 8000,
+   "title": "Theatre and Cinema Institute \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/a8ff57a615944494b77403856e7d2b44",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "f8ed42abba08417c80c81c2a15a0f13a",
+   "kind": "modern",
+   "path": "res://assets/models/buildings/modern/tigran_mets_ave_29a_apartments_tiny_yere_f8ed42.gltf",
+   "size": [
+    91.21,
+    33.4,
+    82.57
+   ],
+   "tris": 7966,
+   "title": "Tigran Mets Ave 29A Apartments \u2014 Tiny Yerevan",
+   "author": "032zolotarev",
+   "url": "https://sketchfab.com/3d-models/f8ed42abba08417c80c81c2a15a0f13a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "276d968cea0142a797ad0e9d11dd93b8",
+   "kind": "palace",
+   "path": "res://assets/models/buildings/palace/crown_court_old_city_hall_in_lublin_old_276d96.gltf",
+   "size": [
+    19.89,
+    11.08,
+    18.56
+   ],
+   "tris": 12000,
+   "title": "Crown Court (Old City Hall) in Lublin old town",
+   "author": "HANGAR28",
+   "url": "https://sketchfab.com/3d-models/276d968cea0142a797ad0e9d11dd93b8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "1351169f217b4fd4afb948d6fee42208",
+   "kind": "palace",
+   "path": "res://assets/models/buildings/palace/low_poly_portuguese_palace_135116.gltf",
+   "size": [
+    20.96,
+    11.01,
+    32.31
+   ],
+   "tris": 12000,
+   "title": "Low Poly Portuguese Palace",
+   "author": "alexferrart3D",
+   "url": "https://sketchfab.com/3d-models/1351169f217b4fd4afb948d6fee42208",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "bbe61c6b328e419ead8e1a97492c4a86",
+   "kind": "stall",
+   "path": "res://assets/models/buildings/stall/low_poly_market_bbe61c.gltf",
+   "size": [
+    25.58,
+    2.8,
+    12.21
+   ],
+   "tris": 2828,
+   "title": "Low Poly Market",
+   "author": "Yanez-Designs",
+   "url": "https://sketchfab.com/3d-models/bbe61c6b328e419ead8e1a97492c4a86",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "224de833ac6441f095d04df0074c1135",
+   "kind": "stall",
+   "path": "res://assets/models/buildings/stall/market_props_224de8.gltf",
+   "size": [
+    11.84,
+    2.8,
+    3.04
+   ],
+   "tris": 3999,
+   "title": "Market Props",
+   "author": "shonesplash3",
+   "url": "https://sketchfab.com/3d-models/224de833ac6441f095d04df0074c1135",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "6bb15dc7056241bfac6ee747fc866e45",
+   "kind": "stall",
+   "path": "res://assets/models/buildings/stall/market_stall_6bb15d.gltf",
+   "size": [
+    4.54,
+    2.8,
+    3.5
+   ],
+   "tris": 4000,
+   "title": "market stall",
+   "author": "kiselevmiki",
+   "url": "https://sketchfab.com/3d-models/6bb15dc7056241bfac6ee747fc866e45",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "7d9b2922dd0941dab820c4763078c789",
+   "kind": "stall",
+   "path": "res://assets/models/buildings/stall/medieval_food_stall_7d9b29.gltf",
+   "size": [
+    5.71,
+    2.8,
+    5.71
+   ],
+   "tris": 4000,
+   "title": "Medieval Food Stall",
+   "author": "jeandiz",
+   "url": "https://sketchfab.com/3d-models/7d9b2922dd0941dab820c4763078c789",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "cb20f7fb78f84347a1bb3b72403c9944",
+   "kind": "stall",
+   "path": "res://assets/models/buildings/stall/medieval_market_stall_asset_4_4_cb20f7.gltf",
+   "size": [
+    6.96,
+    2.8,
+    6.52
+   ],
+   "tris": 2772,
+   "title": "Medieval Market Stall Asset 4/4",
+   "author": "UgurYksk",
+   "url": "https://sketchfab.com/3d-models/cb20f7fb78f84347a1bb3b72403c9944",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "ee541c999b8a419ebc540d9461b2f693",
+   "kind": "stall",
+   "path": "res://assets/models/buildings/stall/medieval_market_stall_asset_model_1_4_ee541c.gltf",
+   "size": [
+    5.54,
+    2.8,
+    5.19
+   ],
+   "tris": 3999,
+   "title": "Medieval Market Stall Asset Model 1/4",
+   "author": "UgurYksk",
+   "url": "https://sketchfab.com/3d-models/ee541c999b8a419ebc540d9461b2f693",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "15bcb394d60e4e12991ccad82bb8214a",
+   "kind": "stall",
+   "path": "res://assets/models/buildings/stall/medieval_market_stall_assets_3_4_15bcb3.gltf",
+   "size": [
+    6.25,
+    2.8,
+    5.85
+   ],
+   "tris": 4000,
+   "title": "Medieval Market Stall Assets 3/4",
+   "author": "UgurYksk",
+   "url": "https://sketchfab.com/3d-models/15bcb394d60e4e12991ccad82bb8214a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "b5d87398b87a4e7ab8959da2c6a47056",
+   "kind": "stall",
+   "path": "res://assets/models/buildings/stall/medieval_market_stall_b5d873.gltf",
+   "size": [
+    2.74,
+    2.72,
+    4.88
+   ],
+   "tris": 4000,
+   "title": "Medieval Market Stall",
+   "author": "AspectStudio",
+   "url": "https://sketchfab.com/3d-models/b5d87398b87a4e7ab8959da2c6a47056",
+   "license": "CC BY 4.0"
+  },
+  {
+   "uid": "fa330c8f231d42ef933e420eb08fe8c8",
+   "kind": "stall",
+   "path": "res://assets/models/buildings/stall/side_stalls_fa330c.gltf",
+   "size": [
+    9.31,
+    2.8,
+    2.57
+   ],
+   "tris": 1620,
+   "title": "Side Stalls",
+   "author": "seven.four",
+   "url": "https://sketchfab.com/3d-models/fa330c8f231d42ef933e420eb08fe8c8",
+   "license": "CC BY 4.0"
+  }
+ ],
+ "note": "Buildings from Sketchfab (CC BY 4.0, credit in CREDITS.md), prepared with Blender: real scale, base centre at the origin, front facing +Z, fewer triangles, textures at most 1K."
+}

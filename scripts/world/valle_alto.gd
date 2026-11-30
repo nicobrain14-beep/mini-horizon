@@ -248,10 +248,10 @@ func _water_material() -> ShaderMaterial:
 
 
 func _build_town() -> void:
-	var town := TownBuilder.new()
+	var town := TownModels.new()
 	town.name = "Town"
 	add_child(town)
-	town.build(info.get("houses", []))
+	town.build(info.get("models", []), info.get("buildings", []), info.get("props", []))
 
 
 func _build_sea() -> void:

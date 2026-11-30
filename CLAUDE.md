@@ -155,6 +155,7 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 - Marcas reales solo para pruebas personales; para publicar, carros genéricos.
 
 ## Casas estilo pueblo mexicano (etapa 4)
+- Estado: 182 edificios reales de Sketchfab (CC BY, créditos en `CREDITS.md`) en `assets/models/buildings/` con su tipo en `library.json`; los acomoda `tools/world/build_godot_world.py` por pueblo y calle (frente a la banqueta, paleta por barrio). Herramientas de preparación en `tools/buildings/`. Rendimiento: sombras con cajas por pedazo, colores lisos unidos en un material. Pendiente: terreno con laderas casi verticales junto a Ciudad Alta.
 - Kit modular creado con Blender MCP: muros con aplanado, ventanas con herrería, puertas de madera, balcones, pretiles, tinacos, postes con cables, banquetas con guarnición amarilla, empedrado.
 - Un solo material de pared con parámetro de color (azul, rosa, amarillo, terracota, blanco) + máscaras de suciedad, humedad abajo, pintura descarapelada y escurrimientos bajo ventanas.
 - Herramienta @tool en Godot que genere calles automáticamente: casas de tamaños, colores y desgaste al azar.
