@@ -223,26 +223,66 @@ for r in R['roads']:
         if best is None or d[i] < best[0]: best = (d[i], P, i)
 _, P, i = best; j = min(i + 1, len(P) - 1); k = max(i - 1, 0)
 heading = math.atan2(P[j][0] - P[k][0], -(P[j][2] - P[k][2]))
-# ---------------------------------------------------------------- houses and walkways (towns)
-# Row houses along town streets, the way Mexican towns are built: facades side by side on the sidewalk,
-# 6-12 m wide, one or two floors, painted walls; corners kept clear at crossings; never on a road or in water.
-rng = np.random.default_rng(21)
-road_px = np.asarray(Image.fromarray(shoulder.astype(np.uint8) * 255))         # paved roads + 1.5 m, 2 m pixels
-def on_road(x, z):
-    j = int((x - AREA['x0']) / AREA['spacing']); i = int((z - AREA['z0']) / AREA['spacing'])
-    return not (0 <= i < NA and 0 <= j < NA) or road_px[i, j] > 0
+# ---------------------------------------------------------------- town buildings (Kenney city kits) and walkways
+# Buildings stand on the town blocks with their front on the sidewalk, turned to follow the street. A 1 m
+# occupancy map keeps them off roads, sidewalks, water and each other, so corners sort themselves out.
+# What stands where: shops (commercial kit) in the town centres and along avenues, houses (suburban kit) on
+# residential streets, warehouses (industrial kit) at town edges near the highway. Street lights, power poles
+# and traffic lights line the streets.
+import struct, glob
 WATER_F = C['water'].astype(np.float32)
-def on_water(x, z): return float(bilinear(WATER_F, x, z)) > 0.2
-colonial_m = C['colonial'].astype(np.float32)
-houses = []; HH = {}
-def free_spot(x, z, r):
-    kx, kz = int(x // 20), int(z // 20)
-    for i in (-1, 0, 1):
-        for j in (-1, 0, 1):
-            for (qx, qz, qr) in HH.get((kx + i, kz + j), ()):
-                if math.hypot(qx - x, qz - z) < (r + qr) * 0.72: return False
-    return True
-walkways = []
+KENNEY = os.path.join(ROOT, 'assets', 'models', 'kenney')
+def glb_bounds(path):
+    b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n])
+    mn = [1e9] * 3; mx = [-1e9] * 3
+    for msh in j['meshes']:
+        for p in msh['primitives']:
+            a = j['accessors'][p['attributes']['POSITION']]
+            for k in range(3): mn[k] = min(mn[k], a['min'][k]); mx[k] = max(mx[k], a['max'][k])
+    return mn, mx
+MODELS = []                                                    # [path, kit, min, max]
+def models_of(kit, pattern):
+    out = []
+    for f in sorted(glob.glob(os.path.join(KENNEY, kit, pattern))):
+        mn, mx = glb_bounds(f); MODELS.append(['res://assets/models/kenney/%s/%s' % (kit, os.path.basename(f)), kit, mn, mx]); out.append(len(MODELS) - 1)
+    return out
+SUBURB = models_of('suburban', 'building-type-*.glb')
+SHOPS = models_of('commercial', 'building-[a-n].glb')
+WORKS = [i for i in models_of('industrial', 'building-*.glb')]
+LIGHT = models_of('roads', 'light-curved.glb')[0]; POLE = models_of('roads', 'electricity-pole.glb')[0]
+TLIGHT = models_of('roads', 'traffic-light.glb')[0]
+SCALE = {'suburban': 8.0, 'commercial': 8.0, 'industrial': 9.0, 'roads': 10.0}
+PROP_SCALE = {LIGHT: 10.0, POLE: 15.0, TLIGHT: 11.0}
+rng = np.random.default_rng(21)
+OCC_RES = 1.0
+NO = int(AREA['size'] / OCC_RES)
+occ = Image.new('L', (NO, NO), 0); od = ImageDraw.Draw(occ)
+def opx(x, z): return ((x - AREA['x0']) / OCC_RES, (z - AREA['z0']) / OCC_RES)
+for r in R['roads']:                                           # roads with their sidewalks are taken
+    w = 2 * r['hw'] + (5.6 if r['kind'] in TOWN else 3.0)
+    od.line([opx(p[0], p[2]) for p in r['pts']], fill=255, width=int(w / OCC_RES) + 1, joint='curve')
+occ = np.asarray(occ).copy()
+water_m = bilinear(WATER_F, *np.meshgrid(AREA['x0'] + (np.arange(NO) + 0.5) * OCC_RES, AREA['z0'] + (np.arange(NO) + 0.5) * OCC_RES)) > 0.2
+occ[water_m] = 255
+del water_m
+def footprint_cells(cx, cz, w, d, ang):
+    """1 m cells under a w x d rectangle (w along the street) centred at cx, cz."""
+    u = np.arange(-w / 2 + 0.5, w / 2, 1.0); v = np.arange(-d / 2 + 0.5, d / 2, 1.0)
+    U, V = np.meshgrid(u, v); sa, ca = math.sin(ang), math.cos(ang)
+    X = cx + U * sa + V * ca; Z = cz + U * ca - V * sa
+    i = ((Z - AREA['z0']) / OCC_RES).astype(int); j = ((X - AREA['x0']) / OCC_RES).astype(int)
+    ok = (i >= 0) & (i < NO) & (j >= 0) & (j < NO)
+    return i[ok], j[ok], ok.all()
+hwy_px = Image.new('L', (NA, NA), 0); hd = ImageDraw.Draw(hwy_px)
+for r in R['roads']:
+    if r['kind'] in ('hwy', 'ring'): hd.line([apx(p[0], p[2]) for p in r['pts']], fill=255, width=int(240 / AREA['spacing']))
+hwy_px = np.asarray(hwy_px) > 0
+def near_highway(x, z):
+    j = int((x - AREA['x0']) / AREA['spacing']); i = int((z - AREA['z0']) / AREA['spacing'])
+    return 0 <= i < NA and 0 <= j < NA and hwy_px[i, j]
+centres = [(D['cities'][k]['x'], D['cities'][k]['z']) for k in D['cities']]
+town_m = np.clip(C['metro'].astype(np.float32) + C['colonial'].astype(np.float32) + C['mini'].astype(np.float32), 0, 1)
+buildings = []; props = []; walkways = []
 for ri, r in enumerate(R['roads']):
     if r['kind'] not in TOWN: continue
     P = np.array(r['pts'], np.float64)
@@ -251,7 +291,7 @@ for ri, r in enumerate(R['roads']):
     hw = r['hw']
     t = np.gradient(P[:, [0, 2]], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6); nrm = np.stack([-t[:, 1], t[:, 0]], 1)
     jd = np.array([junction_dist(p[0], p[2]) for p in P])
-    colonial = float(bilinear(colonial_m, P[len(P) // 2][0], P[len(P) // 2][2])) > 0.4
+    along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, [0, 2]], axis=0).T))])
     for side in (-1.0, 1.0):
         # the sidewalk's middle line, for people to walk on
         cur = []
@@ -262,28 +302,58 @@ for ri, r in enumerate(R['roads']):
             elif len(cur) > 3: walkways.append(cur[::2]); cur = []
             else: cur = []
         if len(cur) > 3: walkways.append(cur[::2])
-        # houses, facade on the sidewalk
-        i = 2
-        while i < len(P) - 2:
-            w = rng.uniform(6.0, 12.0); d = rng.uniform(9.0, 15.0)
-            step = max(int(w / 4.0), 1)
-            if not ok[i] or jd[i] < hw + 9.0: i += 1; continue
-            if rng.random() < 0.06: i += step; continue                    # an empty lot now and then
-            cx = P[i][0] + nrm[i][0] * side * (hw + 2.5 + d / 2); cz = P[i][2] + nrm[i][1] * side * (hw + 2.5 + d / 2)
-            ang = math.atan2(t[i][0], t[i][1])
-            ca, sa = math.cos(ang), math.sin(ang)
-            corners = [(cx + sa * a * w / 2 + ca * b * d / 2, cz + ca * a * w / 2 - sa * b * d / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]   # w along the street, d deep
-            if any(on_road(*c) or on_water(*c) for c in corners) or not free_spot(cx, cz, max(w, d) / 2): i += step; continue
+        # street lights on the curb, every 28-36 m, alternating sides; power poles on residential streets
+        s = rng.uniform(0, 20) + (0 if side > 0 else 16)
+        while s < along[-1]:
+            i = int(np.searchsorted(along, s)); i = min(i, len(P) - 1)
+            if ok[i] and jd[i] > hw + 6:
+                x, z = P[i][0] + nrm[i][0] * side * (hw + 0.5), P[i][2] + nrm[i][1] * side * (hw + 0.5)
+                pid = LIGHT if r['kind'] != 'street' or rng.random() < 0.5 else POLE
+                props.append([pid, round(x, 2), round(float(terrain_h(x, z)) + LIFT + 0.16, 2), round(z, 2), round(math.atan2(-nrm[i][0] * side, -nrm[i][1] * side), 3), PROP_SCALE[pid]])
+            s += rng.uniform(28, 36) * 2
+        # buildings, front on the sidewalk
+        s = rng.uniform(0, 6)
+        while s < along[-1]:
+            i = min(int(np.searchsorted(along, s)), len(P) - 1)
+            if not ok[i] or jd[i] < hw + 7.0: s += 3.0; continue
+            x0_, z0_ = P[i][0], P[i][2]
+            centre_d = min(math.hypot(x0_ - c[0], z0_ - c[1]) for c in centres)
+            townness = float(bilinear(town_m, x0_, z0_))
+            if townness < 0.3 and rng.random() < 0.5: s += 8.0; continue
+            if near_highway(x0_, z0_) and townness < 0.6 and rng.random() < 0.7: pool, gap = WORKS, (4, 10)
+            elif centre_d < 380 or (r['kind'] in ('avenue', 'calle') and rng.random() < 0.6): pool, gap = SHOPS, (0.0, 0.8)
+            else: pool, gap = (SUBURB, (2, 6)) if rng.random() < 0.85 else (SHOPS, (0.0, 0.8))
+            mi = pool[rng.integers(len(pool))]
+            path_, kit, mn, mx = MODELS[mi]
+            sc = SCALE[kit] * rng.uniform(0.95, 1.05)
+            w = (mx[0] - mn[0]) * sc; d = (mx[2] - mn[2]) * sc
+            ang = math.atan2(t[i][0], t[i][1])                    # the street's heading
+            # face the street: the model's front (+Z) points across the street, towards the road
+            yaw = ang + (math.pi / 2 if side > 0 else -math.pi / 2)
+            off = hw + 2.8 + 0.3 + d / 2
+            cx, cz = x0_ + nrm[i][0] * side * off, z0_ + nrm[i][1] * side * off
+            ci, cj, inside_all = footprint_cells(cx, cz, w, d, ang)
+            if not inside_all or occ[ci, cj].any(): s += 2.0; continue
+            corners = [(cx + math.sin(ang) * a * w / 2 + math.cos(ang) * b * d / 2, cz + math.cos(ang) * a * w / 2 - math.sin(ang) * b * d / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             hs = [float(terrain_h(*c)) for c in corners]
-            if max(hs) - min(hs) > 4.0: i += step; continue                    # too steep for a house
-            floors = 1 if rng.random() < (0.55 if colonial else 0.75) else 2
-            palette = [0, 1, 2, 3, 4, 5, 6] if colonial else [4, 4, 3, 3, 2, 0, 6]
-            houses.append([round(cx, 2), round(cz, 2), round(w, 2), round(d, 2), round(ang, 4), round(min(hs) - 0.4, 2),
-                           round(max(hs) - min(hs) + 0.4 + floors * 3.1 + 0.6, 2), int(palette[rng.integers(len(palette))]), floors])
-            HH.setdefault((int(cx // 20), int(cz // 20)), []).append((cx, cz, max(w, d) / 2))
-            i += step
-log('houses', len(houses), 'walkways', len(walkways))
-json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK, houses=houses, walkways=walkways,
+            if max(hs) - min(hs) > 3.5: s += 3.0; continue
+            occ[ci, cj] = 200
+            # the model's own centre may be off its origin: shift so the footprint is where we measured it
+            mcx, mcz = (mn[0] + mx[0]) / 2 * sc, (mn[2] + mx[2]) / 2 * sc
+            cy, sy = math.cos(yaw), math.sin(yaw)
+            px = cx - (mcx * cy + mcz * sy); pz = cz - (-mcx * sy + mcz * cy)
+            buildings.append([mi, round(px, 2), round(min(hs) - 0.25, 2), round(pz, 2), round(yaw, 4), round(sc, 3)])
+            s += w + rng.uniform(*gap)
+# traffic lights at the busier town crossings
+for ni, (x, z) in enumerate(NODES):
+    if DEG[ni] >= 4 and inside(x, z) and float(bilinear(town_m, x, z)) > 0.5 and rng.random() < 0.35:
+        for k in range(2):
+            a = rng.uniform(0, 2 * math.pi); px, pz = x + math.cos(a) * 9, z + math.sin(a) * 9
+            j_ = int((pz - AREA['z0']) / OCC_RES); i_ = int((px - AREA['x0']) / OCC_RES)
+            props.append([TLIGHT, round(px, 2), round(float(terrain_h(px, pz)) + LIFT + 0.16, 2), round(pz, 2), round(a + math.pi, 3), PROP_SCALE[TLIGHT]])
+log('buildings', len(buildings), 'props', len(props), 'walkways', len(walkways))
+models_out = [dict(path=m[0], kit=m[1], min=[round(v, 3) for v in m[2]], max=[round(v, 3) for v in m[3]]) for m in MODELS]
+json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK, models=models_out, buildings=buildings, props=props, walkways=walkways,
                spawn=dict(x=round(float(P[i][0]), 2), y=round(float(terrain_h(P[i][0], P[i][2])) + 1.2, 2), z=round(float(P[i][2]), 2), heading=round(heading, 4)),
                meshes=index), open(os.path.join(OUT, 'area_a.json'), 'w'), indent=1)
 log('meshes', len(index), 'blocks', round(len(blob) / 1e6, 1), 'MB')
