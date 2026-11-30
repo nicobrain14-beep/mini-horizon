@@ -5,9 +5,10 @@ extends Node3D
 ## WALK along a sidewalk (own pace and walk style; some carry things, some are in a hurry), CROSS the street
 ## at a corner, STAND for a while doing something (phone call, arms folded, eating, watering plants, fixing
 ## something, nodding...), TALK with someone, DODGE a car (jog or roll out of the way, then shake the head at
-## the driver), CHEER when a car drifts by. People are never hit: they have no collider and always get away.
+## the driver), CHEER when a car drifts by. If a car does hit them, they fly as a rag doll (real physics, no
+## blood), lie there a few seconds, get up and walk on, annoyed.
 
-enum State { WALK, CROSS, STAND, TALK, DODGE, CHEER }
+enum State { WALK, CROSS, STAND, TALK, DODGE, CHEER, RAGDOLL, GET_UP }
 
 const LIB := "npc/"
 ## Walk styles and their speed in m/s (the animation is sped up or slowed down to match the feet).
@@ -33,6 +34,9 @@ var style_clip: String = ""                  # a motion-capture walk playing rig
 var style_speed: float = 1.3
 var talk_clips: Array = []                   # gestures to take turns with while talking
 var _current: String = ""
+var _ragdoll: PhysicalBoneSimulator3D
+var _hitbox: Area3D
+var _skeleton: Skeleton3D
 
 ## The animation catalog (npc_catalog.json), shared: category -> clips.
 static var catalog: Dictionary = {}
@@ -55,6 +59,61 @@ func setup(model: int, lib: AnimationLibrary, seed_value: int) -> void:
 	for mi: GeometryInstance3D in find_children("*", "MeshInstance3D", true, false):
 		mi.visibility_range_end = 150.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_skeleton = body.find_children("*", "Skeleton3D", true, false)[0]
+	# the hitbox: notices a car touching the person (it blocks nothing)
+	_hitbox = Area3D.new()
+	_hitbox.collision_layer = 0
+	_hitbox.collision_mask = 1
+	var shape := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.32
+	cap.height = 1.75
+	shape.shape = cap
+	shape.position = Vector3(0, 0.9, 0)
+	_hitbox.add_child(shape)
+	add_child(_hitbox)
+	_hitbox.body_entered.connect(_on_body_entered)
+
+
+func _on_body_entered(body: Node3D) -> void:
+	var car := body as RigidBody3D
+	if car == null or state == State.RAGDOLL or not visible:
+		return
+	if car.linear_velocity.length() > 2.5:
+		knock_down(car.linear_velocity)
+
+
+## Hit by a car: becomes a rag doll moving with the car's speed.
+func knock_down(velocity: Vector3) -> void:
+	state = State.RAGDOLL
+	timer = rng.randf_range(4.0, 6.0)
+	partner = null
+	style_clip = ""
+	_hitbox.set_deferred("monitoring", false)
+	_ragdoll = NpcRagdoll.start(_skeleton, velocity, rng)
+
+
+## Gets up where the body came to rest.
+func _get_up() -> void:
+	var pelvis := _skeleton.find_bone("pelvis")
+	var p := (_skeleton.global_transform * _skeleton.get_bone_global_pose(pelvis)).origin
+	NpcRagdoll.stop(_ragdoll)
+	_ragdoll = null
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 4.0, 1))
+	global_position = hit["position"] if hit else Vector3(p.x, global_position.y, p.z)
+	state = State.GET_UP
+	timer = 2.6
+	play("LayToIdle", 0.0)
+	_hitbox.set_deferred("monitoring", true)
+
+
+## Back to normal at once (when sent back to the pool).
+func reset_physics() -> void:
+	if _ragdoll != null:
+		NpcRagdoll.stop(_ragdoll)
+		_ragdoll = null
+	_hitbox.set_deferred("monitoring", true)
 
 
 func play(name: String, blend: float = 0.3, rate: float = 1.0) -> void:
@@ -121,7 +180,7 @@ func dodge(away: Vector3, close: bool) -> void:
 
 
 func cheer(car_pos: Vector3) -> void:
-	if state == State.DODGE:
+	if state in [State.DODGE, State.RAGDOLL, State.GET_UP]:
 		return
 	state = State.CHEER
 	face_to = car_pos
@@ -166,6 +225,14 @@ func tick(delta: float) -> bool:
 				timer -= delta
 				if timer <= 0.0:
 					stand("Idle_No", rng.randf_range(1.5, 2.5))           # shakes the head at the driver
+		State.RAGDOLL:
+			timer -= delta
+			if timer <= 0.0:
+				_get_up()
+		State.GET_UP:
+			timer -= delta
+			if timer <= 0.0:
+				stand("Idle_No", rng.randf_range(1.5, 2.5))                 # shakes the head: you could look where you go
 		State.STAND, State.TALK, State.CHEER:
 			timer -= delta
 			if state != State.STAND:

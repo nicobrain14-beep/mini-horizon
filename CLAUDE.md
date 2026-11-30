@@ -166,7 +166,7 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 - Solo en el pueblo y el festival. Máximo 10–20 visibles a la vez cerca del jugador (límite de la Mac).
 - Aparecen cuando el jugador se acerca y desaparecen al alejarse (pool de NPCs reutilizables, sin crear/destruir constantemente).
 - Comportamientos simples: caminar por banquetas siguiendo rutas (Path3D/NavigationRegion3D), pararse a platicar, sentarse en la plaza, comprar en el mercado.
-- Se apartan cuando un carro se acerca (corren a un lado); nunca se pueden atropellar.
+- Se apartan cuando un carro lento se acerca (corren a un lado); un carro rápido sí los puede atropellar: salen volando como muñeco de trapo (física real, sin sangre) y se levantan enojados. (Cambio pedido por el usuario.)
 - Variedad barata: pocos modelos base con colores de ropa distintos (parámetro de material).
 - Rendimiento: animaciones a menor frecuencia y modelos simples a distancia; ocultar NPCs lejanos.
 - Gente extra en eventos: público en las salidas de carreras y en el festival.

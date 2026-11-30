@@ -4,8 +4,8 @@ extends Node3D
 ## sidewalks around the car, between `spawn_min` and `spawn_max` metres away, and sent back to the pool beyond
 ## `despawn_distance`. Only near towns, at most `max_people` at a time (the Mac's budget).
 ## Random events keep the streets alive: friends stop to talk, someone takes a call, waters the plants, fixes
-## something, nods to a neighbour, a kid runs; people step aside from a car that comes at them and cheer
-## when it drifts past.
+## something, nods to a neighbour, a kid runs; people step aside from a slow car that comes at them (a fast
+## one can catch them: they fly as rag dolls and get up again) and cheer when it drifts past.
 
 @export var car_path: NodePath
 @export_group("Crowd")
@@ -18,6 +18,7 @@ extends Node3D
 @export var event_seconds: Vector2 = Vector2(2.5, 6.0)            ## time between random events
 @export var dodge_look_ahead: float = 1.8                        ## seconds of car travel people watch for
 @export var dodge_half_width: float = 2.6                        ## metres either side of the car's path
+@export var dodge_chance_fast: float = 0.35                      ## chance to get away from a car over 50 km/h
 @export var cheer_drift_angle: float = 18.0                      ## degrees of slide that counts as a drift
 
 const LIBRARY := "res://assets/models/characters/npc_animations.res"
@@ -151,6 +152,7 @@ func _despawn_far(car_pos: Vector3) -> void:
 		if npc.global_position.distance_to(car_pos) > despawn_distance:
 			npc.visible = false
 			npc.partner = null
+			npc.reset_physics()
 			_active.remove_at(i)
 			_pool.append(npc)
 
@@ -183,13 +185,17 @@ func _watch_car(npc: Npc, car_pos: Vector3, vel: Vector3, spd: float, slide: flo
 	rel.y = 0.0
 	if rel.length() > 30.0:
 		return
+	if npc.state in [Npc.State.RAGDOLL, Npc.State.GET_UP]:
+		return
 	if spd > 2.0 and npc.state != Npc.State.DODGE:
 		var vdir := Vector3(vel.x, 0.0, vel.z).normalized()
 		var ahead := rel.dot(vdir)
 		var side := vdir.cross(Vector3.UP).dot(rel)
 		if ahead > -1.0 and ahead < spd * dodge_look_ahead + 4.0 and absf(side) < dodge_half_width:
-			var away := vdir.cross(Vector3.UP) * (signf(side) if side != 0.0 else 1.0) * 3.5
-			npc.dodge(away, ahead < 7.0)
+			# people see a slow car coming; a fast one is often too quick for them
+			if spd < 14.0 or _rng.randf() < dodge_chance_fast * 0.02:
+				var away := vdir.cross(Vector3.UP) * (signf(side) if side != 0.0 else 1.0) * 3.5
+				npc.dodge(away, ahead < 7.0)
 			return
 	if slide > cheer_drift_angle and spd > 9.0 and rel.length() < 25.0 and npc.state in [Npc.State.WALK, Npc.State.STAND] and _rng.randf() < 0.04:
 		npc.cheer(car_pos)
@@ -199,7 +205,7 @@ func _watch_car(npc: Npc, car_pos: Vector3, vel: Vector3, spd: float, slide: flo
 func _random_event() -> void:
 	var walking: Array[Npc] = []
 	for n in _active:
-		if n.state == Npc.State.WALK:
+		if n.state == Npc.State.WALK and n.style_clip == "":
 			walking.append(n)
 	if walking.is_empty():
 		return
