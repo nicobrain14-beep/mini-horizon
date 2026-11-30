@@ -1,0 +1,1586 @@
+{
+ "chore": [
+  {
+   "desc": "Left_Spin_reach001",
+   "length": 7.96666666666667,
+   "name": "cmu_144_15",
+   "speed": 0.005
+  },
+  {
+   "desc": "Left_Spin_reach002",
+   "length": 7.96666666666667,
+   "name": "cmu_144_16",
+   "speed": 0.026
+  },
+  {
+   "desc": "Reach_Left001",
+   "length": 7.96666666666667,
+   "name": "cmu_144_22",
+   "speed": 0.005
+  },
+  {
+   "desc": "Reach_Left002",
+   "length": 7.96666666666667,
+   "name": "cmu_144_23",
+   "speed": 0.005
+  },
+  {
+   "desc": "Reach_Right",
+   "length": 7.96666666666667,
+   "name": "cmu_144_24",
+   "speed": 0.004
+  },
+  {
+   "desc": "Reach_Right001",
+   "length": 7.96666666666667,
+   "name": "cmu_144_25",
+   "speed": 0.004
+  },
+  {
+   "desc": "Right_Spin_reach",
+   "length": 7.96666666666667,
+   "name": "cmu_144_28",
+   "speed": 0.008
+  },
+  {
+   "desc": "Right_Spin_reach001",
+   "length": 7.96666666666667,
+   "name": "cmu_144_29",
+   "speed": 0.014
+  },
+  {
+   "desc": "Washing Window",
+   "length": 5.26666666666667,
+   "name": "cmu_143_26",
+   "speed": 0.016
+  },
+  {
+   "desc": "Sweeping, Push Broom",
+   "length": 5.33333333333333,
+   "name": "cmu_143_28",
+   "speed": 0.425
+  },
+  {
+   "desc": "Cat Pick Up",
+   "length": 7.96666666666667,
+   "name": "cmu_137_02",
+   "speed": 0.188
+  },
+  {
+   "desc": "Gangly Teen Pick Up",
+   "length": 7.96666666666667,
+   "name": "cmu_137_18",
+   "speed": 0.347
+  },
+  {
+   "desc": "Graceful Lady Pick Up",
+   "length": 7.96666666666667,
+   "name": "cmu_137_22",
+   "speed": 0.352
+  },
+  {
+   "desc": "Normal Pick Up",
+   "length": 7.96666666666667,
+   "name": "cmu_137_27",
+   "speed": 0.305
+  },
+  {
+   "desc": "Strong Man Pick Up",
+   "length": 7.96666666666667,
+   "name": "cmu_137_40",
+   "speed": 0.353
+  },
+  {
+   "desc": "Flamingo, lift legs high",
+   "length": 7.96666666666667,
+   "name": "cmu_136_17",
+   "speed": 0.165
+  },
+  {
+   "desc": "Mawashigeri",
+   "length": 7.96666666666667,
+   "name": "cmu_135_07",
+   "speed": 0.422
+  },
+  {
+   "desc": "Start Duck Underneath Stop",
+   "length": 7.96666666666667,
+   "name": "cmu_131_05",
+   "speed": 0.407
+  },
+  {
+   "desc": "Walk digital 8",
+   "length": 7.96666666666667,
+   "name": "cmu_113_05",
+   "speed": 0.404
+  },
+  {
+   "desc": "Walk and carry",
+   "length": 7.96666666666667,
+   "name": "cmu_113_26",
+   "speed": 0.046
+  },
+  {
+   "desc": "Pick up",
+   "length": 4.66666666666667,
+   "name": "cmu_111_17",
+   "speed": 0.059
+  },
+  {
+   "desc": "WalkDigital8",
+   "length": 7.96666666666667,
+   "name": "cmu_105_01",
+   "speed": 0.229
+  },
+  {
+   "desc": "Digital8",
+   "length": 7.96666666666667,
+   "name": "cmu_105_04",
+   "speed": 0.522
+  },
+  {
+   "desc": "mummyDigital8",
+   "length": 7.96666666666667,
+   "name": "cmu_105_08",
+   "speed": 0.239
+  },
+  {
+   "desc": "Walk digital figure eight",
+   "length": 7.96666666666667,
+   "name": "cmu_91_01",
+   "speed": 0.229
+  },
+  {
+   "desc": "walking, dragging, sweeping, dustpan, wipe window, and wipe mirror",
+   "length": 7.96666666666667,
+   "name": "cmu_86_12",
+   "speed": 0.139
+  },
+  {
+   "desc": "chopping onions",
+   "length": 5.83333333333333,
+   "name": "cmu_80_02",
+   "speed": 0.006
+  },
+  {
+   "desc": "sewing",
+   "length": 7.96666666666667,
+   "name": "cmu_80_04",
+   "speed": 0.001
+  },
+  {
+   "desc": "digging a hole",
+   "length": 7.96666666666667,
+   "name": "cmu_80_05",
+   "speed": 0.007
+  },
+  {
+   "desc": "hanging picture",
+   "length": 7.96666666666667,
+   "name": "cmu_80_07",
+   "speed": 0.004
+  },
+  {
+   "desc": "planting a flower",
+   "length": 7.96666666666667,
+   "name": "cmu_80_09",
+   "speed": 0.005
+  },
+  {
+   "desc": "putting on a sweater",
+   "length": 5.83333333333333,
+   "name": "cmu_80_11",
+   "speed": 0.004
+  },
+  {
+   "desc": "putting on a coat",
+   "length": 7.96666666666667,
+   "name": "cmu_80_15",
+   "speed": 0.001
+  },
+  {
+   "desc": "mixing batter",
+   "length": 7.96666666666667,
+   "name": "cmu_80_16",
+   "speed": 0.002
+  },
+  {
+   "desc": "hand mixing dough",
+   "length": 7.96666666666667,
+   "name": "cmu_80_17",
+   "speed": 0.003
+  },
+  {
+   "desc": "planting",
+   "length": 7.96666666666667,
+   "name": "cmu_80_20",
+   "speed": 0.004
+  },
+  {
+   "desc": "putting on a hat",
+   "length": 7.96666666666667,
+   "name": "cmu_80_22",
+   "speed": 0.001
+  },
+  {
+   "desc": "putting on a skirt",
+   "length": 7.96666666666667,
+   "name": "cmu_80_23",
+   "speed": 0.002
+  },
+  {
+   "desc": "eating",
+   "length": 7.96666666666667,
+   "name": "cmu_80_24",
+   "speed": 0.001
+  },
+  {
+   "desc": "drinking and smoking",
+   "length": 7.96666666666667,
+   "name": "cmu_80_28",
+   "speed": 0.003
+  },
+  {
+   "desc": "slicing",
+   "length": 7.96666666666667,
+   "name": "cmu_80_32",
+   "speed": 0.001
+  },
+  {
+   "desc": "eating soup",
+   "length": 7.96666666666667,
+   "name": "cmu_80_33",
+   "speed": 0.005
+  },
+  {
+   "desc": "drinking from bottle",
+   "length": 7.6,
+   "name": "cmu_80_40",
+   "speed": 0.001
+  },
+  {
+   "desc": "sweeping",
+   "length": 7.96666666666667,
+   "name": "cmu_80_61",
+   "speed": 0.004
+  },
+  {
+   "desc": "painting",
+   "length": 7.96666666666667,
+   "name": "cmu_80_69",
+   "speed": 0.008
+  },
+  {
+   "desc": "chopping wood",
+   "length": 7.96666666666667,
+   "name": "cmu_80_71",
+   "speed": 0.003
+  },
+  {
+   "desc": "digging",
+   "length": 7.56666666666667,
+   "name": "cmu_79_04",
+   "speed": 0.003
+  },
+  {
+   "desc": "slicing bread",
+   "length": 6.96666666666667,
+   "name": "cmu_79_09",
+   "speed": 0.002
+  },
+  {
+   "desc": "eating dinner",
+   "length": 7.96666666666667,
+   "name": "cmu_79_12",
+   "speed": 0.001
+  },
+  {
+   "desc": "making dough",
+   "length": 6.1,
+   "name": "cmu_79_14",
+   "speed": 0.001
+  },
+  {
+   "desc": "eating a sandwich",
+   "length": 7.26666666666667,
+   "name": "cmu_79_15",
+   "speed": 0.002
+  },
+  {
+   "desc": "buying something",
+   "length": 5.96666666666667,
+   "name": "cmu_79_16",
+   "speed": 0.002
+  },
+  {
+   "desc": "hanging a picture",
+   "length": 6.2,
+   "name": "cmu_79_20",
+   "speed": 0.0
+  },
+  {
+   "desc": "putting on a pull over",
+   "length": 6.8,
+   "name": "cmu_79_21",
+   "speed": 0.002
+  },
+  {
+   "desc": "putting on a jacket",
+   "length": 6.06666666666667,
+   "name": "cmu_79_23",
+   "speed": 0.003
+  },
+  {
+   "desc": "putting on button up sweater",
+   "length": 6.16666666666667,
+   "name": "cmu_79_24",
+   "speed": 0.001
+  }
+ ],
+ "dance": [
+  {
+   "desc": "Macarena Dance",
+   "length": 7.96666666666667,
+   "name": "cmu_143_35",
+   "speed": 0.008
+  },
+  {
+   "desc": "Dance, Twist",
+   "length": 4.7,
+   "name": "cmu_141_12",
+   "speed": 0.12
+  },
+  {
+   "desc": "Mickey Dance",
+   "length": 7.96666666666667,
+   "name": "cmu_120_05",
+   "speed": 0.226
+  },
+  {
+   "desc": "Mickey Dance",
+   "length": 7.96666666666667,
+   "name": "cmu_120_06",
+   "speed": 0.033
+  },
+  {
+   "desc": "Mickey Dance",
+   "length": 7.96666666666667,
+   "name": "cmu_120_07",
+   "speed": 0.093
+  },
+  {
+   "desc": "Dance",
+   "length": 7.96666666666667,
+   "name": "cmu_113_04",
+   "speed": 0.127
+  },
+  {
+   "desc": "Dance",
+   "length": 7.7,
+   "name": "cmu_111_05",
+   "speed": 0.035
+  },
+  {
+   "desc": "charleston_01",
+   "length": 3.66666666666667,
+   "name": "cmu_103_03",
+   "speed": 0.035
+  },
+  {
+   "desc": "charleston_side_by_side_female",
+   "length": 4.2,
+   "name": "cmu_103_04",
+   "speed": 0.029
+  },
+  {
+   "desc": "charleston_side_by_side_male",
+   "length": 4.53333333333333,
+   "name": "cmu_103_05",
+   "speed": 0.015
+  },
+  {
+   "desc": "xtra fancY charleston",
+   "length": 4.63333333333333,
+   "name": "cmu_103_08",
+   "speed": 0.084
+  },
+  {
+   "desc": "charleston_01",
+   "length": 3.66666666666667,
+   "name": "cmu_93_03",
+   "speed": 0.035
+  },
+  {
+   "desc": "charleston_side_by_side_female",
+   "length": 4.2,
+   "name": "cmu_93_04",
+   "speed": 0.029
+  },
+  {
+   "desc": "charleston_side_by_side_male",
+   "length": 4.53333333333333,
+   "name": "cmu_93_05",
+   "speed": 0.015
+  },
+  {
+   "desc": "xtra fancY charleston",
+   "length": 4.63333333333333,
+   "name": "cmu_93_08",
+   "speed": 0.084
+  },
+  {
+   "desc": "breakdance",
+   "length": 6.4,
+   "name": "cmu_90_28",
+   "speed": 0.069
+  },
+  {
+   "desc": "russian dance",
+   "length": 7.96666666666667,
+   "name": "cmu_90_30",
+   "speed": 0.091
+  },
+  {
+   "desc": "russian dance",
+   "length": 7.96666666666667,
+   "name": "cmu_90_31",
+   "speed": 0.145
+  },
+  {
+   "desc": "EndofBreakDance",
+   "length": 6.43333333333333,
+   "name": "cmu_85_10",
+   "speed": 0.086
+  },
+  {
+   "desc": "90TwistsFall",
+   "length": 7.96666666666667,
+   "name": "cmu_85_15",
+   "speed": 0.094
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_01",
+   "speed": 0.163
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_02",
+   "speed": 0.234
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_03",
+   "speed": 0.065
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_04",
+   "speed": 0.183
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_05",
+   "speed": 0.201
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_06",
+   "speed": 0.141
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_07",
+   "speed": 0.305
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_08",
+   "speed": 0.066
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_09",
+   "speed": 0.344
+  },
+  {
+   "desc": "salsa dance",
+   "length": 7.96666666666667,
+   "name": "cmu_61_10",
+   "speed": 0.068
+  }
+ ],
+ "play": [
+  {
+   "desc": "Catch And Throw",
+   "length": 5.4,
+   "name": "cmu_143_20",
+   "speed": 0.009
+  },
+  {
+   "desc": "Catch And Throw Football",
+   "length": 5.96666666666667,
+   "name": "cmu_143_22",
+   "speed": 0.061
+  },
+  {
+   "desc": "Hopscotch",
+   "length": 3.5,
+   "name": "cmu_143_31",
+   "speed": 0.848
+  },
+  {
+   "desc": "Toss and Catch",
+   "length": 4.2,
+   "name": "cmu_141_10",
+   "speed": 0.031
+  },
+  {
+   "desc": "Throw and Catch",
+   "length": 5.7,
+   "name": "cmu_141_11",
+   "speed": 0.041
+  },
+  {
+   "desc": "Slap Hands, Throw it Back",
+   "length": 2.93333333333333,
+   "name": "cmu_141_28",
+   "speed": 0.028
+  },
+  {
+   "desc": "Hop on left foot",
+   "length": 5.96666666666667,
+   "name": "cmu_132_23",
+   "speed": 0.574
+  },
+  {
+   "desc": "Start Hop Stop",
+   "length": 5.96666666666667,
+   "name": "cmu_131_03",
+   "speed": 0.226
+  },
+  {
+   "desc": "Throw",
+   "length": 5.96666666666667,
+   "name": "cmu_113_24",
+   "speed": 0.013
+  },
+  {
+   "desc": "Throwing",
+   "length": 5.96666666666667,
+   "name": "cmu_111_33",
+   "speed": 0.049
+  },
+  {
+   "desc": "lindyHop2",
+   "length": 3.33333333333333,
+   "name": "cmu_103_06",
+   "speed": 0.138
+  },
+  {
+   "desc": "hop forward",
+   "length": 4.4,
+   "name": "cmu_83_40",
+   "speed": 0.105
+  },
+  {
+   "desc": "medium hop forward",
+   "length": 4.16666666666667,
+   "name": "cmu_83_46",
+   "speed": 0.238
+  },
+  {
+   "desc": "short hop forward",
+   "length": 3.7,
+   "name": "cmu_83_48",
+   "speed": 0.118
+  }
+ ],
+ "sit": [
+  {
+   "desc": "Sit Down And Get Up",
+   "length": 6.23333333333333,
+   "name": "cmu_143_18",
+   "speed": 0.016
+  },
+  {
+   "desc": "Sit On Stool And Get Up",
+   "length": 6.96666666666667,
+   "name": "cmu_143_19",
+   "speed": 0.038
+  },
+  {
+   "desc": "Sit on Stool",
+   "length": 4.66666666666667,
+   "name": "cmu_141_17",
+   "speed": 0.07
+  },
+  {
+   "desc": "Sitting in chair",
+   "length": 7.96666666666667,
+   "name": "cmu_114_05",
+   "speed": 0.003
+  },
+  {
+   "desc": "Sit in chair and get up",
+   "length": 7.93333333333333,
+   "name": "cmu_113_15",
+   "speed": 0.025
+  },
+  {
+   "desc": "walking, sitting, hand motions",
+   "length": 7.96666666666667,
+   "name": "cmu_86_15",
+   "speed": 0.119
+  },
+  {
+   "desc": "sitting on ground relaxing",
+   "length": 7.96666666666667,
+   "name": "cmu_82_05",
+   "speed": 0.002
+  },
+  {
+   "desc": "medium sit",
+   "length": 2.66666666666667,
+   "name": "cmu_75_17",
+   "speed": 0.021
+  },
+  {
+   "desc": "high sit",
+   "length": 2.5,
+   "name": "cmu_75_18",
+   "speed": 0.004
+  },
+  {
+   "desc": "low sit",
+   "length": 4.1,
+   "name": "cmu_75_20",
+   "speed": 0.003
+  },
+  {
+   "desc": "turn in place (opposite direction)",
+   "length": 7.96666666666667,
+   "name": "cmu_69_18",
+   "speed": 0.009
+  },
+  {
+   "desc": "walk sideways and turn (opposite direction)",
+   "length": 7.96666666666667,
+   "name": "cmu_69_48",
+   "speed": 0.223
+  }
+ ],
+ "talk": [
+  {
+   "desc": "Wave Hello",
+   "length": 2.46666666666667,
+   "name": "cmu_141_16",
+   "speed": 0.009
+  },
+  {
+   "desc": "Shrug",
+   "length": 2.23333333333333,
+   "name": "cmu_141_21",
+   "speed": 0.012
+  },
+  {
+   "desc": "Shrug",
+   "length": 5.8,
+   "name": "cmu_113_16",
+   "speed": 0.001
+  },
+  {
+   "desc": "Wave",
+   "length": 2.96666666666667,
+   "name": "cmu_113_27",
+   "speed": 0.003
+  },
+  {
+   "desc": "Shrug",
+   "length": 2.4,
+   "name": "cmu_111_25",
+   "speed": 0.004
+  },
+  {
+   "desc": "Wave",
+   "length": 2.66666666666667,
+   "name": "cmu_111_37",
+   "speed": 0.009
+  },
+  {
+   "desc": "answering a phone",
+   "length": 7.96666666666667,
+   "name": "cmu_80_25",
+   "speed": 0.006
+  },
+  {
+   "desc": "dialing phone",
+   "length": 7.96666666666667,
+   "name": "cmu_80_26",
+   "speed": 0.002
+  },
+  {
+   "desc": "putting on headphones",
+   "length": 7.96666666666667,
+   "name": "cmu_80_35",
+   "speed": 0.0
+  },
+  {
+   "desc": "laughing",
+   "length": 7.73333333333333,
+   "name": "cmu_80_44",
+   "speed": 0.002
+  },
+  {
+   "desc": "arguing",
+   "length": 7.96666666666667,
+   "name": "cmu_80_48",
+   "speed": 0.003
+  },
+  {
+   "desc": "answering the phone",
+   "length": 4.3,
+   "name": "cmu_79_36",
+   "speed": 0.004
+  },
+  {
+   "desc": "dialing phone",
+   "length": 5.0,
+   "name": "cmu_79_37",
+   "speed": 0.005
+  },
+  {
+   "desc": "laughing",
+   "length": 6.33333333333333,
+   "name": "cmu_79_70",
+   "speed": 0.004
+  },
+  {
+   "desc": "putting on headphones",
+   "length": 7.0,
+   "name": "cmu_79_79",
+   "speed": 0.003
+  },
+  {
+   "desc": "conversation - B pounds high stool, points at A (2 subjects - subject B)",
+   "length": 3.23333333333333,
+   "name": "cmu_23_21",
+   "speed": 0.015
+  },
+  {
+   "desc": "conversation - B pounds high stool, points at A (2 subjects - subject A)",
+   "length": 3.23333333333333,
+   "name": "cmu_22_21",
+   "speed": 0.002
+  },
+  {
+   "desc": "conversation - explain with hand gestures (2 subjects - subject B)",
+   "length": 7.96666666666667,
+   "name": "cmu_19_08",
+   "speed": 0.004
+  },
+  {
+   "desc": "conversation - explain with hand gestures, walk (2 subjects - subject B)",
+   "length": 1.9,
+   "name": "cmu_19_09",
+   "speed": 0.777
+  },
+  {
+   "desc": "quarrel - angry hand gestures (2 subjects - subject B)",
+   "length": 7.96666666666667,
+   "name": "cmu_19_10",
+   "speed": 0.113
+  },
+  {
+   "desc": "quarrel - angry hand gestures (2 subjects - subject B)",
+   "length": 7.96666666666667,
+   "name": "cmu_19_11",
+   "speed": 0.057
+  },
+  {
+   "desc": "conversation - explain with hand gestures (2 subjects - subject A)",
+   "length": 7.96666666666667,
+   "name": "cmu_18_08",
+   "speed": 0.034
+  },
+  {
+   "desc": "conversation - explain with hand gestures, walk (2 subjects - subject A)",
+   "length": 1.9,
+   "name": "cmu_18_09",
+   "speed": 0.823
+  },
+  {
+   "desc": "quarrel - angry hand gestures (2 subjects - subject A)",
+   "length": 7.96666666666667,
+   "name": "cmu_18_10",
+   "speed": 0.121
+  },
+  {
+   "desc": "quarrel - angry hand gestures (2 subjects - subject A)",
+   "length": 7.96666666666667,
+   "name": "cmu_18_11",
+   "speed": 0.203
+  },
+  {
+   "desc": "hand signals - horizontally revolve forearms",
+   "length": 7.96666666666667,
+   "name": "cmu_15_08",
+   "speed": 0.004
+  },
+  {
+   "desc": "wash windows, paint figure eights; hand signals",
+   "length": 7.96666666666667,
+   "name": "cmu_15_11",
+   "speed": 0.003
+  },
+  {
+   "desc": "laugh",
+   "length": 7.96666666666667,
+   "name": "cmu_14_17",
+   "speed": 0.021
+  },
+  {
+   "desc": "laugh",
+   "length": 7.96666666666667,
+   "name": "cmu_14_18",
+   "speed": 0.014
+  },
+  {
+   "desc": "laugh",
+   "length": 7.96666666666667,
+   "name": "cmu_14_19",
+   "speed": 0.033
+  },
+  {
+   "desc": "direct traffic, wave, point",
+   "length": 7.96666666666667,
+   "name": "cmu_14_24",
+   "speed": 0.011
+  },
+  {
+   "desc": "direct traffic, wave, point",
+   "length": 7.96666666666667,
+   "name": "cmu_14_25",
+   "speed": 0.025
+  },
+  {
+   "desc": "direct traffic, wave, point",
+   "length": 7.96666666666667,
+   "name": "cmu_14_26",
+   "speed": 0.022
+  },
+  {
+   "desc": "laugh",
+   "length": 7.96666666666667,
+   "name": "cmu_13_14",
+   "speed": 0.012
+  },
+  {
+   "desc": "laugh",
+   "length": 7.96666666666667,
+   "name": "cmu_13_15",
+   "speed": 0.008
+  },
+  {
+   "desc": "laugh",
+   "length": 7.96666666666667,
+   "name": "cmu_13_16",
+   "speed": 0.051
+  },
+  {
+   "desc": "direct traffic, wave",
+   "length": 7.96666666666667,
+   "name": "cmu_13_26",
+   "speed": 0.042
+  },
+  {
+   "desc": "direct traffic, wave, point",
+   "length": 7.96666666666667,
+   "name": "cmu_13_27",
+   "speed": 0.051
+  },
+  {
+   "desc": "direct traffic, wave, point",
+   "length": 7.96666666666667,
+   "name": "cmu_13_28",
+   "speed": 0.015
+  },
+  {
+   "desc": "dance - arms held high, pointe tendue a terre, upper body rotation",
+   "length": 7.96666666666667,
+   "name": "cmu_05_12",
+   "speed": 0.022
+  }
+ ],
+ "together": [
+  {
+   "desc": "Shake Hands",
+   "length": 2.1,
+   "name": "cmu_141_23",
+   "speed": 0.799
+  },
+  {
+   "desc": "hand shake",
+   "length": 4.9,
+   "name": "cmu_79_06",
+   "speed": 0.002
+  },
+  {
+   "desc": "A sits, holds face in hands; B kneels, comforts A (2 subjects - subject B)",
+   "length": 6.73333333333333,
+   "name": "cmu_23_03",
+   "speed": 0.125
+  },
+  {
+   "desc": "B comforts A, puts one hand on A's shoulder (2 subjects - subject B)",
+   "length": 4.3,
+   "name": "cmu_23_04",
+   "speed": 0.132
+  },
+  {
+   "desc": "A comforts B, puts both hands on B's shoulders (2 subjects - subject B)",
+   "length": 4.33333333333333,
+   "name": "cmu_23_05",
+   "speed": 0.078
+  },
+  {
+   "desc": "B comforts A, puts both hands on A's shoulders (2 subjects - subject B)",
+   "length": 4.16666666666667,
+   "name": "cmu_23_06",
+   "speed": 0.176
+  },
+  {
+   "desc": "A comforts B, puts one hand on B's shoulder (2 subjects - subject B)",
+   "length": 2.5,
+   "name": "cmu_23_07",
+   "speed": 0.052
+  },
+  {
+   "desc": "hold hands, swing arms, walk (2 subjects - subject B)",
+   "length": 1.86666666666667,
+   "name": "cmu_23_08",
+   "speed": 0.981
+  },
+  {
+   "desc": "A passes soda to B; both drink (2 subjects - subject B)",
+   "length": 7.63333333333333,
+   "name": "cmu_23_13",
+   "speed": 0.007
+  },
+  {
+   "desc": "walk; B catches keys thrown by A (2 subjects - subject B)",
+   "length": 1.5,
+   "name": "cmu_23_22",
+   "speed": 0.756
+  },
+  {
+   "desc": "walk; A catches keys thrown by B (2 subjects - subject B)",
+   "length": 1.76666666666667,
+   "name": "cmu_23_23",
+   "speed": 0.915
+  },
+  {
+   "desc": "walk; B catches wallet thrown by A (2 subjects - subject B)",
+   "length": 1.76666666666667,
+   "name": "cmu_23_24",
+   "speed": 0.951
+  },
+  {
+   "desc": "walk; A catches wallet thrown by B (2 subjects - subject B)",
+   "length": 1.43333333333333,
+   "name": "cmu_23_25",
+   "speed": 0.866
+  },
+  {
+   "desc": "link arms, walk (2 subjects - subject B)",
+   "length": 1.9,
+   "name": "cmu_21_02",
+   "speed": 1.073
+  },
+  {
+   "desc": "high-five, walk (2 subjects - subject B)",
+   "length": 1.9,
+   "name": "cmu_21_11",
+   "speed": 0.93
+  },
+  {
+   "desc": "low-five, walk (2 subjects - subject B)",
+   "length": 2.03333333333333,
+   "name": "cmu_21_12",
+   "speed": 1.08
+  },
+  {
+   "desc": "walk, shake hands (2 subjects - subject B)",
+   "length": 2.5,
+   "name": "cmu_19_01",
+   "speed": 0.059
+  },
+  {
+   "desc": "friends meet, hang out; A sits, B joins A (2 subjects - subject B)",
+   "length": 7.96666666666667,
+   "name": "cmu_19_12",
+   "speed": 0.219
+  }
+ ],
+ "ual_stand": [
+  "Idle",
+  "Idle_FoldArms",
+  "Idle_TalkingPhone",
+  "Consume",
+  "Idle_Rail",
+  "Idle_Rail_Call",
+  "Interact",
+  "PickUp_Table",
+  "Farm_Watering",
+  "Fixing_Kneeling",
+  "Crouch_Idle",
+  "Chest_Open",
+  "Yes",
+  "Idle_No",
+  "Farm_Harvest",
+  "Farm_PlantSeed"
+ ],
+ "wait": [
+  {
+   "desc": "Stretch And Yawn",
+   "length": 3.06666666666667,
+   "name": "cmu_143_30",
+   "speed": 0.055
+  },
+  {
+   "desc": "Waiting",
+   "length": 6.33333333333333,
+   "name": "cmu_141_20",
+   "speed": 0.043
+  },
+  {
+   "desc": "Idle",
+   "length": 7.96666666666667,
+   "name": "cmu_140_06",
+   "speed": 0.025
+  },
+  {
+   "desc": "Cat Wait",
+   "length": 7.96666666666667,
+   "name": "cmu_137_03",
+   "speed": 0.077
+  },
+  {
+   "desc": "Gangly Teen Wait",
+   "length": 7.96666666666667,
+   "name": "cmu_137_19",
+   "speed": 0.028
+  },
+  {
+   "desc": "Graceful Lady Wait",
+   "length": 7.96666666666667,
+   "name": "cmu_137_23",
+   "speed": 0.048
+  },
+  {
+   "desc": "Normal Wait",
+   "length": 7.96666666666667,
+   "name": "cmu_137_28",
+   "speed": 0.094
+  },
+  {
+   "desc": "Strong Man Wait",
+   "length": 7.96666666666667,
+   "name": "cmu_137_41",
+   "speed": 0.013
+  },
+  {
+   "desc": "Lean Turn Right",
+   "length": 3.3,
+   "name": "cmu_134_03",
+   "speed": 0.918
+  },
+  {
+   "desc": "Lean Turn Left",
+   "length": 2.13333333333333,
+   "name": "cmu_134_15",
+   "speed": 2.055
+  },
+  {
+   "desc": "Stretch Walk",
+   "length": 7.96666666666667,
+   "name": "cmu_133_08",
+   "speed": 0.099
+  },
+  {
+   "desc": "Walk Leaning To The Right",
+   "length": 7.96666666666667,
+   "name": "cmu_132_35",
+   "speed": 0.294
+  },
+  {
+   "desc": "clean",
+   "length": 5.26666666666667,
+   "name": "cmu_122_01",
+   "speed": 0.183
+  },
+  {
+   "desc": "cleaned",
+   "length": 3.0,
+   "name": "cmu_122_58",
+   "speed": 0.022
+  },
+  {
+   "desc": "Stretching",
+   "length": 7.96666666666667,
+   "name": "cmu_114_10",
+   "speed": 0.009
+  },
+  {
+   "desc": "Sit down and stretch",
+   "length": 7.96666666666667,
+   "name": "cmu_114_16",
+   "speed": 0.133
+  },
+  {
+   "desc": "Standing Still",
+   "length": 7.96666666666667,
+   "name": "cmu_113_21",
+   "speed": 0.016
+  },
+  {
+   "desc": "flip and stand on one hand",
+   "length": 2.23333333333333,
+   "name": "cmu_89_03",
+   "speed": 0.193
+  },
+  {
+   "desc": "spins, flips, stand on one hand",
+   "length": 7.96666666666667,
+   "name": "cmu_89_04",
+   "speed": 0.048
+  },
+  {
+   "desc": "stretch and spin",
+   "length": 3.86666666666667,
+   "name": "cmu_88_10",
+   "speed": 0.179
+  },
+  {
+   "desc": "walking, sitting, looking, stand up",
+   "length": 7.96666666666667,
+   "name": "cmu_86_09",
+   "speed": 0.165
+  },
+  {
+   "desc": "walking, stretching, walking and turning",
+   "length": 7.96666666666667,
+   "name": "cmu_86_11",
+   "speed": 0.154
+  },
+  {
+   "desc": "stand still; casual walk forward",
+   "length": 7.96666666666667,
+   "name": "cmu_82_08",
+   "speed": 0.002
+  },
+  {
+   "desc": "cleaning window",
+   "length": 7.96666666666667,
+   "name": "cmu_80_50",
+   "speed": 0.003
+  },
+  {
+   "desc": "LeftTightTurn         CleanedGRS",
+   "length": 1.4,
+   "name": "cmu_78_01",
+   "speed": 2.224
+  },
+  {
+   "desc": "RightWideTurn            CleanedGRS",
+   "length": 2.3,
+   "name": "cmu_78_02",
+   "speed": 2.149
+  },
+  {
+   "desc": "LeftWideTurn     CleanedGRS",
+   "length": 1.43333333333333,
+   "name": "cmu_78_03",
+   "speed": 3.267
+  },
+  {
+   "desc": "SuperTightLeft        CleanedGRS",
+   "length": 1.23333333333333,
+   "name": "cmu_78_04",
+   "speed": 2.184
+  },
+  {
+   "desc": "SuperTightRight         CleanedGRS",
+   "length": 1.36666666666667,
+   "name": "cmu_78_05",
+   "speed": 2.0
+  },
+  {
+   "desc": "OffensiveMoveSpinLeft            CleanedGRS",
+   "length": 1.43333333333333,
+   "name": "cmu_78_13",
+   "speed": 2.993
+  },
+  {
+   "desc": "OffensiveMoveSpinLeft      CleanedGRS",
+   "length": 1.4,
+   "name": "cmu_78_14",
+   "speed": 3.943
+  },
+  {
+   "desc": "OffensiveMoveGoRight     CleanedGRS",
+   "length": 1.23333333333333,
+   "name": "cmu_78_15",
+   "speed": 3.568
+  },
+  {
+   "desc": "OffensiveMoveGoLeft         CleanedGRs",
+   "length": 1.6,
+   "name": "cmu_78_16",
+   "speed": 3.411
+  },
+  {
+   "desc": "OffensiveMoveSpinRight             CleanedGRS",
+   "length": 1.46666666666667,
+   "name": "cmu_78_17",
+   "speed": 3.137
+  }
+ ],
+ "walk": [
+  {
+   "desc": "Walking",
+   "length": 4.96666666666667,
+   "name": "cmu_144_33",
+   "speed": 0.014
+  },
+  {
+   "desc": "Walking001",
+   "length": 4.96666666666667,
+   "name": "cmu_144_34",
+   "speed": 0.449
+  },
+  {
+   "desc": "Walk and Pick up Laundry Basket",
+   "length": 4.83333333333333,
+   "name": "cmu_143_13",
+   "speed": 0.05
+  },
+  {
+   "desc": "Walk",
+   "length": 4.96666666666667,
+   "name": "cmu_143_32",
+   "speed": 0.612
+  },
+  {
+   "desc": "Walk Digital 8",
+   "length": 4.96666666666667,
+   "name": "cmu_143_38",
+   "speed": 0.931
+  },
+  {
+   "desc": "Walk Backwards",
+   "length": 4.96666666666667,
+   "name": "cmu_143_39",
+   "speed": 0.89
+  },
+  {
+   "desc": "Walk Sideways",
+   "length": 4.96666666666667,
+   "name": "cmu_143_40",
+   "speed": 0.733
+  },
+  {
+   "desc": "Walk Up and Over",
+   "length": 2.46666666666667,
+   "name": "cmu_141_07",
+   "speed": 1.252
+  },
+  {
+   "desc": "Steop On Walk Down",
+   "length": 2.73333333333333,
+   "name": "cmu_141_08",
+   "speed": 1.277
+  },
+  {
+   "desc": "Random Walk",
+   "length": 4.96666666666667,
+   "name": "cmu_141_29",
+   "speed": 0.767
+  },
+  {
+   "desc": "Walk Sideways, Cross Legs",
+   "length": 4.96666666666667,
+   "name": "cmu_141_32",
+   "speed": 0.597
+  },
+  {
+   "desc": "Walk Sideways, Foot to Foot",
+   "length": 4.96666666666667,
+   "name": "cmu_141_33",
+   "speed": 0.744
+  },
+  {
+   "desc": "Walk Wounded Leg",
+   "length": 4.96666666666667,
+   "name": "cmu_139_19",
+   "speed": 0.412
+  },
+  {
+   "desc": "Cat Walk",
+   "length": 4.96666666666667,
+   "name": "cmu_137_04",
+   "speed": 0.379
+  }
+ ],
+ "walk_style": [
+  {
+   "desc": "Cool",
+   "length": 4.96666666666667,
+   "name": "cmu_142_04",
+   "speed": 0.509
+  },
+  {
+   "desc": "Happy",
+   "length": 4.96666666666667,
+   "name": "cmu_142_08",
+   "speed": 0.663
+  },
+  {
+   "desc": "Marching",
+   "length": 4.96666666666667,
+   "name": "cmu_142_11",
+   "speed": 0.372
+  },
+  {
+   "desc": "Sad",
+   "length": 4.96666666666667,
+   "name": "cmu_142_15",
+   "speed": 0.242
+  },
+  {
+   "desc": "Sexy",
+   "length": 4.96666666666667,
+   "name": "cmu_142_18",
+   "speed": 0.379
+  },
+  {
+   "desc": "Marching",
+   "length": 4.96666666666667,
+   "name": "cmu_138_01",
+   "speed": 0.609
+  },
+  {
+   "desc": "Marching",
+   "length": 4.96666666666667,
+   "name": "cmu_138_02",
+   "speed": 0.597
+  },
+  {
+   "desc": "Marching",
+   "length": 4.96666666666667,
+   "name": "cmu_138_03",
+   "speed": 0.759
+  },
+  {
+   "desc": "Marching",
+   "length": 4.96666666666667,
+   "name": "cmu_138_04",
+   "speed": 0.756
+  },
+  {
+   "desc": "Marching",
+   "length": 3.06666666666667,
+   "name": "cmu_138_05",
+   "speed": 0.967
+  },
+  {
+   "desc": "Marching",
+   "length": 3.3,
+   "name": "cmu_138_06",
+   "speed": 0.948
+  },
+  {
+   "desc": "Marching",
+   "length": 3.2,
+   "name": "cmu_138_07",
+   "speed": 0.963
+  },
+  {
+   "desc": "Marching",
+   "length": 3.33333333333333,
+   "name": "cmu_138_08",
+   "speed": 0.943
+  },
+  {
+   "desc": "Marching",
+   "length": 3.53333333333333,
+   "name": "cmu_138_09",
+   "speed": 0.879
+  },
+  {
+   "desc": "Marching",
+   "length": 3.63333333333333,
+   "name": "cmu_138_10",
+   "speed": 0.887
+  },
+  {
+   "desc": "Old Man Coffee Mug",
+   "length": 4.96666666666667,
+   "name": "cmu_137_30",
+   "speed": 0.123
+  },
+  {
+   "desc": "Old Man Pick Up",
+   "length": 4.96666666666667,
+   "name": "cmu_137_31",
+   "speed": 0.031
+  },
+  {
+   "desc": "Old Man Wait",
+   "length": 4.96666666666667,
+   "name": "cmu_137_32",
+   "speed": 0.011
+  },
+  {
+   "desc": "Old Man Walk",
+   "length": 4.96666666666667,
+   "name": "cmu_137_33",
+   "speed": 0.203
+  },
+  {
+   "desc": "Sexy Lady Coffee Mug",
+   "length": 4.96666666666667,
+   "name": "cmu_137_35",
+   "speed": 0.592
+  },
+  {
+   "desc": "Sexy Lady Pick Up",
+   "length": 4.96666666666667,
+   "name": "cmu_137_36",
+   "speed": 0.37
+  },
+  {
+   "desc": "Sexy Lady Wait",
+   "length": 4.96666666666667,
+   "name": "cmu_137_37",
+   "speed": 0.027
+  },
+  {
+   "desc": "Sexy Lady Walk",
+   "length": 4.96666666666667,
+   "name": "cmu_137_38",
+   "speed": 0.37
+  },
+  {
+   "desc": "Marching",
+   "length": 4.96666666666667,
+   "name": "cmu_132_37",
+   "speed": 0.475
+  },
+  {
+   "desc": "March",
+   "length": 4.96666666666667,
+   "name": "cmu_113_09",
+   "speed": 0.789
+  },
+  {
+   "desc": "March",
+   "length": 4.96666666666667,
+   "name": "cmu_111_13",
+   "speed": 0.857
+  },
+  {
+   "desc": "TooCoolWalk",
+   "length": 4.96666666666667,
+   "name": "cmu_105_12",
+   "speed": 0.188
+  },
+  {
+   "desc": "SadWalk",
+   "length": 4.96666666666667,
+   "name": "cmu_105_13",
+   "speed": 0.149
+  },
+  {
+   "desc": "Limp",
+   "length": 4.96666666666667,
+   "name": "cmu_105_16",
+   "speed": 0.486
+  },
+  {
+   "desc": "March",
+   "length": 4.96666666666667,
+   "name": "cmu_105_19",
+   "speed": 0.531
+  },
+  {
+   "desc": "CasualQuickWalk",
+   "length": 4.96666666666667,
+   "name": "cmu_105_22",
+   "speed": 0.356
+  },
+  {
+   "desc": "CoolWalk",
+   "length": 4.96666666666667,
+   "name": "cmu_105_23",
+   "speed": 0.28
+  },
+  {
+   "desc": "SexyWalk",
+   "length": 4.96666666666667,
+   "name": "cmu_105_30",
+   "speed": 0.025
+  },
+  {
+   "desc": "HappyGoLuckWalk",
+   "length": 4.46666666666667,
+   "name": "cmu_104_11",
+   "speed": 1.183
+  },
+  {
+   "desc": "HappyStartWalk",
+   "length": 4.96666666666667,
+   "name": "cmu_104_14",
+   "speed": 0.64
+  },
+  {
+   "desc": "CasualWalk",
+   "length": 4.96666666666667,
+   "name": "cmu_104_19",
+   "speed": 0.736
+  },
+  {
+   "desc": "Casual Walk",
+   "length": 1.93333333333333,
+   "name": "cmu_103_07",
+   "speed": 2.265
+  },
+  {
+   "desc": "Casual Walk",
+   "length": 1.93333333333333,
+   "name": "cmu_93_07",
+   "speed": 2.265
+  },
+  {
+   "desc": "TooCoolWalk",
+   "length": 4.96666666666667,
+   "name": "cmu_91_12",
+   "speed": 0.188
+  },
+  {
+   "desc": "SadWalk",
+   "length": 4.96666666666667,
+   "name": "cmu_91_13",
+   "speed": 0.149
+  }
+ ]
+}

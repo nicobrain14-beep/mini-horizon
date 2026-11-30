@@ -21,3 +21,6 @@ Complementos:
 ## Characters and animations
 - Universal Animation Library and Universal Animation Library 2 (standard editions), mannequin models and
   animations by Quaternius — CC0 1.0. https://quaternius.com (downloaded from OpenGameArt).
+- Motion capture: 258 clips from the CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne).
+  "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding
+  from NSF EIA-0196217." Free for research and commercial use. http://mocap.cs.cmu.edu

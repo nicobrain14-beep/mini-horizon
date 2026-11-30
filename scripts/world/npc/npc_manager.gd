@@ -21,6 +21,7 @@ extends Node3D
 @export var cheer_drift_angle: float = 18.0                      ## degrees of slide that counts as a drift
 
 const LIBRARY := "res://assets/models/characters/npc_animations.res"
+const CATALOG := "res://assets/models/characters/npc_catalog.json"
 const CELL := 50.0
 
 var walkways: Array[PackedVector3Array] = []
@@ -32,6 +33,7 @@ var _car: RigidBody3D
 var _check: float = 0.0
 var _event: float = 3.0
 var _rng := RandomNumberGenerator.new()
+var _pools: Dictionary = {}                                       # what people do, by kind of moment
 
 
 func setup(walkway_data: Array) -> void:
@@ -55,6 +57,7 @@ func setup(walkway_data: Array) -> void:
 				_ends[c2] = []
 			(_ends[c2] as Array).append(Vector2i(id, e))
 	var lib: AnimationLibrary = load(LIBRARY)
+	_load_catalog()
 	for i in max_people:
 		var npc := Npc.new()
 		npc.name = "Person%d" % i
@@ -63,6 +66,34 @@ func setup(walkway_data: Array) -> void:
 		npc.visible = false
 		_pool.append(npc)
 	_car = get_node_or_null(car_path) as RigidBody3D
+
+
+func _load_catalog() -> void:
+	var cat: Variant = JSON.parse_string(FileAccess.get_file_as_string(CATALOG)) if FileAccess.file_exists(CATALOG) else null
+	if not cat is Dictionary:
+		return
+	var names := func(key: String, keep: Callable = func(_c: Dictionary) -> bool: return true) -> Array:
+		var out := []
+		for c: Dictionary in cat.get(key, []):
+			if keep.call(c):
+				out.append(c["name"])
+		return out
+	_pools["stand"] = (cat.get("ual_stand", []) as Array) + names.call("wait") + names.call("chore") + names.call("talk")
+	_pools["talk"] = names.call("talk")
+	_pools["together"] = names.call("together", func(c: Dictionary) -> bool: return c["length"] < 6.0)
+	_pools["dance"] = names.call("dance")
+	_pools["play"] = names.call("play")
+	var walks := []
+	for c: Dictionary in (cat.get("walk_style", []) as Array) + (cat.get("walk", []) as Array):
+		if c["speed"] > 0.6 and c["speed"] < 2.2:
+			walks.append([c["name"], c["speed"]])
+	_pools["walk"] = walks
+	Npc.catalog = {"talk_names": _pools["talk"]}
+
+
+func _pick(pool: String, fallback: String = "Idle") -> String:
+	var p: Array = _pools.get(pool, [])
+	return p[_rng.randi() % p.size()] if not p.is_empty() else fallback
 
 
 func _process(delta: float) -> void:
@@ -111,7 +142,7 @@ func _spawn_near(car_pos: Vector3) -> void:
 		npc.walk_on(walkways[wp.x], wp.x, wp.y, 1 if _rng.randf() < 0.5 else -1)
 		_active.append(npc)
 		if _rng.randf() < 0.25:                                       # some arrive already doing something
-			npc.stand(Npc.ACTIVITIES[_rng.randi() % Npc.ACTIVITIES.size()], _rng.randf_range(4.0, 12.0))
+			npc.do_clip(_pick("stand"), _rng.randf_range(4.0, 12.0))
 
 
 func _despawn_far(car_pos: Vector3) -> void:
@@ -174,17 +205,35 @@ func _random_event() -> void:
 		return
 	var a: Npc = walking[_rng.randi() % walking.size()]
 	var roll := _rng.randf()
-	if roll < 0.35:
-		# two people near each other stop and talk
+	if roll < 0.3:
+		# two people near each other meet: a handshake or a high-five now and then, then they talk
 		for b in walking:
 			if b != a and b.global_position.distance_to(a.global_position) < 9.0:
-				var t := _rng.randf_range(8.0, 20.0)
-				a.talk_with(b, t, true)
-				b.talk_with(a, t, false)
+				var t := _rng.randf_range(8.0, 22.0)
+				var opener := _pick("together", "") if _rng.randf() < 0.5 else ""
+				a.talk_with(b, t, true, opener)
+				b.talk_with(a, t, false, opener)
 				return
 		a.stand("Idle_TalkingPhone", _rng.randf_range(6.0, 14.0))
+	elif roll < 0.55:
+		# someone stops for something: a chore, a stretch, a wave to someone, a long wait
+		a.do_clip(_pick("stand"), _rng.randf_range(4.0, 11.0))
 	elif roll < 0.8:
-		a.stand(Npc.ACTIVITIES[_rng.randi() % Npc.ACTIVITIES.size()], _rng.randf_range(3.0, 10.0))
+		# walks on in a different mood: angry, jaunty, tired, proud, marching...
+		var w: Array = _pools.get("walk", [])
+		if not w.is_empty():
+			var pick: Array = w[_rng.randi() % w.size()]
+			a.walk_style(pick[0], pick[1])
+	elif roll < 0.88:
+		# two friends play catch, or someone dances
+		for b in walking:
+			if b != a and b.global_position.distance_to(a.global_position) < 12.0:
+				a.do_clip(_pick("play"), _rng.randf_range(5.0, 9.0))
+				b.do_clip(_pick("play"), _rng.randf_range(5.0, 9.0))
+				a.face_to = b.global_position
+				b.face_to = a.global_position
+				return
+		a.do_clip(_pick("dance"), _rng.randf_range(5.0, 9.0))
 	else:
 		# a kid in a hurry: runs to the end of the block
 		a.play("Sprint" if _rng.randf() < 0.5 else "Jog_Fwd", 0.2)

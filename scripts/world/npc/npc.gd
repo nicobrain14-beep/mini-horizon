@@ -29,7 +29,13 @@ var target: Vector3
 var face_to: Vector3
 var anim: AnimationPlayer
 var rng := RandomNumberGenerator.new()
+var style_clip: String = ""                  # a motion-capture walk playing right now (its own pace)
+var style_speed: float = 1.3
+var talk_clips: Array = []                   # gestures to take turns with while talking
 var _current: String = ""
+
+## The animation catalog (npc_catalog.json), shared: category -> clips.
+static var catalog: Dictionary = {}
 
 
 func setup(model: int, lib: AnimationLibrary, seed_value: int) -> void:
@@ -76,12 +82,34 @@ func stand(activity: String, seconds: float) -> void:
 	play(activity)
 
 
-func talk_with(other: Npc, seconds: float, leads: bool) -> void:
+func talk_with(other: Npc, seconds: float, leads: bool, opener: String = "") -> void:
 	state = State.TALK
 	partner = other
 	face_to = other.global_position
 	timer = seconds
-	play("Idle_Talking" if leads else "Idle")
+	style_clip = ""
+	talk_clips = Npc.catalog.get("talk_names", [])
+	if opener != "":
+		play(opener, 0.25)                                              # a handshake or a high-five first
+	else:
+		play("Idle_Talking" if leads else "Idle")
+
+
+## Walks on in the style of a motion-capture clip (angry, jaunty, tired...) at that clip's own pace.
+func walk_style(clip: String, clip_speed: float) -> void:
+	if state != State.WALK:
+		return
+	style_clip = clip
+	style_speed = clip_speed
+	play(clip, 0.35)
+
+
+## Plays a motion-capture clip once while standing (a chore, a gesture, a dance...), then idles until `seconds` pass.
+func do_clip(clip: String, seconds: float) -> void:
+	state = State.STAND
+	timer = seconds
+	style_clip = ""
+	play(clip, 0.3)
 
 
 func dodge(away: Vector3, close: bool) -> void:
@@ -106,9 +134,12 @@ func cheer(car_pos: Vector3) -> void:
 func tick(delta: float) -> bool:
 	match state:
 		State.WALK:
+			if style_clip != "" and not anim.is_playing():
+				style_clip = ""                                              # the styled walk ended: back to the usual walk
+				play(walk_anim, 0.35, speed / WALKS[walk_anim])
 			var to := path[next_i] - global_position
 			to.y = 0.0
-			var step := speed * delta
+			var step := (style_speed if style_clip != "" else speed) * delta
 			if to.length() <= step:
 				global_position = path[next_i]
 				if next_i + dir < 0 or next_i + dir >= path.size():
@@ -139,8 +170,9 @@ func tick(delta: float) -> bool:
 			timer -= delta
 			if state != State.STAND:
 				_turn_to(face_to, delta)
-			if state == State.TALK and partner != null and rng.randf() < delta * 0.35:
-				play(["Idle_Talking", "Idle", "Yes", "Idle_No"][rng.randi() % 4])   # take turns, nod, disagree
+			if state == State.TALK and partner != null and (not anim.is_playing() or rng.randf() < delta * 0.12):
+				var pool: Array = talk_clips if not talk_clips.is_empty() else ["Idle_Talking", "Yes", "Idle_No"]
+				play(pool[rng.randi() % pool.size()] if rng.randf() < 0.75 else "Idle")   # take turns: gesture, listen
 			if not anim.is_playing():
 				play("Idle")
 			if timer <= 0.0:
