@@ -34,6 +34,7 @@ const ROAD: String = "res://assets/textures/road_mockup/"
 @export var macro_variation_2: Color = Color(1.0, 0.92, 0.82)
 @export_group("Roads and water")
 @export var road_view_distance: float = 1400.0
+@export var setpiece_view_distance: float = 1500.0
 @export var sidewalk_scale: float = 0.3     ## sidewalk texture repeats per metre (one slab about 0.8 m)
 @export var sea_size: float = 16000.0
 
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_build_terrain()
 	_build_meshes()
 	_build_town()
+	_build_setpieces()
 	_build_sea()
 	_spawn_player()
 
@@ -272,6 +274,27 @@ func _build_town() -> void:
 	town.name = "Town"
 	add_child(town)
 	town.build(info.get("models", []), info.get("buildings", []), info.get("props", []))
+
+
+## Whole city blocks placed as they are (tools/world/setpieces.json); the ground under them is already flat.
+func _build_setpieces() -> void:
+	for e: Dictionary in info.get("setpieces", []):
+		if not ResourceLoader.exists(str(e["path"])):
+			continue
+		var node: Node3D = (load(str(e["path"])) as PackedScene).instantiate()
+		node.name = "SetPiece_" + str(e["name"])
+		node.position = Vector3(float(e["x"]), float(e["y"]), float(e["z"]))
+		node.rotation.y = float(e["yaw"])
+		add_child(node)
+		var body := StaticBody3D.new()
+		body.set_meta(&"surface", "asphalt")
+		node.add_child(body)
+		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			mi.visibility_range_end = setpiece_view_distance
+			var shape := CollisionShape3D.new()
+			shape.shape = mi.mesh.create_trimesh_shape()
+			shape.transform = node.global_transform.affine_inverse() * mi.global_transform
+			body.add_child(shape)
 
 
 func _build_sea() -> void:

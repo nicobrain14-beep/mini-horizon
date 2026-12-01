@@ -51,6 +51,39 @@ def bilinear(grid, x, z):
 xs = AREA['x0'] + np.arange(NA) * AREA['spacing']; zs = AREA['z0'] + np.arange(NA) * AREA['spacing']
 XA, ZA = np.meshgrid(xs, zs)
 HA = bilinear(H4, XA, ZA).astype(np.float32)
+# set pieces: whole city blocks placed as they are (tools/world/setpieces.json). The ground under each is made
+# flat (blending into the terrain around it) and nothing generated goes inside it.
+import struct as _st
+def _gltf_bounds(path):
+    j = json.load(open(path)) if path.endswith('.gltf') else None
+    mn = [1e9] * 3; mx = [-1e9] * 3
+    for msh in j['meshes']:
+        for p in msh['primitives']:
+            a = j['accessors'][p['attributes']['POSITION']]
+            for k in range(3): mn[k] = min(mn[k], a['min'][k]); mx[k] = max(mx[k], a['max'][k])
+    return mn, mx
+SETPIECES = []
+_sp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'setpieces.json')
+if os.path.exists(_sp) and W.endswith('world'):
+    for e in json.load(open(_sp))['pieces']:
+        f = os.path.join(ROOT, e['path'][len('res://'):])
+        if not os.path.exists(f): continue
+        mn, mx = _gltf_bounds(f); e = dict(e, min=mn, max=mx)
+        ca, sa = math.cos(e['yaw']), math.sin(e['yaw'])
+        U = (XA - e['x']) * ca - (ZA - e['z']) * sa; V = (XA - e['x']) * sa + (ZA - e['z']) * ca     # model space (x, z)
+        dx = np.maximum(np.maximum(mn[0] - U, U - mx[0]), 0); dz = np.maximum(np.maximum(mn[2] - V, V - mx[2]), 0)
+        dist = np.hypot(dx, dz)                                   # metres outside the footprint (0 inside)
+        level = float(np.median(HA[dist == 0])) if (dist == 0).any() else float(bilinear(H4, e['x'], e['z']))
+        wgt = np.clip(1 - (dist - 4.0) / 40.0, 0, 1)              # flat inside and 4 m around, blends over 40 m
+        HA[:] = HA * (1 - wgt) + (level - 0.35 * (dist == 0)) * wgt     # a little under the block's own streets (no z-fighting)
+        e['y'] = round(level, 3); SETPIECES.append(e)
+    log('set pieces', [(e['name'], e['y']) for e in SETPIECES])
+def in_setpiece(x, z, margin=3.0):
+    for e in SETPIECES:
+        ca, sa = math.cos(e['yaw']), math.sin(e['yaw'])
+        u = (x - e['x']) * ca - (z - e['z']) * sa; v = (x - e['x']) * sa + (z - e['z']) * ca
+        if e['min'][0] - margin <= u <= e['max'][0] + margin and e['min'][2] - margin <= v <= e['max'][2] + margin: return True
+    return False
 os.makedirs(OUT, exist_ok=True)
 HA.astype('<f4').tofile(os.path.join(OUT, 'height_a.bin'))
 log('height', HA.min(), HA.max())
@@ -105,6 +138,12 @@ for k, c in D['cities'].items():
 base = np.where(paved, np.where(plaza, TID['pavers'], TID['concrete']), base)
 over = np.where(paved, np.where(plaza, TID['concrete'], TID['grass']), over)
 blend = np.where(paved, np.clip((m['n2'] - 0.55) * 1.2, 0, 0.35), blend)   # a few weedy, worn patches
+spm = np.zeros_like(paved)
+for e in SETPIECES:
+    ca, sa = math.cos(e['yaw']), math.sin(e['yaw'])
+    U = (XA - e['x']) * ca - (ZA - e['z']) * sa; V = (XA - e['x']) * sa + (ZA - e['z']) * ca
+    spm |= (U > e['min'][0] - 4) & (U < e['max'][0] + 4) & (V > e['min'][2] - 4) & (V < e['max'][2] + 4)
+base = np.where(spm, TID['concrete'], base); over = np.where(spm, TID['concrete'], over); blend = np.where(spm, 0.0, blend)
 yards = townA & ~street_zone & ~dirt & (m['water'] < 0.3)
 over = np.where(yards, TID['concrete'], over); blend = np.where(yards, np.clip((m['n1'] - 0.6) * 1.5, 0, 0.4), blend)
 angle = (m['n1'] * 31).astype(np.int64) % 16                      # texture rotation drifts with noise: less tiling
@@ -125,7 +164,7 @@ def junction_dist(x, z):
             for ni in NH.get((kx + i, kz + j), ()):
                 best = min(best, math.hypot(NODES[ni][0] - x, NODES[ni][1] - z))
     return best
-inside = lambda x, z: AREA['x0'] + 4 < x < AREA['x0'] + AREA['size'] - 6 and AREA['z0'] + 4 < z < AREA['z0'] + AREA['size'] - 6
+inside = lambda x, z: AREA['x0'] + 4 < x < AREA['x0'] + AREA['size'] - 6 and AREA['z0'] + 4 < z < AREA['z0'] + AREA['size'] - 6 and not in_setpiece(x, z)
 chunks = {}                                                       # (material, cx, cz) -> lists
 def chunk_of(x, z): return (int((x - AREA['x0']) // CHUNK), int((z - AREA['z0']) // CHUNK))
 def add_strip(mat, rows):
@@ -363,6 +402,12 @@ for r in R['roads']:                                           # roads with thei
 occ = np.asarray(occ).copy()
 water_m = bilinear(WATER_F, *np.meshgrid(AREA['x0'] + (np.arange(NO) + 0.5) * OCC_RES, AREA['z0'] + (np.arange(NO) + 0.5) * OCC_RES)) > 0.2
 occ[water_m] = 255
+for e in SETPIECES:                                            # set pieces are taken
+    gx_, gz_ = np.meshgrid(AREA['x0'] + (np.arange(NO) + 0.5) * OCC_RES, AREA['z0'] + (np.arange(NO) + 0.5) * OCC_RES)
+    ca, sa = math.cos(e['yaw']), math.sin(e['yaw'])
+    U = (gx_ - e['x']) * ca - (gz_ - e['z']) * sa; V = (gx_ - e['x']) * sa + (gz_ - e['z']) * ca
+    occ[(U > e['min'][0] - 3) & (U < e['max'][0] + 3) & (V > e['min'][2] - 3) & (V < e['max'][2] + 3)] = 255
+    del gx_, gz_, U, V
 del water_m
 def footprint_cells(cx, cz, w, d, ang):
     """1 m cells under a w x d rectangle (w along the street) centred at cx, cz."""
@@ -557,6 +602,7 @@ for ni, (x, z) in enumerate(NODES):
 log('buildings', len(buildings), 'props', len(props), 'walkways', len(walkways))
 models_out = [dict(path=m[0], kit=m[1], min=[round(v, 3) for v in m[2]], max=[round(v, 3) for v in m[3]]) for m in MODELS]
 json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK, models=models_out, buildings=buildings, props=props, walkways=walkways,
+               setpieces=[dict(name=e['name'], path=e['path'], x=e['x'], y=e['y'], z=e['z'], yaw=e['yaw']) for e in SETPIECES],
                spawn=dict(x=round(float(P[i][0]), 2), y=round(float(terrain_h(P[i][0], P[i][2])) + 1.2, 2), z=round(float(P[i][2]), 2), heading=round(heading, 4)),
                meshes=index), open(os.path.join(OUT, 'area_a.json'), 'w'), indent=1)
 log('meshes', len(index), 'blocks', round(len(blob) / 1e6, 1), 'MB')
