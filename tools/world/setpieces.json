@@ -1,7 +1,4 @@
 {
  "note": "Whole city blocks placed as they are (Sketchfab packs, license Free Standard: only in a private repository). The exporter flattens the ground under each one, keeps the generated streets, buildings and props out of it, and the game loads it with collisions. Skipped when its model is missing.",
- "pieces": [
-  {"name": "city_scene", "path": "res://assets/models/setpieces/city_scene.gltf", "x": 1262.0, "z": -300.0, "yaw": 0.608, "title": "City Scene", "author": "mortalityrexotable", "url": "https://sketchfab.com/3d-models/c00b3b8c71594890a2a3c46c20a30b5c"},
-  {"name": "neighbourhood", "path": "res://assets/models/setpieces/neighbourhood.gltf", "x": 1295.0, "z": 0.0, "yaw": -0.089, "title": "Neighbourhood City Modular lowpoly", "author": "mortalityrexotable", "url": "https://sketchfab.com/3d-models/6a0e3b97a8a54f2a909d351322916293"}
- ]
+ "pieces": []
 }
