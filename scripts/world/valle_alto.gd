@@ -12,6 +12,7 @@ extends Node3D
 const DIR: String = MapData.WORLD_DIR + "godot/"
 const TEX_DIR: String = "res://assets/textures/terrain/"
 const PH: String = "res://assets/textures/polyhaven/"
+const ROAD: String = "res://assets/textures/road_mockup/"
 
 @export_group("Sky and light")
 @export var hdri: Texture2D = preload("res://assets/hdri/kloppenheim_06_puresky_2k.hdr")
@@ -33,6 +34,7 @@ const PH: String = "res://assets/textures/polyhaven/"
 @export var macro_variation_2: Color = Color(1.0, 0.92, 0.82)
 @export_group("Roads and water")
 @export var road_view_distance: float = 1400.0
+@export var sidewalk_scale: float = 0.3     ## sidewalk texture repeats per metre (one slab about 0.8 m)
 @export var sea_size: float = 16000.0
 
 var info: Dictionary
@@ -141,7 +143,7 @@ func _build_meshes() -> void:
 	var blob := FileAccess.get_file_as_bytes(DIR + "meshes_a.bin")
 	var mats := {
 		"asphalt": _road_material(),
-		"sidewalk": _orm_material("concrete_pavement_02", 0.4),
+		"sidewalk": _sidewalk_material(),
 		"water": _water_material(),
 	}
 	var holder := Node3D.new()
@@ -214,6 +216,23 @@ func _road_material() -> ShaderMaterial:
 	m.set_shader_parameter("cobble_albedo", load(PH + "cobblestone_floor_08/cobblestone_floor_08_diff_1k.jpg"))
 	m.set_shader_parameter("cobble_normal", load(PH + "cobblestone_floor_08/cobblestone_floor_08_nor_gl_1k.jpg"))
 	m.set_shader_parameter("cobble_arm", load(PH + "cobblestone_floor_08/cobblestone_floor_08_arm_1k.jpg"))
+	m.set_shader_parameter("wear_tex", load(ROAD + "road_wear.png"))
+	m.set_shader_parameter("crossing_tex", load(ROAD + "crossings_diff.jpg"))
+	m.set_shader_parameter("bike_tex", load(ROAD + "bike_lane_diff.jpg"))
+	return m
+
+
+## Sidewalks: concrete slabs with a worn kerb (textures from the "City Road Layout Mockup", CC BY).
+func _sidewalk_material() -> ORMMaterial3D:
+	var m := ORMMaterial3D.new()
+	m.albedo_texture = load(ROAD + "sidewalk_diff.jpg")
+	m.orm_texture = load(ROAD + "sidewalk_orm.jpg")
+	m.normal_enabled = true
+	m.normal_texture = load(ROAD + "sidewalk_nor_gl.jpg")
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(sidewalk_scale, sidewalk_scale, sidewalk_scale)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
 
 

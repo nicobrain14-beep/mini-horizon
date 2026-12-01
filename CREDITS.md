@@ -25,6 +25,9 @@ Complementos:
   "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding
   from NSF EIA-0196217." Free for research and commercial use. http://mocap.cs.cmu.edu
 
+## Calles
+- Texturas de calle (desgaste de llantas, cebras, ciclovía, banquetas): "[FREE] City Road Layout Mockup" de 99.Miles — CC BY 4.0. https://sketchfab.com/3d-models/3260e3fef3434939bc8df94a0a15ead3
+
 ## Mobiliario urbano
 - Props de calle de Poly Haven (CC0): faroles, hidrantes, botes de basura, bancas, jardineras, macetas, cajas de servicio, árboles (jacaranda, island tree, tree small), arbustos, carro tapado, cajas y bolsas. https://polyhaven.com
 - Postes de luz, postes de electricidad y semáforos: "City Kit (Roads)" de Kenney — CC0. https://kenney.nl
@@ -35,7 +38,6 @@ Complementos:
 Modelos 3D con licencia Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vueltas a guardar para Godot.
 
-- "The facade of an old house" por 3dhdscan — https://sketchfab.com/3d-models/8fb4773d006a4917a65aebf320515998
 - "Realistic chicago buildings" por 99.Miles — https://sketchfab.com/3d-models/c4a3993ef1e84e6d9d5a15c78da88aae
 - "American House" por AleixoAlonso — https://sketchfab.com/3d-models/798ffaeadacf4e08a2665785422fb45d
 - "House: "Fleetwood" (Design 50)" por AleixoAlonso — https://sketchfab.com/3d-models/bd4f4d5b7fca476cb7d260a605192bc2
@@ -49,23 +51,14 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Low Poly Portuguese Village House 2" por alexferrart3D — https://sketchfab.com/3d-models/4e2355f65bf942879113dd3640bba962
 - "Low Poly Portuguese Village House 3" por alexferrart3D — https://sketchfab.com/3d-models/994e1e752ac04d02a8918763fbaf3651
 - "Low Poly Portuguese Warehouse" por alexferrart3D — https://sketchfab.com/3d-models/d2dc18ccd95745f695f634e6ab937109
-- "Low Poly Roman Insula 1 (WIP)" por alexferrart3D — https://sketchfab.com/3d-models/6562e2ffeb3c4bd8ae5b714c6600db20
-- "Low Poly Roman Insula 2 (WIP)" por alexferrart3D — https://sketchfab.com/3d-models/8660ef9da4ad40f49f5ad40ee98905c1
-- "Low Poly Roman Insula 3 (WIP)" por alexferrart3D — https://sketchfab.com/3d-models/2d2eb795459947aea9f3c7e2c54329b3
-- "Low Poly Roman Insula 4 (WIP)" por alexferrart3D — https://sketchfab.com/3d-models/dd99bc7dca564b5cb6ccc717c89a4b9d
-- "Modular Slums" por alexferrart3D — https://sketchfab.com/3d-models/e2b6f532e1fe4f7280890971d78183f4
 - "Traditional House Designing" por ALEXMOt — https://sketchfab.com/3d-models/a6318786f4d040b8b7c6f12929cf3fce
 - "Generic Sedan" por alfaruh — https://sketchfab.com/3d-models/93339fc811174b788daf6cd736d5c777
 - "High rise building (improved SketchUp reupload)" por alwayshasbean — https://sketchfab.com/3d-models/b05e137cee37443e91d750cd9e86d91d
 - "Eclipse Tower" por amineloop — https://sketchfab.com/3d-models/9e40c1c26e4b4333a37f1d5c40e3d4ea
-- "Favelas" por amineloop — https://sketchfab.com/3d-models/03a03568eb0d4c9cbae9b1ce4091b059
 - "Osijek - Saint Michael Church" por archived6216 — https://sketchfab.com/3d-models/2c62facb7ef8497788523ca2ed036d29
 - "Low- Poly Car No. 1" por Arcturus3D — https://sketchfab.com/3d-models/d77a948b14044894bd24f9ef4ee83c5c
 - "Medieval Market Stall" por AspectStudio — https://sketchfab.com/3d-models/b5d87398b87a4e7ab8959da2c6a47056
 - "APARTMENT" por avis10046 — https://sketchfab.com/3d-models/4932f0ee237a4edb8fe3fcea0325c683
-- "House_2" por Bickibarick — https://sketchfab.com/3d-models/c2e0b3bdb90e46a2b3bc77557ef83eee
-- "Brazil House - Low Poly" por BOHNEN — https://sketchfab.com/3d-models/9738b9a091d84d30aa0d88a4243e5863
-- "Abandoned House" por christiances — https://sketchfab.com/3d-models/f67e798ce5224c5193ee6e4f87909ded
 - "Casario Colonial Centro Histórico de Paraty" por DanielGrps — https://sketchfab.com/3d-models/a0aabad079de48ecb808d3825955f66a
 - "Mother Church of Itatiaia – Brazil | Low Poly" por DanielGrps — https://sketchfab.com/3d-models/943df1b555df4a5588c63605c17bda8e
 - "Santa Rita Church – Paraty, Brazil | Low Poly" por DanielGrps — https://sketchfab.com/3d-models/c6cb2b84c399478fac07049c0c03e023
@@ -80,32 +73,18 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Kiri '86 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/5c17c582ef9549798f694b660feea42a
 - "Kiri '94 - Low Poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/b92072c8cd9d4ee6b3c0be45de48223c
 - "Murphy '92 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/bae7fbb58bc04de1ab2d62cd056a4652
-- "Low poly House, single texture" por danzl0 — https://sketchfab.com/3d-models/45f8ec099315437c870d51f5cadeb457
-- "Soviet-Style Apartment Building 3D Model" por daonware — https://sketchfab.com/3d-models/441cccb27b964c689a27e8df4d22eaf8
-- "Big House" por darwin.art — https://sketchfab.com/3d-models/b72afa59467d43a3a48f1434b89d3ac2
-- "City Brownstone Building" por dhiren-sah — https://sketchfab.com/3d-models/69f682e9b7f44b098439abf1264a6dec
 - "Baroque church facade" por EduBar95 — https://sketchfab.com/3d-models/8ad6d3cad8a742c9bf6d251f5b8e8c3d
-- "Stonehearth - Rayya's Children's House" por elhafiedz — https://sketchfab.com/3d-models/0b982dcbfbbb487f9a86d57d0bd07b02
-- "Modern Brick Cabin (Game Ready 3D House)" por Everex.agency — https://sketchfab.com/3d-models/c77dd1988cb6403da4477aecadcc89d6
 - "High Rise Office Building" por fdgasd7 — https://sketchfab.com/3d-models/3db1659ca3984bdbb18d9d3838095bea
 - "bahay4" por gwapzfranz — https://sketchfab.com/3d-models/e3ad7db6543545f4ba36360d6f8588b4
 - "Crown Court (Old City Hall) in Lublin old town" por HANGAR28 — https://sketchfab.com/3d-models/276d968cea0142a797ad0e9d11dd93b8
 - "A Rest House for Family while Traveling" por hericube — https://sketchfab.com/3d-models/b4c3e5dd73084bceb1ed1125e26f7f74
 - "Mexican House 3" por Hollow_Soul_09 — https://sketchfab.com/3d-models/8f7b73d6ba1e4642b3230ed15f3db421
 - "Mexican House 4" por Hollow_Soul_09 — https://sketchfab.com/3d-models/39e4bd5bc7cd4fd8857cc2dd1c437fd3
-- "Mexico house 1" por Hollow_Soul_09 — https://sketchfab.com/3d-models/95ea759ed08840079d4f494ab26aaa42
-- "Favela brasileira" por iagoDev — https://sketchfab.com/3d-models/b9797c38e4e645b39f0cda8c05bebd5f
-- "Favela brasileira 2" por iagoDev — https://sketchfab.com/3d-models/c87942d7d3ba43648920c7f7cd451afc
-- "Old House" por iagoDev — https://sketchfab.com/3d-models/f6548caa15d04a3d987540ac2de486a1
-- "Apartment Building" por IDEANESTX — https://sketchfab.com/3d-models/028b4aae19d748459a206a86a84cca30
 - "Modern Office tower" por JAwws — https://sketchfab.com/3d-models/7bb061bcf7bf4f1c8e3cb35e663a14a8
 - "Medieval Food Stall" por jeandiz — https://sketchfab.com/3d-models/7d9b2922dd0941dab820c4763078c789
-- "Apartment Complex Building" por jimbogies — https://sketchfab.com/3d-models/fa7c256f511946fea3cd819e0f492741
-- "Downtown City Building 04" por jimbogies — https://sketchfab.com/3d-models/826461e0501b44db8dc3962225b1e3c5
 - "Old Apartment Building" por jimbogies — https://sketchfab.com/3d-models/a2a27bec2e364496b34ae399ee93cb67
 - "Low-Poly building V.2" por Karim.Fares — https://sketchfab.com/3d-models/b6584e6de72d44a5a61122dc1ae96033
 - "Business City Building, 3D House" por KarltheDesigner — https://sketchfab.com/3d-models/f83f5c0aef1c412d9cb0056ed6e5634c
-- "Grey Japanease Apartment" por kasuga — https://sketchfab.com/3d-models/8589efeb25284d709934497e02a25421
 - "market stall" por kiselevmiki — https://sketchfab.com/3d-models/6bb15dc7056241bfac6ee747fc866e45
 - "Realistic Tiling Apartment Building low-poly" por kyantoran — https://sketchfab.com/3d-models/12dc03948fd24f23af477cc8e5445353
 - "45° Riga Corner Office [Latvia]" por Lost_Gecko — https://sketchfab.com/3d-models/a3e2b245a4c1483ba47206c312b2980c
@@ -165,19 +144,13 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Troyes Shop 7 [France]" por Lost_Gecko — https://sketchfab.com/3d-models/8fb84880b9234a8a8cbc8b92b46e38a6
 - "Building Apartment 13" por lowlypoly — https://sketchfab.com/3d-models/c6ccc9af5b5c4a10b7b34964d9261c16
 - "Building Apartment 2" por lowlypoly — https://sketchfab.com/3d-models/305a61a885b24540af1c408b78a01b45
-- "Colonial House" por luahart — https://sketchfab.com/3d-models/e5e7aac667844ee2803bafcf384c08a0
-- "Old Cottage" por LukaszKmak — https://sketchfab.com/3d-models/ceff67ca56cd47a6b5890f74325ddd7f
-- "Old Moroccan Neighborhood House - Detailed Asset" por m152027350 — https://sketchfab.com/3d-models/4409e375e67b42e38ff77f08d961023e
-- "Warehouse" por malovsky — https://sketchfab.com/3d-models/b9b3c1486c9e435c919ac16fa4845554
 - "Game Ready Mid Poly Building" por mireubay1 — https://sketchfab.com/3d-models/dc4f6a49d8a7462b9349936b8dc7256e
-- "Old  Mexican Building Facade / 📷 🇲🇽 / 50K MP" por Notoir — https://sketchfab.com/3d-models/6db7aa6a02384b5caf00591e8ee9b248
 - "construction building model" por nslabs — https://sketchfab.com/3d-models/3313ce6ac16e4d86ac3b155adb98490b
 - "European House #1" por Satik64 — https://sketchfab.com/3d-models/a81c9bcf068f47ccb737bead5fac3e0d
 - "European House #2" por Satik64 — https://sketchfab.com/3d-models/c44f6b63ce494780856947d6c337aa0d
 - "European House #3" por Satik64 — https://sketchfab.com/3d-models/ebdc29841f4d4b1fbc3d63c841a0a48a
 - "Side Stalls" por seven.four — https://sketchfab.com/3d-models/fa330c8f231d42ef933e420eb08fe8c8
 - "Market Props" por shonesplash3 — https://sketchfab.com/3d-models/224de833ac6441f095d04df0074c1135
-- "Casa Brasileira" por SnowziN2 — https://sketchfab.com/3d-models/7164cfffd09743899278ab52f688e566
 - "A high-rise apartment building hotel piren." por soysascha — https://sketchfab.com/3d-models/b33977ec61eb4145bee85f62f39cce69
 - "A small commercial-residential building." por soysascha — https://sketchfab.com/3d-models/01b3333d95954c7d952fe423051e1116
 - "Two-story brick family house." por soysascha — https://sketchfab.com/3d-models/5e3e5b5c3d62497798ab136e492b1659
@@ -188,7 +161,6 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Medieval Market Stall Asset Model 1/4" por UgurYksk — https://sketchfab.com/3d-models/ee541c999b8a419ebc540d9461b2f693
 - "Medieval Market Stall Assets 3/4" por UgurYksk — https://sketchfab.com/3d-models/15bcb394d60e4e12991ccad82bb8214a
 - "High Rise Building" por usmanghani3381 — https://sketchfab.com/3d-models/ae6ce5444bc3478a89a72416a5ebc03b
-- "House" por vd.olex — https://sketchfab.com/3d-models/fc9656d4633b4eb4b76e30b695bad057
 - "Low-poly Brick House" por Vitalii.Sandula — https://sketchfab.com/3d-models/ea82ea891829493aadeea889cd473e89
 - "Low Poly Market" por Yanez-Designs — https://sketchfab.com/3d-models/bbe61c6b328e419ead8e1a97492c4a86
 - "modern tower office apartment building" por ziguratarchitecturestudio — https://sketchfab.com/3d-models/65f63fcf1e9a4bd1872f07a6bc750eba

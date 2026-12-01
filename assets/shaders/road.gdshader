@@ -4,7 +4,9 @@ shader_type spatial;
 //   COLOR.r * 8 = style (0 street, 1 town street with a faint centre dash, 2 road: dashed yellow centre and
 //   white edges, 3 avenue: double yellow and lane dashes, 4 highway: double yellow, lane dashes and edges,
 //   5 cobblestone street), COLOR.g = 1 away from crossings (lines fade out near them), COLOR.b * 10 = half
-//   width; UV.x = -1..1 across the road, UV.y = metres along it.
+//   width, COLOR.a * 40 = metres to the nearest crossing; UV.x = -1..1 across the road, UV.y = metres along it.
+// Town streets get zebra crossings at the corners, tyre tracks worn into the lanes, and avenues a green bike
+// lane on each side (the look of the "City Road Layout Mockup" by 99.Miles, CC BY, whose textures these are).
 
 uniform sampler2D asphalt_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -12,6 +14,13 @@ uniform sampler2D asphalt_arm : hint_default_white, filter_linear_mipmap_anisotr
 uniform sampler2D cobble_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cobble_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cobble_arm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D wear_tex : hint_default_transparent, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D crossing_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bike_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float wear_strength = 0.55;
+uniform float zebra_start = 1.2;           // metres from the crossing's edge to the zebra
+uniform float zebra_length = 3.6;
+uniform float bike_lane_width = 1.6;
 uniform float asphalt_scale = 0.22;        // texture repeats per metre
 uniform float cobble_scale = 0.62;
 uniform vec3 white_paint : source_color = vec3(0.88, 0.88, 0.85);
@@ -71,6 +80,27 @@ void fragment() {
 		yellow = (line(x, -0.2, 0.07) + line(x, 0.2, 0.07)) * fade;
 		white = ((line(x, -hw * 0.5, 0.07) + line(x, hw * 0.5, 0.07)) * dashes(v, 3.0, 12.0)
 				+ line(x, -hw + 0.6, 0.08) + line(x, hw - 0.6, 0.08)) * fade;
+	}
+	// tyre tracks along the lanes (not on cobblestone)
+	if (style != 5) {
+		float u = x / max(2.0 * hw, 1.0) + 0.5;
+		float w = texture(wear_tex, vec2(u, v / 14.0)).a;
+		albedo *= 1.0 - w * wear_strength * 0.6;
+	}
+	// bike lanes on the avenues
+	if (style == 3 && abs(x) > hw - bike_lane_width - 0.35 && abs(x) < hw - 0.35) {
+		vec3 bike = texture(bike_tex, vec2(x / 3.0, v / 3.0)).rgb;
+		albedo = mix(albedo, bike, 0.85 * fade);
+		white += line(abs(x), hw - bike_lane_width - 0.35, 0.06) * fade;
+	}
+	// zebra crossings near the corners of town streets
+	float jd = data.a * 40.0;
+	float z0 = hw + zebra_start;
+	if ((style <= 1 || style == 3 || style == 5) && jd > z0 && jd < z0 + zebra_length && data.a < 0.99) {
+		float t = (jd - z0) / zebra_length;
+		vec3 zc = texture(crossing_tex, vec2(x / 8.0, 0.05 + t * 0.4)).rgb;
+		float bright = smoothstep(0.35, 0.6, dot(zc, vec3(0.333)));
+		white = max(white, bright * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.92, 1.0, t)));
 	}
 	float paint = clamp(white + yellow, 0.0, 1.0);
 	vec3 paint_col = white >= yellow ? white_paint : yellow_paint;

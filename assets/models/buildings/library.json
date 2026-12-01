@@ -1,141 +1,6 @@
 {
  "models": [
   {
-   "uid": "f67e798ce5224c5193ee6e4f87909ded",
-   "kind": "barrio",
-   "path": "res://assets/models/buildings/barrio/abandoned_house_f67e79.gltf",
-   "size": [
-    3.49,
-    6.0,
-    3.81
-   ],
-   "tris": 2727,
-   "title": "Abandoned House",
-   "author": "christiances",
-   "url": "https://sketchfab.com/3d-models/f67e798ce5224c5193ee6e4f87909ded",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "9738b9a091d84d30aa0d88a4243e5863",
-   "kind": "barrio",
-   "path": "res://assets/models/buildings/barrio/brazil_house_low_poly_9738b9.gltf",
-   "size": [
-    5.15,
-    6.0,
-    12.75
-   ],
-   "tris": 715,
-   "title": "Brazil House - Low Poly",
-   "author": "BOHNEN",
-   "url": "https://sketchfab.com/3d-models/9738b9a091d84d30aa0d88a4243e5863",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "7164cfffd09743899278ab52f688e566",
-   "kind": "barrio",
-   "path": "res://assets/models/buildings/barrio/casa_brasileira_7164cf.gltf",
-   "size": [
-    7.08,
-    4.44,
-    6.51
-   ],
-   "tris": 3490,
-   "title": "Casa Brasileira",
-   "author": "SnowziN2",
-   "url": "https://sketchfab.com/3d-models/7164cfffd09743899278ab52f688e566",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "c87942d7d3ba43648920c7f7cd451afc",
-   "kind": "barrio",
-   "path": "res://assets/models/buildings/barrio/favela_brasileira_2_c87942.gltf",
-   "size": [
-    3.33,
-    6.0,
-    4.5
-   ],
-   "tris": 950,
-   "title": "Favela brasileira 2",
-   "author": "iagoDev",
-   "url": "https://sketchfab.com/3d-models/c87942d7d3ba43648920c7f7cd451afc",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "b9797c38e4e645b39f0cda8c05bebd5f",
-   "kind": "barrio",
-   "path": "res://assets/models/buildings/barrio/favela_brasileira_b9797c.gltf",
-   "size": [
-    4.63,
-    6.0,
-    6.23
-   ],
-   "tris": 780,
-   "title": "Favela brasileira",
-   "author": "iagoDev",
-   "url": "https://sketchfab.com/3d-models/b9797c38e4e645b39f0cda8c05bebd5f",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "03a03568eb0d4c9cbae9b1ce4091b059",
-   "kind": "barrio",
-   "path": "res://assets/models/buildings/barrio/favelas_03a035.gltf",
-   "size": [
-    30.63,
-    7.5,
-    7.2
-   ],
-   "tris": 4000,
-   "title": "Favelas",
-   "author": "amineloop",
-   "url": "https://sketchfab.com/3d-models/03a03568eb0d4c9cbae9b1ce4091b059",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "c2e0b3bdb90e46a2b3bc77557ef83eee",
-   "kind": "barrio",
-   "path": "res://assets/models/buildings/barrio/house_2_c2e0b3.gltf",
-   "size": [
-    5.37,
-    3.86,
-    4.91
-   ],
-   "tris": 3999,
-   "title": "House_2",
-   "author": "Bickibarick",
-   "url": "https://sketchfab.com/3d-models/c2e0b3bdb90e46a2b3bc77557ef83eee",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "e2b6f532e1fe4f7280890971d78183f4",
-   "kind": "barrio",
-   "path": "res://assets/models/buildings/barrio/modular_slums_e2b6f5.gltf",
-   "size": [
-    17.25,
-    6.74,
-    6.62
-   ],
-   "tris": 4000,
-   "title": "Modular Slums",
-   "author": "alexferrart3D",
-   "url": "https://sketchfab.com/3d-models/e2b6f532e1fe4f7280890971d78183f4",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "f6548caa15d04a3d987540ac2de486a1",
-   "kind": "barrio",
-   "path": "res://assets/models/buildings/barrio/old_house_f6548c.gltf",
-   "size": [
-    16.0,
-    9.59,
-    11.66
-   ],
-   "tris": 225,
-   "title": "Old House",
-   "author": "iagoDev",
-   "url": "https://sketchfab.com/3d-models/f6548caa15d04a3d987540ac2de486a1",
-   "license": "CC BY 4.0"
-  },
-  {
    "uid": "bbed1d3fdae3493b8f1872c9a9e7e8d4",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/angers_shop_2_france_bbed1d.gltf",
@@ -163,36 +28,6 @@
    "title": "APARTMENT",
    "author": "avis10046",
    "url": "https://sketchfab.com/3d-models/4932f0ee237a4edb8fe3fcea0325c683",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "028b4aae19d748459a206a86a84cca30",
-   "kind": "centro",
-   "path": "res://assets/models/buildings/centro/apartment_building_028b4a.gltf",
-   "size": [
-    10.2,
-    13.0,
-    21.2
-   ],
-   "tris": 6000,
-   "title": "Apartment Building",
-   "author": "IDEANESTX",
-   "url": "https://sketchfab.com/3d-models/028b4aae19d748459a206a86a84cca30",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "fa7c256f511946fea3cd819e0f492741",
-   "kind": "centro",
-   "path": "res://assets/models/buildings/centro/apartment_complex_building_fa7c25.gltf",
-   "size": [
-    51.98,
-    12.0,
-    25.7
-   ],
-   "tris": 6000,
-   "title": "Apartment Complex Building",
-   "author": "jimbogies",
-   "url": "https://sketchfab.com/3d-models/fa7c256f511946fea3cd819e0f492741",
    "license": "CC BY 4.0"
   },
   {
@@ -316,21 +151,6 @@
    "license": "CC BY 4.0"
   },
   {
-   "uid": "69f682e9b7f44b098439abf1264a6dec",
-   "kind": "centro",
-   "path": "res://assets/models/buildings/centro/city_brownstone_building_69f682.gltf",
-   "size": [
-    9.29,
-    12.0,
-    12.85
-   ],
-   "tris": 6000,
-   "title": "City Brownstone Building",
-   "author": "dhiren-sah",
-   "url": "https://sketchfab.com/3d-models/69f682e9b7f44b098439abf1264a6dec",
-   "license": "CC BY 4.0"
-  },
-  {
    "uid": "21818eaa4c1c402a82baf9031ebaa93a",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/cork_corner_shop_1_ireland_21818e.gltf",
@@ -376,21 +196,6 @@
    "license": "CC BY 4.0"
   },
   {
-   "uid": "826461e0501b44db8dc3962225b1e3c5",
-   "kind": "centro",
-   "path": "res://assets/models/buildings/centro/downtown_city_building_04_826461.gltf",
-   "size": [
-    29.37,
-    12.0,
-    17.04
-   ],
-   "tris": 4238,
-   "title": "Downtown City Building 04",
-   "author": "jimbogies",
-   "url": "https://sketchfab.com/3d-models/826461e0501b44db8dc3962225b1e3c5",
-   "license": "CC BY 4.0"
-  },
-  {
    "uid": "9304c869ff07425399a054d548bdf4fb",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/feluy_village_house_1_belgium_9304c8.gltf",
@@ -433,21 +238,6 @@
    "title": "Game Ready Mid Poly Building",
    "author": "mireubay1",
    "url": "https://sketchfab.com/3d-models/dc4f6a49d8a7462b9349936b8dc7256e",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "8589efeb25284d709934497e02a25421",
-   "kind": "centro",
-   "path": "res://assets/models/buildings/centro/grey_japanease_apartment_8589ef.gltf",
-   "size": [
-    9.85,
-    17.56,
-    17.1
-   ],
-   "tris": 1271,
-   "title": "Grey Japanease Apartment",
-   "author": "kasuga",
-   "url": "https://sketchfab.com/3d-models/8589efeb25284d709934497e02a25421",
    "license": "CC BY 4.0"
   },
   {
@@ -946,21 +736,6 @@
    "license": "CC BY 4.0"
   },
   {
-   "uid": "8fb4773d006a4917a65aebf320515998",
-   "kind": "centro",
-   "path": "res://assets/models/buildings/centro/the_facade_of_an_old_house_8fb477.gltf",
-   "size": [
-    23.83,
-    12.05,
-    4.81
-   ],
-   "tris": 6000,
-   "title": "The facade of an old house",
-   "author": "3dhdscan",
-   "url": "https://sketchfab.com/3d-models/8fb4773d006a4917a65aebf320515998",
-   "license": "CC BY 4.0"
-  },
-  {
    "uid": "ba987b3d4a1e4b96822048f5cc32c4ec",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/tramain_house_1_france_ba987b.gltf",
@@ -1186,21 +961,6 @@
    "license": "CC BY 4.0"
   },
   {
-   "uid": "e5e7aac667844ee2803bafcf384c08a0",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/colonial_house_e5e7aa.gltf",
-   "size": [
-    10.24,
-    6.88,
-    11.55
-   ],
-   "tris": 5000,
-   "title": "Colonial House",
-   "author": "luahart",
-   "url": "https://sketchfab.com/3d-models/e5e7aac667844ee2803bafcf384c08a0",
-   "license": "CC BY 4.0"
-  },
-  {
    "uid": "28262619cb304134830b4ebeafdf090b",
    "kind": "colonial",
    "path": "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_1_282626.gltf",
@@ -1261,66 +1021,6 @@
    "license": "CC BY 4.0"
   },
   {
-   "uid": "6562e2ffeb3c4bd8ae5b714c6600db20",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/low_poly_roman_insula_1_wip_6562e2.gltf",
-   "size": [
-    8.26,
-    6.5,
-    10.82
-   ],
-   "tris": 3618,
-   "title": "Low Poly Roman Insula 1 (WIP)",
-   "author": "alexferrart3D",
-   "url": "https://sketchfab.com/3d-models/6562e2ffeb3c4bd8ae5b714c6600db20",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "8660ef9da4ad40f49f5ad40ee98905c1",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/low_poly_roman_insula_2_wip_8660ef.gltf",
-   "size": [
-    6.02,
-    6.5,
-    7.92
-   ],
-   "tris": 2628,
-   "title": "Low Poly Roman Insula 2 (WIP)",
-   "author": "alexferrart3D",
-   "url": "https://sketchfab.com/3d-models/8660ef9da4ad40f49f5ad40ee98905c1",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "2d2eb795459947aea9f3c7e2c54329b3",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/low_poly_roman_insula_3_wip_2d2eb7.gltf",
-   "size": [
-    3.47,
-    6.5,
-    8.24
-   ],
-   "tris": 1557,
-   "title": "Low Poly Roman Insula 3 (WIP)",
-   "author": "alexferrart3D",
-   "url": "https://sketchfab.com/3d-models/2d2eb795459947aea9f3c7e2c54329b3",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "dd99bc7dca564b5cb6ccc717c89a4b9d",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/low_poly_roman_insula_4_wip_dd99bc.gltf",
-   "size": [
-    7.83,
-    6.5,
-    7.83
-   ],
-   "tris": 1286,
-   "title": "Low Poly Roman Insula 4 (WIP)",
-   "author": "alexferrart3D",
-   "url": "https://sketchfab.com/3d-models/dd99bc7dca564b5cb6ccc717c89a4b9d",
-   "license": "CC BY 4.0"
-  },
-  {
    "uid": "8f7b73d6ba1e4642b3230ed15f3db421",
    "kind": "colonial",
    "path": "res://assets/models/buildings/colonial/mexican_house_3_8f7b73.gltf",
@@ -1348,81 +1048,6 @@
    "title": "Mexican House 4",
    "author": "Hollow_Soul_09",
    "url": "https://sketchfab.com/3d-models/39e4bd5bc7cd4fd8857cc2dd1c437fd3",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "95ea759ed08840079d4f494ab26aaa42",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/mexico_house_1_95ea75.gltf",
-   "size": [
-    22.05,
-    6.5,
-    13.15
-   ],
-   "tris": 2664,
-   "title": "Mexico house 1",
-   "author": "Hollow_Soul_09",
-   "url": "https://sketchfab.com/3d-models/95ea759ed08840079d4f494ab26aaa42",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "6db7aa6a02384b5caf00591e8ee9b248",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/old_mexican_building_facade_50k_mp_6db7aa.gltf",
-   "size": [
-    13.57,
-    5.16,
-    9.03
-   ],
-   "tris": 5000,
-   "title": "Old  Mexican Building Facade / \ud83d\udcf7 \ud83c\uddf2\ud83c\uddfd / 50K MP",
-   "author": "Notoir",
-   "url": "https://sketchfab.com/3d-models/6db7aa6a02384b5caf00591e8ee9b248",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "4409e375e67b42e38ff77f08d961023e",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/old_moroccan_neighborhood_house_detailed_4409e3.gltf",
-   "size": [
-    5.6,
-    6.57,
-    4.34
-   ],
-   "tris": 5000,
-   "title": "Old Moroccan Neighborhood House - Detailed Asset",
-   "author": "m152027350",
-   "url": "https://sketchfab.com/3d-models/4409e375e67b42e38ff77f08d961023e",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "0b982dcbfbbb487f9a86d57d0bd07b02",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/stonehearth_rayya_s_children_s_house_0b982d.gltf",
-   "size": [
-    9.68,
-    6.5,
-    9.68
-   ],
-   "tris": 5000,
-   "title": "Stonehearth - Rayya's Children's House",
-   "author": "elhafiedz",
-   "url": "https://sketchfab.com/3d-models/0b982dcbfbbb487f9a86d57d0bd07b02",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "b9b3c1486c9e435c919ac16fa4845554",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/warehouse_b9b3c1.gltf",
-   "size": [
-    12.05,
-    7.28,
-    24.32
-   ],
-   "tris": 5000,
-   "title": "Warehouse",
-   "author": "malovsky",
-   "url": "https://sketchfab.com/3d-models/b9b3c1486c9e435c919ac16fa4845554",
    "license": "CC BY 4.0"
   },
   {
@@ -1468,21 +1093,6 @@
    "title": "American House",
    "author": "AleixoAlonso",
    "url": "https://sketchfab.com/3d-models/798ffaeadacf4e08a2665785422fb45d",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "b72afa59467d43a3a48f1434b89d3ac2",
-   "kind": "house",
-   "path": "res://assets/models/buildings/house/big_house_b72afa.gltf",
-   "size": [
-    22.14,
-    12.15,
-    14.74
-   ],
-   "tris": 4068,
-   "title": "Big House",
-   "author": "darwin.art",
-   "url": "https://sketchfab.com/3d-models/b72afa59467d43a3a48f1434b89d3ac2",
    "license": "CC BY 4.0"
   },
   {
@@ -1618,51 +1228,6 @@
    "title": "Low-poly Brick House",
    "author": "Vitalii.Sandula",
    "url": "https://sketchfab.com/3d-models/ea82ea891829493aadeea889cd473e89",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "45f8ec099315437c870d51f5cadeb457",
-   "kind": "house",
-   "path": "res://assets/models/buildings/house/low_poly_house_single_texture_45f8ec.gltf",
-   "size": [
-    25.48,
-    10.7,
-    14.31
-   ],
-   "tris": 1995,
-   "title": "Low poly House, single texture",
-   "author": "danzl0",
-   "url": "https://sketchfab.com/3d-models/45f8ec099315437c870d51f5cadeb457",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "c77dd1988cb6403da4477aecadcc89d6",
-   "kind": "house",
-   "path": "res://assets/models/buildings/house/modern_brick_cabin_game_ready_3d_house_c77dd1.gltf",
-   "size": [
-    12.44,
-    6.75,
-    14.65
-   ],
-   "tris": 4281,
-   "title": "Modern Brick Cabin (Game Ready 3D House)",
-   "author": "Everex.agency",
-   "url": "https://sketchfab.com/3d-models/c77dd1988cb6403da4477aecadcc89d6",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "ceff67ca56cd47a6b5890f74325ddd7f",
-   "kind": "house",
-   "path": "res://assets/models/buildings/house/old_cottage_ceff67.gltf",
-   "size": [
-    9.0,
-    7.5,
-    11.29
-   ],
-   "tris": 5000,
-   "title": "Old Cottage",
-   "author": "LukaszKmak",
-   "url": "https://sketchfab.com/3d-models/ceff67ca56cd47a6b5890f74325ddd7f",
    "license": "CC BY 4.0"
   },
   {
@@ -1891,21 +1456,6 @@
    "license": "CC BY 4.0"
   },
   {
-   "uid": "fc9656d4633b4eb4b76e30b695bad057",
-   "kind": "modern",
-   "path": "res://assets/models/buildings/modern/house_fc9656.gltf",
-   "size": [
-    46.79,
-    44.94,
-    25.55
-   ],
-   "tris": 8000,
-   "title": "House",
-   "author": "vd.olex",
-   "url": "https://sketchfab.com/3d-models/fc9656d4633b4eb4b76e30b695bad057",
-   "license": "CC BY 4.0"
-  },
-  {
    "uid": "b6584e6de72d44a5a61122dc1ae96033",
    "kind": "modern",
    "path": "res://assets/models/buildings/modern/low_poly_building_v_2_b6584e.gltf",
@@ -2053,21 +1603,6 @@
    "title": "residental tower office  apartment building",
    "author": "ziguratarchitecturestudio",
    "url": "https://sketchfab.com/3d-models/1fc97eaa61664237b20b7b32dbb3a059",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "441cccb27b964c689a27e8df4d22eaf8",
-   "kind": "modern",
-   "path": "res://assets/models/buildings/modern/soviet_style_apartment_building_3d_model_441ccc.gltf",
-   "size": [
-    11.59,
-    18.03,
-    13.62
-   ],
-   "tris": 7998,
-   "title": "Soviet-Style Apartment Building 3D Model",
-   "author": "daonware",
-   "url": "https://sketchfab.com/3d-models/441cccb27b964c689a27e8df4d22eaf8",
    "license": "CC BY 4.0"
   },
   {

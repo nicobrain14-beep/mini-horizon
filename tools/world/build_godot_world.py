@@ -178,7 +178,7 @@ for ri, r in enumerate(R['roads']):
             pos, uv, col = [], [], []
             for o in (-1.0, 0.0, 1.0):
                 x, z = P[i][0] + nrm[i][0] * o * hw, P[i][2] + nrm[i][1] * o * hw
-                pos.append((x, float(surface_y(x, z, i)), z)); uv.append((o, along[i])); col.append((style / 8.0, fade[i], hw / 10.0, 1.0))
+                pos.append((x, float(surface_y(x, z, i)), z)); uv.append((o, along[i])); col.append((style / 8.0, fade[i], hw / 10.0, min(float(jd[i]) / 40.0, 1.0)))   # alpha: metres to the nearest crossing / 40
             rows.append((pos, uv, col))
         add_strip('asphalt', rows)
         if r['kind'] in TOWN:                                     # sidewalks with a curb, cut at crossings
@@ -336,15 +336,15 @@ log('building library', {k: len(v) for k, v in POOL.items()})
 # kinds by place: (weights, gap between buildings in m)
 MIX = {
     'ciudad_main': ({'centro': 0.55, 'modern': 0.45}, (0.0, 0.6)),
-    'ciudad_side': ({'centro': 0.5, 'house': 0.35, 'barrio': 0.15}, (0.0, 2.0)),
+    'ciudad_side': ({'centro': 0.6, 'house': 0.4}, (0.0, 2.0)),
     'ciudad_hwy': ({'modern': 1.0}, (6.0, 14.0)),
     'ref_tower': ({'modern': 1.0}, (0.0, 3.0)),                 # the city world: by the reference's heights
     'ref_mid': ({'modern': 0.55, 'centro': 0.45}, (0.0, 1.5)),
     'ref_low': ({'centro': 0.85, 'house': 0.15}, (0.0, 1.0)),
-    'ref_house': ({'house': 0.45, 'centro': 0.35, 'barrio': 0.2}, (0.0, 2.5)),
-    'colonial_centre': ({'colonial': 0.88, 'palace': 0.12}, (0.0, 0.0)),
-    'colonial_out': ({'colonial': 0.55, 'house': 0.3, 'barrio': 0.15}, (0.0, 2.5)),
-    'pueblo': ({'house': 0.4, 'colonial': 0.35, 'barrio': 0.25}, (0.5, 5.0)),
+    'ref_house': ({'house': 0.55, 'centro': 0.45}, (0.0, 2.5)),
+    'colonial_centre': ({'colonial': 0.55, 'centro': 0.35, 'palace': 0.1}, (0.0, 0.0)),
+    'colonial_out': ({'colonial': 0.45, 'centro': 0.25, 'house': 0.3}, (0.0, 2.5)),
+    'pueblo': ({'house': 0.55, 'colonial': 0.45}, (0.5, 5.0)),
 }
 LANDMARK = {'ciudad': [], 'san_lucero': ['church', 'church', 'kiosk', 'market_hall'], 'tlacotal': ['church'], 'puerto_chico': ['church'], 'los_magueyes': ['church']}
 def pick_kind(mix):
@@ -506,7 +506,7 @@ for ri, r in enumerate(R['roads']):
                 if placed: USE[mi] = USE.get(mi, 0) + 1; break
             if not placed: s += 1.0; continue
             # now and then something in front of the door: a planter, a potted plant, bags or crates by a shop
-            if MODELS[mi][1] in ('centro', 'colonial', 'house', 'barrio') and rng.random() < 0.18:
+            if MODELS[mi][1] in ('centro', 'colonial', 'house') and rng.random() < 0.18:
                 o = hw + 2.45; a_ = rng.uniform(-0.35, 0.35) * placed
                 fx_, fz_ = x0_ + nrm[i][0] * side * o + t[i][0] * a_, z0_ + nrm[i][1] * side * o + t[i][1] * a_
                 prop(['planter', 'pot', 'clutter'][rng.choice(3, p=[0.45, 0.35, 0.2])], fx_, fz_, math.atan2(-nrm[i][0] * side, -nrm[i][1] * side))
