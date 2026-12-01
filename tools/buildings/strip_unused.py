@@ -1,7 +1,7 @@
 """Removes vertex data the materials never read (extra UV sets, vertex colours) from the building .gltf
 files and rewrites their .bin with only what is used. Safe to run again."""
 import glob, json, os
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'models', 'buildings')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'models', os.environ.get('MODELS', 'buildings'))
 before = after = 0
 for g in sorted(glob.glob(os.path.join(ROOT, '*', '*.gltf'))):
     j = json.load(open(g)); d = os.path.dirname(g)

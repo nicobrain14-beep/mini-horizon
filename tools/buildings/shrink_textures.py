@@ -8,7 +8,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--color', type=int, default=1024); ap.add_argument('--normal', type=int, default=512)
 ap.add_argument('--other', type=int, default=512); ap.add_argument('--quality', type=int, default=78)
 a = ap.parse_args()
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'models', 'buildings')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'models', os.environ.get('MODELS', 'buildings'))
 before = after = 0
 for g in sorted(glob.glob(os.path.join(ROOT, '*', '*.gltf'))):
     j = json.load(open(g)); d = os.path.dirname(g)

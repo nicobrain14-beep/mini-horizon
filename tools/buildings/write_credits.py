@@ -3,7 +3,8 @@ CREDITS.md, between the <!-- buildings --> markers (added at the end the first t
 import json, os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 lib = json.load(open(os.path.join(ROOT, 'assets/models/buildings/library.json')))['models']
-lines = ['<!-- buildings -->', '## Edificios (Sketchfab, CC BY 4.0)', '',
+lib += [m for m in json.load(open(os.path.join(ROOT, 'assets/models/props/library.json')))['models'] if m['license'].startswith('CC BY')]
+lines = ['<!-- buildings -->', '## Edificios y carros estacionados (Sketchfab, CC BY 4.0)', '',
          'Modelos 3D con licencia Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).',
          'Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vueltas a guardar para Godot.', '']
 for m in sorted(lib, key=lambda m: (m['author'].lower(), m['title'].lower())):

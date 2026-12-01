@@ -13,8 +13,8 @@ signal event_activated(id: String)
 signal point_marked(world: Vector2)
 signal cursor_moved(world: Vector2)
 
-const ATLAS_PATH: String = "res://assets/world/map/atlas_4096.jpg"
-const HD_PATH: String = "res://assets/world/map/hd/%d_%d.jpg"
+const ATLAS_PATH: String = MapData.WORLD_DIR + "map/atlas_4096.jpg"
+const HD_PATH: String = MapData.WORLD_DIR + "map/hd/%d_%d.jpg"
 const HD_TILES: int = 16                           # 16 x 16 tiles of 512 px = the 8192 px map
 
 @export_group("View")

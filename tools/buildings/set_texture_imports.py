@@ -4,14 +4,14 @@ normal maps marked as such. Run after adding models, then let Godot reimport (op
 import glob, json, os, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 normal = set()
-for g in glob.glob(os.path.join(ROOT, 'assets/models/buildings/*/*.gltf')):
+for g in glob.glob(os.path.join(ROOT, 'assets/models/' + os.environ.get('MODELS', 'buildings') + '/*/*.gltf')):
     j = json.load(open(g))
     for m in j.get('materials', []):
         t = m.get('normalTexture')
         if t is not None:
             src = j['textures'][t['index']]['source']; normal.add(os.path.join(os.path.dirname(g), j['images'][src]['uri']))
 n = 0
-for f in glob.glob(os.path.join(ROOT, 'assets/models/buildings/*/*_tex*.*')):
+for f in glob.glob(os.path.join(ROOT, 'assets/models/' + os.environ.get('MODELS', 'buildings') + '/*/*_tex*.*')):
     if f.endswith('.import'): continue
     imp = f + '.import'
     s = open(imp).read() if os.path.exists(imp) else '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\n'

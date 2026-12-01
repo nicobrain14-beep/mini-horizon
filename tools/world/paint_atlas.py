@@ -28,7 +28,7 @@ import build_zones                                              # noqa: E402  (z
 STYLE = sys.argv[1] if len(sys.argv) > 1 else 'dark'
 TEX_DIR = sys.argv[2] if len(sys.argv) > 2 else None
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
-W = os.path.join(ROOT, 'assets', 'world')
+W = os.path.join(ROOT, 'assets', os.environ.get('WORLD', 'world'))   # WORLD=world_city for Ciudad Alta
 OUT = os.path.join(W, 'map')
 PX, HD = 4096, 8192
 T0 = time.time()
@@ -254,11 +254,41 @@ if PAL['buildings']:
     def mask_at(name, x, z):
         i = int(np.clip((z + SIZE / 2) / SIZE * PX, 0, PX - 1)); j = int(np.clip((x + SIZE / 2) / SIZE * PX, 0, PX - 1)); return M[name][i, j]
     nb = 0
+    # the playable area: the real buildings and street trees the game places (assets/.../godot/area_a.json),
+    # each footprint where it stands; outside it, footprints along the streets as before
+    GA = os.path.join(W, 'godot', 'area_a.json'); AR = None
+    if os.path.exists(GA):
+        ga = json.load(open(GA)); AR = ga['area']; GM = ga['models']
+        def in_area(x, z): return AR['x0'] <= x <= AR['x0'] + AR['size'] and AR['z0'] <= z <= AR['z0'] + AR['size']
+        roof_of = {}
+        for b in ga['buildings']:
+            m = GM[b[0]]; kind = m['kit']; sc = b[5]; yaw = b[4]; cy, sy = math.cos(yaw), math.sin(yaw)
+            mn, mx_ = m['min'], m['max']
+            pts = []
+            for u, v in ((mn[0], mn[2]), (mx_[0], mn[2]), (mx_[0], mx_[2]), (mn[0], mx_[2])):
+                u *= sc; v *= sc
+                pts.append(hp(b[1] + u * cy + v * sy, b[3] - u * sy + v * cy))
+            if b[0] not in roof_of:
+                warm = kind in ('colonial', 'barrio', 'house', 'palace', 'hacienda', 'church', 'kiosk')
+                pal = PAL['buildings_warm'] if warm else PAL['buildings']
+                hgt = (mx_[1] - mn[1])
+                c = pal[b[0] % len(pal)]
+                if not warm: c = tuple(int(min(255, v * (0.92 + min(hgt, 80) / 400))) for v in c)   # taller: lighter roofs
+                roof_of[b[0]] = c
+            dr.polygon(pts, fill=roof_of[b[0]], outline=tuple(int(v * 0.8) for v in roof_of[b[0]])); nb += 1
+        TRc = PAL['trees']['colors'] if PAL['trees'] else [(60, 96, 58)]
+        for pp in ga['props']:
+            kind = GM[pp[0]]['kit']
+            if kind not in ('prop_tree', 'prop_tree_plaza'): continue
+            r_ = (2.6 if kind == 'prop_tree' else 6.0) * pp[5]; px, pz = hp(pp[1], pp[3]); rp = r_ * HD / SIZE
+            dr.ellipse((px - rp, pz - rp, px + rp, pz + rp), fill=TRc[int(abs(pp[1] * 7 + pp[3])) % len(TRc)])
+        log('real buildings in the playable area', nb)
     for r in R['roads']:
         if r['kind'] not in ('street', 'calle', 'avenue'): continue
         P = np.array(r['pts'])[:, [0, 2]]
         for i in range(2, len(P) - 2, 3):
             x, z = P[i]
+            if AR is not None and in_area(x, z): continue
             d = P[i + 1] - P[i - 1]; d /= max(np.linalg.norm(d), 1e-6); nrm = np.array([-d[1], d[0]])
             metro, colonial = mask_at('metro', x, z), mask_at('colonial', x, z)
             for side in (-1, 1):

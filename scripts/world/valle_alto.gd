@@ -9,7 +9,7 @@ extends Node3D
 ## - the car starts at the festival; the minimap, the map (M) and the GPS use the real position.
 ## Terrain3D is created through ClassDB, so this scene still opens (with a warning) if the plugin is missing.
 
-const DIR: String = "res://assets/world/godot/"
+const DIR: String = MapData.WORLD_DIR + "godot/"
 const TEX_DIR: String = "res://assets/textures/terrain/"
 const PH: String = "res://assets/textures/polyhaven/"
 
@@ -23,10 +23,11 @@ const PH: String = "res://assets/textures/polyhaven/"
 @export var fog_density: float = 0.00045
 @export_group("Terrain")
 ## Texture repeats per vertex for each terrain texture, in the order of area_a.json "textures".
-@export var terrain_uv_scales: PackedFloat32Array = PackedFloat32Array([0.25, 0.22, 0.12, 0.16, 0.16, 0.2, 0.14, 0.14, 0.2, 0.22])
+@export var terrain_uv_scales: PackedFloat32Array = PackedFloat32Array([0.25, 0.22, 0.12, 0.16, 0.16, 0.2, 0.14, 0.14, 0.2, 0.22, 0.34, 0.5])
 ## Tint for each terrain texture (real ground photos are dull; a tint keeps the detail and adds life).
 @export var terrain_tints: PackedColorArray = PackedColorArray([Color(0.62, 0.86, 0.5), Color(0.72, 0.86, 0.62), Color(1, 1, 1), Color(1, 0.96, 0.9),
-		Color(0.9, 0.95, 0.8), Color(1, 1, 1), Color(1, 1, 1), Color(0.85, 0.85, 0.85), Color(1, 1, 1), Color(0.95, 0.95, 0.92)])
+		Color(0.9, 0.95, 0.8), Color(1, 1, 1), Color(1, 1, 1), Color(0.85, 0.85, 0.85), Color(1, 1, 1), Color(0.95, 0.95, 0.92),
+		Color(0.8, 0.84, 0.9), Color(0.9, 0.9, 0.95)])
 ## Large-scale colour variation over the ground, so wide slopes are never one flat colour.
 @export var macro_variation_1: Color = Color(0.9, 1.0, 0.85)
 @export var macro_variation_2: Color = Color(1.0, 0.92, 0.82)

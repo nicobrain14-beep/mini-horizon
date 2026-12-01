@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
-W = os.path.join(ROOT, 'assets', 'world')
+W = os.path.join(ROOT, 'assets', os.environ.get('WORLD', 'world'))   # WORLD=world_city for Ciudad Alta
 OUT = os.path.join(W, 'godot')
 T0 = time.time()
 def log(*a): print(f'[{time.time() - T0:5.1f}s]', *a, flush=True)
@@ -28,13 +28,14 @@ def log(*a): print(f'[{time.time() - T0:5.1f}s]', *a, flush=True)
 AREA = dict(x0=-2600.0, z0=-1200.0, size=4000.0, spacing=2.0)
 NA = int(AREA['size'] / AREA['spacing'])                         # vertices per side
 CHUNK = 500.0
-TEXTURES = ['grass', 'forest', 'rock', 'dry', 'farm', 'sand', 'snow', 'ash', 'mud', 'gravel']   # Terrain3D ids 0..9
+TEXTURES = ['grass', 'forest', 'rock', 'dry', 'farm', 'sand', 'snow', 'ash', 'mud', 'gravel', 'concrete', 'pavers']   # Terrain3D ids 0..11
 TID = {n: i for i, n in enumerate(TEXTURES)}
 STYLE = {'street': 0, 'calle': 1, 'road': 2, 'avenue': 3, 'ring': 4, 'hwy': 4}   # 5 = cobblestone (San Lucero)
 TOWN = ('street', 'calle', 'avenue')
 LIFT = 0.07
 
 D = json.load(open(os.path.join(W, 'world.json')))
+if 'area' in D: AREA = dict(D['area']); NA = int(AREA['size'] / AREA['spacing'])
 R = json.load(open(os.path.join(W, 'roads.json')))
 C = np.load(os.path.join(W, 'cache.npz'))
 SIZE, N = D['size'], D['n']; CELL = SIZE / (N - 1)
@@ -89,10 +90,27 @@ dirt = np.asarray(dirt) > 0; shoulder = np.asarray(shoulder) > 0
 base = np.where(dirt, TID['gravel'], base)
 over = np.where(dirt, TID['mud'], np.where(shoulder, TID['gravel'], over))         # shoulders: gravel blended into the grass
 blend = np.where(dirt, 0.25 + 0.4 * m['n1'], np.where(shoulder, 0.45 + 0.2 * m['n1'], blend))
+# towns: the ground along the streets is paved (lots, driveways, the space between buildings), the plazas are
+# paved with pavers, and only the yards behind (far from any street) stay green
+townA = np.clip(bilinear(np.clip(C['metro'].astype(np.float32) + C['colonial'].astype(np.float32) + C['mini'].astype(np.float32), 0, 1), XA, ZA), 0, 1) > 0.45
+street_zone = Image.new('L', (NA, NA), 0); szd = ImageDraw.Draw(street_zone)
+for r in R['roads']:
+    if r['kind'] in ('street', 'calle', 'avenue'):
+        szd.line([apx(p[0], p[2]) for p in r['pts']], fill=255, width=int((2 * r['hw'] + 2 * 30.0) / AREA['spacing']), joint='curve')
+street_zone = np.asarray(street_zone) > 0
+paved = townA & street_zone & ~dirt & (m['water'] < 0.3)
+plaza = np.zeros_like(paved)
+for k, c in D['cities'].items():
+    plaza |= np.hypot(XA - c['x'], ZA - c['z']) < (70.0 if c.get('tier') != 'mini' else 45.0)
+base = np.where(paved, np.where(plaza, TID['pavers'], TID['concrete']), base)
+over = np.where(paved, np.where(plaza, TID['concrete'], TID['grass']), over)
+blend = np.where(paved, np.clip((m['n2'] - 0.55) * 1.2, 0, 0.35), blend)   # a few weedy, worn patches
+yards = townA & ~street_zone & ~dirt & (m['water'] < 0.3)
+over = np.where(yards, TID['concrete'], over); blend = np.where(yards, np.clip((m['n1'] - 0.6) * 1.5, 0, 0.4), blend)
 angle = (m['n1'] * 31).astype(np.int64) % 16                      # texture rotation drifts with noise: less tiling
 ctrl = ((base.astype(np.uint32) & 31) << 27) | ((over.astype(np.uint32) & 31) << 22) | ((np.clip(blend * 255, 0, 255).astype(np.uint32) & 255) << 14) | ((angle.astype(np.uint32) & 15) << 10)
 ctrl.astype('<u4').tofile(os.path.join(OUT, 'control_a.bin'))
-log('control map', np.bincount(base.ravel(), minlength=10))
+log('control map', np.bincount(base.ravel(), minlength=len(TEXTURES)))
 
 # ---------------------------------------------------------------- meshes
 NODES = np.array([[n[0], n[2]] for n in R['graph']['nodes']]); DEG = np.zeros(len(NODES), int)
@@ -192,6 +210,7 @@ for rv in D['rivers']:
 # the lake: a grid of 12 m cells over the lake (the shore terrain hides the edges)
 LAKE = D['lake']['level']
 lk = bilinear(C['lake'].astype(np.float32), XA[::6, ::6], ZA[::6, ::6]) > 0.05
+lk &= LAKE > -50
 for i in range(lk.shape[0] - 1):
     for j in range(lk.shape[1] - 1):
         if not lk[i:i + 2, j:j + 2].any(): continue
@@ -218,7 +237,7 @@ fx, fz = D['places'][[p['id'] for p in D['places']].index('festival')]['x'], D['
 # spawn: on the road nearest the festival, facing along it
 best = None
 for r in R['roads']:
-    if r['kind'] in ('hwy', 'road'):
+    if r['kind'] in ('hwy', 'road', 'avenue'):
         P = np.array(r['pts']); d = np.hypot(P[:, 0] - fx, P[:, 2] - fz); i = int(np.argmin(d))
         if best is None or d[i] < best[0]: best = (d[i], P, i)
 _, P, i = best; j = min(i + 1, len(P) - 1); k = max(i - 1, 0)
@@ -255,6 +274,18 @@ def models_of(kit, pattern):
 LIGHT = models_of('roads', 'light-curved.glb')[0]; POLE = models_of('roads', 'electricity-pole.glb')[0]
 TLIGHT = models_of('roads', 'traffic-light.glb')[0]
 PROP_SCALE = {LIGHT: 10.0, POLE: 15.0, TLIGHT: 11.0}
+# street props (Poly Haven, CC0; assets/models/props/library.json): role -> model indices
+PROPS = {}
+_pl = os.path.join(ROOT, 'assets', 'models', 'props', 'library.json')
+if os.path.exists(_pl):
+    for e in json.load(open(_pl))['models']:
+        mn, mx = glb_bounds(os.path.join(ROOT, e['path'][len('res://'):]))
+        MODELS.append([e['path'], 'prop_' + e['role'], mn, mx]); PROPS.setdefault(e['role'], []).append(len(MODELS) - 1)
+def prop(role, x, z, yaw, scale=1.0, lift=0.16):
+    """A street prop standing on the sidewalk (or the ground) at x, z."""
+    if role not in PROPS: return
+    mi = PROPS[role][rng.integers(len(PROPS[role]))]
+    props.append([mi, round(float(x), 2), round(float(terrain_h(x, z)) + LIFT + lift, 2), round(float(z), 2), round(float(yaw), 3), round(float(scale), 3)])
 LIB = json.load(open(os.path.join(LIB_DIR, 'library.json')))
 POOL = {}                                                      # kind -> model indices
 MATS = {}                                                      # model index -> materials (draw calls per copy group)
@@ -274,19 +305,43 @@ def palette(kind, x, z):
         prng = np.random.default_rng(zlib.crc32(repr(key).encode()))
         _palettes[key] = [int(v) for v in prng.choice(pool, min(PALETTE_SIZE, len(pool)), replace=False)]
     return _palettes[key]
-def pick_model(kind, x, z):
+def model_h(m): return MODELS[m][3][1] - MODELS[m][2][1]
+def pick_model(kind, x, z, target_h=None):
     """Three random models from the neighbourhood's palette of this kind; the least used wins (models with many
     materials count as more used), so the palette's models share the street and none repeats too much. Fewer
-    different models per neighbourhood also means fewer draw calls."""
+    different models per neighbourhood also means fewer draw calls. With a target height (from the reference
+    city), the one closest to it wins."""
     pool = palette(kind, x, z)
-    cands = [pool[rng.integers(len(pool))] for _ in range(3)]
-    return min(cands, key=lambda m: (USE.get(m, 0) + 1) * (1.0 + 0.35 * max(0, MATS.get(m, 1) - 3)))
+    cands = [pool[rng.integers(len(pool))] for _ in range(3 if target_h is None else 4)]
+    cost = lambda m: (USE.get(m, 0) + 1) * (1.0 + 0.35 * max(0, MATS.get(m, 1) - 3))
+    if target_h is not None:
+        return min(cands, key=lambda m: abs(math.log(max(model_h(m), 2.0) / max(target_h, 4.0))) * 6.0 + 0.02 * cost(m))
+    return min(cands, key=cost)
+# building heights of the reference city (the city world): how tall the buildings behind each stretch of street are
+REFH = None
+_ref = os.path.join(W, 'reference', 'layout.npz')
+if os.path.exists(_ref):
+    _L = np.load(_ref); REFH = _L['height'].astype(np.float32); REF_W, REF_H = [float(v) for v in _L['size']]
+def ref_height(x, z, nx, nz, side, hw):
+    """The tallest reference building in the strip 6-26 m behind the sidewalk at x, z (0 if none or no reference)."""
+    if REFH is None: return None
+    best = 0.0
+    for depth in (6.0, 12.0, 18.0, 26.0):
+        for along in (-6.0, 0.0, 6.0):
+            px = x + nx * side * (hw + 3.0 + depth) + nz * along; pz = z + nz * side * (hw + 3.0 + depth) - nx * along
+            c = int((px + REF_W / 2) / 2.0); r = int((pz + REF_H / 2) / 2.0)
+            if 0 <= r < REFH.shape[0] and 0 <= c < REFH.shape[1]: best = max(best, float(REFH[r, c]))
+    return best
 log('building library', {k: len(v) for k, v in POOL.items()})
 # kinds by place: (weights, gap between buildings in m)
 MIX = {
     'ciudad_main': ({'centro': 0.55, 'modern': 0.45}, (0.0, 0.6)),
     'ciudad_side': ({'centro': 0.5, 'house': 0.35, 'barrio': 0.15}, (0.0, 2.0)),
     'ciudad_hwy': ({'modern': 1.0}, (6.0, 14.0)),
+    'ref_tower': ({'modern': 1.0}, (0.0, 3.0)),                 # the city world: by the reference's heights
+    'ref_mid': ({'modern': 0.55, 'centro': 0.45}, (0.0, 1.5)),
+    'ref_low': ({'centro': 0.85, 'house': 0.15}, (0.0, 1.0)),
+    'ref_house': ({'house': 0.45, 'centro': 0.35, 'barrio': 0.2}, (0.0, 2.5)),
     'colonial_centre': ({'colonial': 0.88, 'palace': 0.12}, (0.0, 0.0)),
     'colonial_out': ({'colonial': 0.55, 'house': 0.3, 'barrio': 0.15}, (0.0, 2.5)),
     'pueblo': ({'house': 0.4, 'colonial': 0.35, 'barrio': 0.25}, (0.5, 5.0)),
@@ -389,15 +444,36 @@ for ri, r in enumerate(R['roads']):
             elif len(cur) > 3: walkways.append(cur[::2]); cur = []
             else: cur = []
         if len(cur) > 3: walkways.append(cur[::2])
-        # street lights on the curb, every 28-36 m, alternating sides; power poles on residential streets
+        # street furniture along the sidewalk: classic lamps every ~32 m (alternating sides), street trees in the
+        # residential streets, hydrants near the corners, now and then a utility box; cars parked at the curb
+        face = lambda i: math.atan2(-nrm[i][0] * side, -nrm[i][1] * side)      # towards the road
+        along_yaw = lambda i: math.atan2(t[i][0], t[i][1])
+        cd = math.hypot(P[0][0] - (D['cities'].get(city_of(r['id']), {'x': 1e9})['x']), P[0][2] - (D['cities'].get(city_of(r['id']), {'z': 1e9})['z']))
+        leafy = r['kind'] == 'street' and city_of(r['id']) not in ('san_lucero',)
         s = rng.uniform(0, 20) + (0 if side > 0 else 16)
         while s < along[-1]:
-            i = int(np.searchsorted(along, s)); i = min(i, len(P) - 1)
+            i = min(int(np.searchsorted(along, s)), len(P) - 1)
             if ok[i] and jd[i] > hw + 6:
-                x, z = P[i][0] + nrm[i][0] * side * (hw + 0.5), P[i][2] + nrm[i][1] * side * (hw + 0.5)
-                pid = LIGHT if r['kind'] != 'street' or rng.random() < 0.5 else POLE
-                props.append([pid, round(x, 2), round(float(terrain_h(x, z)) + LIFT + 0.16, 2), round(z, 2), round(math.atan2(-nrm[i][0] * side, -nrm[i][1] * side), 3), PROP_SCALE[pid]])
+                o = hw + 0.45
+                prop('lamp', P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o, face(i))
             s += rng.uniform(28, 36) * 2
+        s = rng.uniform(6, 14)
+        while s < along[-1]:
+            i = min(int(np.searchsorted(along, s)), len(P) - 1)
+            if ok[i] and jd[i] > hw + 8:
+                roll = rng.random(); o = hw + 1.6
+                x, z = P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o
+                if leafy and roll < 0.5: prop('tree', x, z, rng.uniform(0, 6.283), rng.uniform(0.85, 1.15))
+                elif 0.5 <= roll < 0.54: prop('utility', P[i][0] + nrm[i][0] * side * (hw + 2.1), P[i][2] + nrm[i][1] * side * (hw + 2.1), face(i) + math.pi)
+                elif 0.54 <= roll < 0.72 and r['kind'] != 'avenue':
+                    oc = hw - 1.25                                             # parked at the curb, along the street
+                    prop('car', P[i][0] + nrm[i][0] * side * oc, P[i][2] + nrm[i][1] * side * oc, along_yaw(i) + (0 if side > 0 else math.pi), 1.0, 0.0)
+            s += rng.uniform(14, 24)
+        for end_i in (0, len(P) - 1):                                     # a hydrant near each corner
+            j = int(np.searchsorted(along, along[end_i] + (12 if end_i == 0 else -12))); j = min(max(j, 0), len(P) - 1)
+            if ok[j] and rng.random() < 0.35 and jd[j] > hw + 5:
+                o = hw + 0.6
+                prop('hydrant', P[j][0] + nrm[j][0] * side * o, P[j][2] + nrm[j][1] * side * o, face(j))
         # buildings, front on the sidewalk; never the same model twice in a row
         s = rng.uniform(0, 6); last = -1
         while s < along[-1]:
@@ -407,7 +483,15 @@ for ri, r in enumerate(R['roads']):
             townness = float(bilinear(town_m, x0_, z0_))
             if townness < 0.3 and rng.random() < 0.5: s += 8.0; continue
             centre_d = math.hypot(x0_ - cxy[0], z0_ - cxy[1])
-            if city == 'ciudad':
+            target_h = None
+            if city == 'ciudad' and REFH is not None:
+                # what the reference city has here: towers, mid-rise blocks, low city buildings or houses
+                th = ref_height(x0_, z0_, nrm[i][0], nrm[i][1], side, hw)
+                if th >= 55: place, target_h = 'ref_tower', th
+                elif th >= 22: place, target_h = 'ref_mid', th
+                elif th >= 9: place, target_h = 'ref_low', th
+                else: place, target_h = 'ref_house', 8.0
+            elif city == 'ciudad':
                 place = 'ciudad_hwy' if near_highway(x0_, z0_) and townness < 0.6 else ('ciudad_main' if r['kind'] in ('avenue', 'calle') else 'ciudad_side')
             elif city == 'san_lucero':
                 place = 'colonial_centre' if centre_d < 240 else 'colonial_out'
@@ -416,13 +500,33 @@ for ri, r in enumerate(R['roads']):
             mix, gap = MIX[place]
             placed = 0.0
             for attempt in range(7):                          # a model that does not fit: try another one
-                mi = pick_model(pick_kind(mix), x0_, z0_)
+                mi = pick_model(pick_kind(mix), x0_, z0_, target_h)
                 if mi == last: continue
                 placed = try_place(mi, x0_, z0_, t[i], nrm[i], side, hw)
                 if placed: USE[mi] = USE.get(mi, 0) + 1; break
             if not placed: s += 1.0; continue
+            # now and then something in front of the door: a planter, a potted plant, bags or crates by a shop
+            if MODELS[mi][1] in ('centro', 'colonial', 'house', 'barrio') and rng.random() < 0.18:
+                o = hw + 2.45; a_ = rng.uniform(-0.35, 0.35) * placed
+                fx_, fz_ = x0_ + nrm[i][0] * side * o + t[i][0] * a_, z0_ + nrm[i][1] * side * o + t[i][1] * a_
+                prop(['planter', 'pot', 'clutter'][rng.choice(3, p=[0.45, 0.35, 0.2])], fx_, fz_, math.atan2(-nrm[i][0] * side, -nrm[i][1] * side))
             last = mi
             s += placed + rng.uniform(*gap)
+# the plazas: jacarandas and benches (each with a bin) around each town's centre, where the ground is free
+for k, c in D['cities'].items():
+    if not inside(c['x'], c['z']): continue
+    for ring_r, count in ((26.0, 10), (40.0, 14)):
+        for q in range(count):
+            a = q / count * 2 * math.pi + rng.uniform(-0.1, 0.1)
+            x, z = c['x'] + math.cos(a) * ring_r, c['z'] + math.sin(a) * ring_r
+            ci, cj = int((z - AREA['z0']) / OCC_RES), int((x - AREA['x0']) / OCC_RES)
+            if not (0 <= ci < NO and 0 <= cj < NO) or occ[max(ci - 3, 0):ci + 4, max(cj - 3, 0):cj + 4].any(): continue
+            occ[max(ci - 3, 0):ci + 4, max(cj - 3, 0):cj + 4] = 150
+            if q % 2 == 0: prop('tree_plaza' if ring_r > 30 else 'tree', x, z, rng.uniform(0, 6.283), rng.uniform(0.55, 0.75) if ring_r > 30 else 1.0, 0.0)
+            else:
+                yaw = math.atan2(c['x'] - x, c['z'] - z)                         # benches face the middle of the plaza
+                prop('bench', x, z, yaw, 1.0, 0.0); prop('bin', x + math.cos(a + 1.57) * 1.4, z + math.sin(a + 1.57) * 1.4, yaw, 1.0, 0.0)
+log('props', {k: sum(1 for p_ in props if MODELS[p_[0]][1] == 'prop_' + k) for k in PROPS})
 # traffic lights at the busier town crossings
 for ni, (x, z) in enumerate(NODES):
     if DEG[ni] >= 4 and inside(x, z) and float(bilinear(town_m, x, z)) > 0.5 and rng.random() < 0.35:

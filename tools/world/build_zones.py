@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
-W = os.path.join(ROOT, 'assets', 'world')
+W = os.path.join(ROOT, 'assets', os.environ.get('WORLD', 'world'))   # WORLD=world_city for Ciudad Alta
 D = json.load(open(os.path.join(W, 'world.json')))
 R = json.load(open(os.path.join(W, 'roads.json')))
 C = np.load(os.path.join(W, 'cache.npz'))
@@ -42,10 +42,13 @@ COLONIAS = ['Centro', 'El Malecón', 'La Aduana', 'Las Gaviotas', 'Colonia del F
 BARRIOS = ['Plaza Mayor', 'San Juan', 'El Carmen', 'La Soledad', 'Santa Ana', 'San Miguelito', 'El Calvario', 'La Cruz',
            'Los Lavaderos', 'El Tanque', 'San Pedro', 'Las Flores', 'El Arenal', 'Tepetate']
 CITY_NAMES = {'ciudad': 'Ciudad Alta', 'san_lucero': 'San Lucero'}
+if 'zones' in D:                                               # a world that brings its own names (the city world)
+    REGIONS = [tuple(r) for r in D['zones']['regions']]; ISLAND = None; TOWNS = {}
+    COLONIAS = D['zones']['colonias']; BARRIOS = []; CITY_NAMES = {'ciudad': D['zones']['city_name']}
 
 # the zone table: regions, the island, towns, then colonias and barrios (index 0 = water)
 ZONES = [dict(id=r[0], name=r[1], kind='region', seed=(r[2], r[3])) for r in REGIONS]
-ZONES.append(dict(id=ISLAND[0], name=ISLAND[1], kind='region', seed=(ISLAND[2], ISLAND[3])))
+if ISLAND: ZONES.append(dict(id=ISLAND[0], name=ISLAND[1], kind='region', seed=(ISLAND[2], ISLAND[3])))
 ZONES += [dict(id=k, name=v, kind='pueblo', seed=(D['cities'][k]['x'], D['cities'][k]['z'])) for k, v in TOWNS.items()]
 for cid, names in (('ciudad', COLONIAS), ('san_lucero', BARRIOS)):
     for d in (d for d in R['districts'] if d['city'] == cid):
@@ -66,11 +69,12 @@ def labels(px):
     # regions on warped coordinates (wandering borders)
     best = np.full((px, px), np.inf, np.float32)
     for z in ZONES:
-        if z['kind'] != 'region' or z['id'] == ISLAND[0]: continue
+        if z['kind'] != 'region' or (ISLAND and z['id'] == ISLAND[0]): continue
         d = np.hypot(WX - z['seed'][0], WZ - z['seed'][1]); b = d < best
         best[b] = d[b]; out[b] = IDX[z['id']]
-    island = np.hypot(X - ISLAND[2], Z - ISLAND[3]) < ISLAND[4]
-    out[island] = IDX[ISLAND[0]]
+    if ISLAND:
+        island = np.hypot(X - ISLAND[2], Z - ISLAND[3]) < ISLAND[4]
+        out[island] = IDX[ISLAND[0]]
     # towns and city districts (a lighter warp: borders follow the change of street grid)
     MX, MZ = X + 0.25 * (WX - X), Z + 0.25 * (WZ - Z)
     mini = _up(C['mini'], px) > 0.5
@@ -85,7 +89,7 @@ def labels(px):
     for k in TOWNS:
         s = ZONES[IDX[k] - 1]['seed']; d = np.hypot(X - s[0], Z - s[1]); b = d < best
         best[b] = d[b]; lab[b] = IDX[k]
-    out[mini] = lab[mini]
+    if TOWNS: out[mini] = lab[mini]
     water = (_up(C['water'].astype(np.float32), px) > 0.5) & ((_up(C['h'], px) < 0.4) | (_up(C['lake'], px) > 0.35))
     out[water] = 0
     return out

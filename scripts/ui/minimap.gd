@@ -6,7 +6,7 @@ extends CanvasLayer
 ## waypoint (stuck to the rim, pointing the way, when it is off the map) and the player arrow in the
 ## middle. The name of the zone appears above it whenever the player enters a new one.
 
-const MAP_PATH: String = "res://assets/world/map/atlas_4096.jpg"
+const MAP_PATH: String = MapData.WORLD_DIR + "map/atlas_4096.jpg"
 const SHADER_PATH: String = "res://assets/shaders/minimap.gdshader"
 
 @export_group("Layout")

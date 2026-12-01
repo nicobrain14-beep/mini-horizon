@@ -26,45 +26,15 @@ Complementos:
   from NSF EIA-0196217." Free for research and commercial use. http://mocap.cs.cmu.edu
 
 ## Mobiliario urbano
+- Props de calle de Poly Haven (CC0): faroles, hidrantes, botes de basura, bancas, jardineras, macetas, cajas de servicio, árboles (jacaranda, island tree, tree small), arbustos, carro tapado, cajas y bolsas. https://polyhaven.com
 - Postes de luz, postes de electricidad y semáforos: "City Kit (Roads)" de Kenney — CC0. https://kenney.nl
 
 <!-- buildings -->
-## Edificios (Sketchfab, CC BY 4.0)
+## Edificios y carros estacionados (Sketchfab, CC BY 4.0)
 
 Modelos 3D con licencia Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vueltas a guardar para Godot.
 
-- "Abovyan 1/3 Office Building — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/1f392c141b7f4e2ca19d784eb1d7f211
-- "Abovyan 5/5 Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/af3420994a734c73b58bcb95cd325d0a
-- "Adonts 6/1 Apartment Block — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/3417e787a1a04e989fa38d5ef8a888c1
-- "Agatangeghos 7 Apartment Block — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/33442718e4124b25b3652fda16e7d9af
-- "Argishti 11/12 Crowned Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/8fb664d72f154be4a068a1b9f80c6a07
-- "Buzand x Koghbatsi Corner Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/6004b2218eae491dbc0f8ac2ddb7e351
-- "Glendale Hills Khorhrdaran Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/3b2d330fba5f4e9686f3e55a25ccdb59
-- "Grand Hotel Yerevan — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/18639b05cbbe47ac9499b7046ffb5fb1
-- "Hotel Hrazdan — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/f8e3323211614a0a914adb837f2beeb0
-- "Kajaznuni 6 Apartment Slab — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/10282a4763474b1697ea1e9a26852014
-- "Khorenatsi 13 Office Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/960f94164713442ba28d42faf0311ec8
-- "Khorenatsi 31/2 Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/2c2d318537bf4d67992ae5154084def3
-- "King Pap 4/6 Residential Block — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/d67a76c45f2e4688b241122c7548dd41
-- "Komitas 15 Residential Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/0dd032eacd914142b6ccf5416e371b9e
-- "Komitas 59 Residential Towers — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/1374acd7b3904ba38f2e4a98fcf3fdea
-- "Lemkin 14 Apartment Slab — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/68f94b122e114c67bfcee71b56bde8eb
-- "Leo 1 Residential Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/62c202d512834515b457753291266c20
-- "Mashtots & Buzand Apartments — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/979cedfd516f4f73858c22e205b60d65
-- "Monte Melkonian Ave Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/271da091449742c39fc9218180dfca06
-- "Moskovyan 28 Apartment Slab — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/55697fad9ac84e9baa6d4aa17e49666c
-- "Papazyan Lane 118/1 Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/89a2335c19cf45da931a055346eac8f4
-- "Paris Hotel, Pap Tagavori 4/6 — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/cde68a5798584d5888cabe145bc0a72a
-- "Paronyan Street New Block — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/f74619b846a24aa1adc03ed001ba6427
-- "Pavstos Buzand 7 — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/dfb2634194124b36a0718d866d96050e
-- "Pushkin 25 Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/e13b8d72ed05410d90f67a6de8288d06
-- "Rostom 29 Residences — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/3ebd778b561e449da2a80616dcef1906
-- "Sayat-Nova 19/1 Tower — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/1b38df8e31934d0bb37517afb32f07c3
-- "Sayat-Nova 40 Twin Towers — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/5397e971d9e64e8795aaba00d3cb149e
-- "Tashir Mall — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/e390ca07ba50469fa17aa73691ff9153
-- "Theatre and Cinema Institute — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/a8ff57a615944494b77403856e7d2b44
-- "Tigran Mets Ave 29A Apartments — Tiny Yerevan" por 032zolotarev — https://sketchfab.com/3d-models/f8ed42abba08417c80c81c2a15a0f13a
 - "The facade of an old house" por 3dhdscan — https://sketchfab.com/3d-models/8fb4773d006a4917a65aebf320515998
 - "Realistic chicago buildings" por 99.Miles — https://sketchfab.com/3d-models/c4a3993ef1e84e6d9d5a15c78da88aae
 - "American House" por AleixoAlonso — https://sketchfab.com/3d-models/798ffaeadacf4e08a2665785422fb45d
@@ -85,19 +55,31 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Low Poly Roman Insula 4 (WIP)" por alexferrart3D — https://sketchfab.com/3d-models/dd99bc7dca564b5cb6ccc717c89a4b9d
 - "Modular Slums" por alexferrart3D — https://sketchfab.com/3d-models/e2b6f532e1fe4f7280890971d78183f4
 - "Traditional House Designing" por ALEXMOt — https://sketchfab.com/3d-models/a6318786f4d040b8b7c6f12929cf3fce
+- "Generic Sedan" por alfaruh — https://sketchfab.com/3d-models/93339fc811174b788daf6cd736d5c777
 - "High rise building (improved SketchUp reupload)" por alwayshasbean — https://sketchfab.com/3d-models/b05e137cee37443e91d750cd9e86d91d
 - "Eclipse Tower" por amineloop — https://sketchfab.com/3d-models/9e40c1c26e4b4333a37f1d5c40e3d4ea
 - "Favelas" por amineloop — https://sketchfab.com/3d-models/03a03568eb0d4c9cbae9b1ce4091b059
 - "Osijek - Saint Michael Church" por archived6216 — https://sketchfab.com/3d-models/2c62facb7ef8497788523ca2ed036d29
+- "Low- Poly Car No. 1" por Arcturus3D — https://sketchfab.com/3d-models/d77a948b14044894bd24f9ef4ee83c5c
 - "Medieval Market Stall" por AspectStudio — https://sketchfab.com/3d-models/b5d87398b87a4e7ab8959da2c6a47056
 - "APARTMENT" por avis10046 — https://sketchfab.com/3d-models/4932f0ee237a4edb8fe3fcea0325c683
 - "House_2" por Bickibarick — https://sketchfab.com/3d-models/c2e0b3bdb90e46a2b3bc77557ef83eee
-- "House with broken roof" por blujay — https://sketchfab.com/3d-models/df5b23ca63b34684afbefac4f4cd4ae1
 - "Brazil House - Low Poly" por BOHNEN — https://sketchfab.com/3d-models/9738b9a091d84d30aa0d88a4243e5863
 - "Abandoned House" por christiances — https://sketchfab.com/3d-models/f67e798ce5224c5193ee6e4f87909ded
 - "Casario Colonial Centro Histórico de Paraty" por DanielGrps — https://sketchfab.com/3d-models/a0aabad079de48ecb808d3825955f66a
 - "Mother Church of Itatiaia – Brazil | Low Poly" por DanielGrps — https://sketchfab.com/3d-models/943df1b555df4a5588c63605c17bda8e
 - "Santa Rita Church – Paraty, Brazil | Low Poly" por DanielGrps — https://sketchfab.com/3d-models/c6cb2b84c399478fac07049c0c03e023
+- "Carter '98 - Low Poly Model" por DanielZhabotinsky — https://sketchfab.com/3d-models/3af773617c7f481da2ba5d307412ce35
+- "Fairheaven LT '80 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/e2678da920cc4be68dbc193727919ffb
+- "Fairheaven LT '80 Taxi - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/7da68ec2677f4abd8e31e9998b497a67
+- "Fairheaven SW '80 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/ff4cf29564094dc7bd18a8c18e988dc4
+- "Fairheaven SW '84 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787
+- "Illinois '90 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/d604871eee5b4181bb298163b0b675b7
+- "Illinois '90 Taxi #1 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/72d91f4bce814818b3cd1f2de60f8ef2
+- "Kiri '10 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6
+- "Kiri '86 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/5c17c582ef9549798f694b660feea42a
+- "Kiri '94 - Low Poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/b92072c8cd9d4ee6b3c0be45de48223c
+- "Murphy '92 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/bae7fbb58bc04de1ab2d62cd056a4652
 - "Low poly House, single texture" por danzl0 — https://sketchfab.com/3d-models/45f8ec099315437c870d51f5cadeb457
 - "Soviet-Style Apartment Building 3D Model" por daonware — https://sketchfab.com/3d-models/441cccb27b964c689a27e8df4d22eaf8
 - "Big House" por darwin.art — https://sketchfab.com/3d-models/b72afa59467d43a3a48f1434b89d3ac2
@@ -201,12 +183,12 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Two-story brick family house." por soysascha — https://sketchfab.com/3d-models/5e3e5b5c3d62497798ab136e492b1659
 - "Gazebo" por tijmenmatthys — https://sketchfab.com/3d-models/341f8e563e84442984f7286f2266fc68
 - "Family house" por tomas.hukal — https://sketchfab.com/3d-models/5b01e3e82b8742709a2380056ce1599b
+- "Red Truck 3d model - Game Ready" por txyrm70 — https://sketchfab.com/3d-models/4687ef727241450db0699bfb4a54523e
 - "Medieval Market Stall Asset 4/4" por UgurYksk — https://sketchfab.com/3d-models/cb20f7fb78f84347a1bb3b72403c9944
 - "Medieval Market Stall Asset Model 1/4" por UgurYksk — https://sketchfab.com/3d-models/ee541c999b8a419ebc540d9461b2f693
 - "Medieval Market Stall Assets 3/4" por UgurYksk — https://sketchfab.com/3d-models/15bcb394d60e4e12991ccad82bb8214a
 - "High Rise Building" por usmanghani3381 — https://sketchfab.com/3d-models/ae6ce5444bc3478a89a72416a5ebc03b
 - "House" por vd.olex — https://sketchfab.com/3d-models/fc9656d4633b4eb4b76e30b695bad057
-- "Russian five-story building (Free Download)" por visitingskipertv — https://sketchfab.com/3d-models/b771d5ebded0482c99a16d53e0c76d04
 - "Low-poly Brick House" por Vitalii.Sandula — https://sketchfab.com/3d-models/ea82ea891829493aadeea889cd473e89
 - "Low Poly Market" por Yanez-Designs — https://sketchfab.com/3d-models/bbe61c6b328e419ead8e1a97492c4a86
 - "modern tower office apartment building" por ziguratarchitecturestudio — https://sketchfab.com/3d-models/65f63fcf1e9a4bd1872f07a6bc750eba

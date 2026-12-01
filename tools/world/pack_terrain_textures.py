@@ -12,6 +12,7 @@ TEXTURES = [  # (terrain id name, Poly Haven id)
     ('grass', 'leafy_grass'), ('forest', 'forest_ground_04'), ('rock', 'rock_face_03'), ('dry', 'dry_ground_rocks'),
     ('farm', 'farm_furrows'), ('sand', 'sand_01'), ('snow', 'snow_field_aerial'), ('ash', 'cracked_red_ground'),
     ('mud', 'aerial_mud_1'), ('gravel', 'grass_path_2'),
+    ('concrete', 'dirty_concrete'), ('pavers', 'square_concrete_pavers'),     # the city: lots and plazas
 ]
 IMPORT = """[remap]
 
@@ -50,6 +51,8 @@ def find(pid, kind):
     return None
 os.makedirs(OUT, exist_ok=True)
 for name, pid in TEXTURES:
+    if not find(pid, 'Diffuse'):
+        print(name, 'skipped (no source in this folder)'); continue
     d = np.asarray(Image.open(find(pid, 'Diffuse')).convert('RGB').resize((1024, 1024), Image.LANCZOS), np.uint8)
     dp = find(pid, 'Displacement')
     hgt = np.asarray(Image.open(dp).convert('L').resize((1024, 1024), Image.LANCZOS) if dp else Image.fromarray(d).convert('L'), np.uint8)

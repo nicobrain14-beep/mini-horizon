@@ -1,0 +1,500 @@
+{
+ "models": [
+  {
+   "id": "street_lamp_01",
+   "role": "lamp",
+   "path": "res://assets/models/props/lamp/street_lamp_01.gltf",
+   "size": [
+    0.705,
+    3.871,
+    0.385
+   ],
+   "tris": 5000,
+   "title": "Street Lamp 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/street_lamp_01",
+   "license": "CC0"
+  },
+  {
+   "id": "fire_hydrant",
+   "role": "hydrant",
+   "path": "res://assets/models/props/hydrant/fire_hydrant.gltf",
+   "size": [
+    0.256,
+    0.8,
+    0.317
+   ],
+   "tris": 2500,
+   "title": "Fire Hydrant",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/fire_hydrant",
+   "license": "CC0"
+  },
+  {
+   "id": "metal_trash_can",
+   "role": "bin",
+   "path": "res://assets/models/props/bin/metal_trash_can.gltf",
+   "size": [
+    0.651,
+    0.906,
+    0.552
+   ],
+   "tris": 2500,
+   "title": "Metal Trash Can",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/metal_trash_can",
+   "license": "CC0"
+  },
+  {
+   "id": "painted_wooden_bench",
+   "role": "bench",
+   "path": "res://assets/models/props/bench/painted_wooden_bench.gltf",
+   "size": [
+    1.165,
+    0.889,
+    0.497
+   ],
+   "tris": 630,
+   "title": "Painted Wooden Bench",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/painted_wooden_bench",
+   "license": "CC0"
+  },
+  {
+   "id": "planter_box_01",
+   "role": "planter",
+   "path": "res://assets/models/props/planter/planter_box_01.gltf",
+   "size": [
+    0.913,
+    0.425,
+    0.414
+   ],
+   "tris": 3000,
+   "title": "Planter Box 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/planter_box_01",
+   "license": "CC0"
+  },
+  {
+   "id": "planter_box_02",
+   "role": "planter",
+   "path": "res://assets/models/props/planter/planter_box_02.gltf",
+   "size": [
+    1.252,
+    0.454,
+    0.469
+   ],
+   "tris": 3000,
+   "title": "Planter Box 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/planter_box_02",
+   "license": "CC0"
+  },
+  {
+   "id": "concrete_road_barrier",
+   "role": "barrier",
+   "path": "res://assets/models/props/barrier/concrete_road_barrier.gltf",
+   "size": [
+    1.544,
+    0.834,
+    0.634
+   ],
+   "tris": 1500,
+   "title": "Concrete Road Barrier",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/concrete_road_barrier",
+   "license": "CC0"
+  },
+  {
+   "id": "utility_box_01",
+   "role": "utility",
+   "path": "res://assets/models/props/utility/utility_box_01.gltf",
+   "size": [
+    0.518,
+    1.119,
+    0.432
+   ],
+   "tris": 1500,
+   "title": "Utility Box 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/utility_box_01",
+   "license": "CC0"
+  },
+  {
+   "id": "utility_box_02",
+   "role": "utility",
+   "path": "res://assets/models/props/utility/utility_box_02.gltf",
+   "size": [
+    0.918,
+    1.119,
+    0.43
+   ],
+   "tris": 1500,
+   "title": "Utility Box 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/utility_box_02",
+   "license": "CC0"
+  },
+  {
+   "id": "jacaranda_tree",
+   "role": "tree_plaza",
+   "path": "res://assets/models/props/tree_plaza/jacaranda_tree.gltf",
+   "size": [
+    24.347,
+    19.377,
+    19.16
+   ],
+   "tris": 68674,
+   "title": "Jacaranda Tree",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/jacaranda_tree",
+   "license": "CC0"
+  },
+  {
+   "id": "island_tree_01",
+   "role": "tree",
+   "path": "res://assets/models/props/tree/island_tree_01.gltf",
+   "size": [
+    4.747,
+    5.022,
+    4.804
+   ],
+   "tris": 24000,
+   "title": "Island Tree 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/island_tree_01",
+   "license": "CC0"
+  },
+  {
+   "id": "island_tree_02",
+   "role": "tree",
+   "path": "res://assets/models/props/tree/island_tree_02.gltf",
+   "size": [
+    4.111,
+    3.421,
+    4.068
+   ],
+   "tris": 24000,
+   "title": "Island Tree 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/island_tree_02",
+   "license": "CC0"
+  },
+  {
+   "id": "tree_small_02",
+   "role": "tree",
+   "path": "res://assets/models/props/tree/tree_small_02.gltf",
+   "size": [
+    2.927,
+    4.535,
+    4.296
+   ],
+   "tris": 42886,
+   "title": "Tree Small 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/tree_small_02",
+   "license": "CC0"
+  },
+  {
+   "id": "shrub_02",
+   "role": "shrub",
+   "path": "res://assets/models/props/shrub/shrub_02.gltf",
+   "size": [
+    1.11,
+    1.506,
+    1.28
+   ],
+   "tris": 4000,
+   "title": "Shrub 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/shrub_02",
+   "license": "CC0"
+  },
+  {
+   "id": "potted_plant_01",
+   "role": "pot",
+   "path": "res://assets/models/props/pot/potted_plant_01.gltf",
+   "size": [
+    0.587,
+    1.521,
+    0.626
+   ],
+   "tris": 4177,
+   "title": "Potted Plant 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/potted_plant_01",
+   "license": "CC0"
+  },
+  {
+   "id": "trashbag",
+   "role": "clutter",
+   "path": "res://assets/models/props/clutter/trashbag.gltf",
+   "size": [
+    0.525,
+    0.575,
+    0.462
+   ],
+   "tris": 1499,
+   "title": "Trashbag",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/trashbag",
+   "license": "CC0"
+  },
+  {
+   "id": "covered_car",
+   "role": "car",
+   "path": "res://assets/models/props/car/covered_car.gltf",
+   "size": [
+    1.793,
+    1.413,
+    4.372
+   ],
+   "tris": 6000,
+   "title": "Covered Car",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/covered_car",
+   "license": "CC0"
+  },
+  {
+   "id": "plastic_crate_01",
+   "role": "clutter",
+   "path": "res://assets/models/props/clutter/plastic_crate_01.gltf",
+   "size": [
+    0.299,
+    0.264,
+    0.412
+   ],
+   "tris": 1200,
+   "title": "Plastic Crate 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastic_crate_01",
+   "license": "CC0"
+  },
+  {
+   "id": "cardboard_box_01",
+   "role": "clutter",
+   "path": "res://assets/models/props/clutter/cardboard_box_01.gltf",
+   "size": [
+    0.387,
+    0.34,
+    0.515
+   ],
+   "tris": 800,
+   "title": "Cardboard Box 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/cardboard_box_01",
+   "license": "CC0"
+  },
+  {
+   "id": "car_fairheaven_lt_80_low_poly_model_e2678d",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_fairheaven_lt_80_low_poly_model_e2678d.gltf",
+   "size": [
+    1.825,
+    1.35,
+    4.993
+   ],
+   "tris": 8000,
+   "title": "Fairheaven LT '80 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/e2678da920cc4be68dbc193727919ffb",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_generic_sedan_93339f",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_generic_sedan_93339f.gltf",
+   "size": [
+    1.696,
+    1.436,
+    4.207
+   ],
+   "tris": 8000,
+   "title": "Generic Sedan",
+   "author": "alfaruh",
+   "url": "https://sketchfab.com/3d-models/93339fc811174b788daf6cd736d5c777",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_carter_98_low_poly_model_3af773",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_carter_98_low_poly_model_3af773.gltf",
+   "size": [
+    2.084,
+    1.42,
+    5.021
+   ],
+   "tris": 7999,
+   "title": "Carter '98 - Low Poly Model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/3af773617c7f481da2ba5d307412ce35",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_kiri_10_low_poly_model_7fd6e1",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_kiri_10_low_poly_model_7fd6e1.gltf",
+   "size": [
+    1.707,
+    1.482,
+    4.358
+   ],
+   "tris": 8000,
+   "title": "Kiri '10 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_fairheaven_lt_80_taxi_low_poly_m_7da68e",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_fairheaven_lt_80_taxi_low_poly_m_7da68e.gltf",
+   "size": [
+    1.825,
+    1.442,
+    5.072
+   ],
+   "tris": 8000,
+   "title": "Fairheaven LT '80 Taxi - Low poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/7da68ec2677f4abd8e31e9998b497a67",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_kiri_86_low_poly_model_5c17c5",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_kiri_86_low_poly_model_5c17c5.gltf",
+   "size": [
+    1.756,
+    1.319,
+    4.32
+   ],
+   "tris": 8000,
+   "title": "Kiri '86 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/5c17c582ef9549798f694b660feea42a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_kiri_94_low_poly_model_b92072",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_kiri_94_low_poly_model_b92072.gltf",
+   "size": [
+    1.808,
+    1.42,
+    4.542
+   ],
+   "tris": 7999,
+   "title": "Kiri '94 - Low Poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/b92072c8cd9d4ee6b3c0be45de48223c",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_murphy_92_low_poly_model_bae7fb",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_murphy_92_low_poly_model_bae7fb.gltf",
+   "size": [
+    2.047,
+    1.391,
+    4.952
+   ],
+   "tris": 7999,
+   "title": "Murphy '92 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/bae7fbb58bc04de1ab2d62cd056a4652",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_illinois_90_low_poly_model_d60487",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_illinois_90_low_poly_model_d60487.gltf",
+   "size": [
+    2.094,
+    1.43,
+    5.168
+   ],
+   "tris": 8000,
+   "title": "Illinois '90 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/d604871eee5b4181bb298163b0b675b7",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_illinois_90_taxi_1_low_poly_mode_72d91f",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_illinois_90_taxi_1_low_poly_mode_72d91f.gltf",
+   "size": [
+    2.094,
+    1.528,
+    5.204
+   ],
+   "tris": 7999,
+   "title": "Illinois '90 Taxi #1 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/72d91f4bce814818b3cd1f2de60f8ef2",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_fairheaven_sw_84_low_poly_model_aa0bec",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_fairheaven_sw_84_low_poly_model_aa0bec.gltf",
+   "size": [
+    1.853,
+    1.394,
+    5.024
+   ],
+   "tris": 8000,
+   "title": "Fairheaven SW '84 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_fairheaven_sw_80_low_poly_model_ff4cf2",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_fairheaven_sw_80_low_poly_model_ff4cf2.gltf",
+   "size": [
+    1.825,
+    1.398,
+    4.993
+   ],
+   "tris": 8000,
+   "title": "Fairheaven SW '80 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "url": "https://sketchfab.com/3d-models/ff4cf29564094dc7bd18a8c18e988dc4",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_low_poly_car_no_1_d77a94",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_low_poly_car_no_1_d77a94.gltf",
+   "size": [
+    2.046,
+    1.45,
+    4.991
+   ],
+   "tris": 8000,
+   "title": "Low- Poly Car No. 1",
+   "author": "Arcturus3D",
+   "url": "https://sketchfab.com/3d-models/d77a948b14044894bd24f9ef4ee83c5c",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "car_red_truck_3d_model_game_ready_4687ef",
+   "role": "car",
+   "path": "res://assets/models/props/car/car_red_truck_3d_model_game_ready_4687ef.gltf",
+   "size": [
+    1.877,
+    1.45,
+    4.14
+   ],
+   "tris": 4200,
+   "title": "Red Truck 3d model - Game Ready",
+   "author": "txyrm70",
+   "url": "https://sketchfab.com/3d-models/4687ef727241450db0699bfb4a54523e",
+   "license": "CC BY 4.0"
+  }
+ ],
+ "note": "Street props from Poly Haven (CC0) and parked cars from Sketchfab (CC BY 4.0, generic designs, credited in CREDITS.md), prepared with Blender: real scale, base at the origin, front along +Z, fewer triangles."
+}

@@ -2,17 +2,18 @@ extends Node
 ## MapData (autoload): what the map knows about the world. The events (races, missions, challenges,
 ## collectibles) and their state, the named zones, the player's position, the waypoint and the GPS
 ## route to it. The map screen, the minimap and the HUD read from here and listen to its signals.
-## Data comes from assets/world/*.json, written by the tools in tools/world/.
+## Data comes from WORLD_DIR (*.json and map/), written by the tools in tools/world/ and tools/city/.
 
 signal waypoint_changed
 signal waypoint_reached
 signal selection_changed(event_id: String)
 
-const WORLD_SIZE: float = 8000.0
-const EVENTS_PATH: String = "res://assets/world/events.json"
-const ZONES_PATH: String = "res://assets/world/zones.json"
-const ROADS_PATH: String = "res://assets/world/roads.json"
-const ZONE_RASTER_PATH: String = "res://assets/world/map/zones_1024.png"
+## The world the game plays: its data folder (Valle Alto). The city-only test world is "res://assets/world_city/".
+const WORLD_DIR: String = "res://assets/world/"
+const EVENTS_PATH: String = WORLD_DIR + "events.json"
+const ZONES_PATH: String = WORLD_DIR + "zones.json"
+const ROADS_PATH: String = WORLD_DIR + "roads.json"
+const ZONE_RASTER_PATH: String = WORLD_DIR + "map/zones_1024.png"
 
 ## Event categories: name, colour and blip shape (each has its own shape, so colour is never the only cue).
 const TYPES: Dictionary = {
@@ -30,6 +31,8 @@ const ARRIVE_DISTANCE: float = 30.0
 const REROUTE_CHECK_SECONDS: float = 1.0
 const TYPE_ORDER: Array[String] = ["historia", "asfalto", "tierra", "desafio", "especial", "exploracion", "festival"]
 
+## Side of the square the map covers, metres (read from zones.json).
+var WORLD_SIZE: float = 8000.0
 var events: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
 var player_position: Vector2 = Vector2(-350.0, 250.0)     ## world x, z; the game updates it
@@ -107,6 +110,7 @@ func _load_events() -> void:
 func _load_zones() -> void:
 	var data: Variant = _read_json(ZONES_PATH)
 	if data is Dictionary:
+		WORLD_SIZE = float(data.get("size", WORLD_SIZE))
 		for z: Dictionary in data["zones"]:
 			zones.append(z)
 			var index := int(z.get("index", 0))

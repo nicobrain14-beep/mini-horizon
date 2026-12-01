@@ -3,7 +3,7 @@ into the vertices (COLOR_0) and they share one material. A tower made of 60 colo
 draw call. Textured parts stay as they are. Run before strip_unused.py (which then drops the old data)."""
 import glob, json, os, struct
 import numpy as np
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'models', 'buildings')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'models', os.environ.get('MODELS', 'buildings'))
 DT = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 def read(j, data, ai):

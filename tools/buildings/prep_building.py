@@ -12,6 +12,10 @@ src, dst, info_path, render_prefix, opts = sys.argv[1], sys.argv[2], sys.argv[3]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 
+if opts.get('keep'):                                           # a set with several variants: keep only these parts
+    for o in list(bpy.data.objects):
+        if o.type == 'MESH' and o.name not in opts['keep']:
+            bpy.data.objects.remove(o, do_unlink=True)
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
 for o in bpy.data.objects:
     o.select_set(o.type == 'MESH')
@@ -49,6 +53,7 @@ ob.scale = (s, s, s)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 turn = opts.get('turn', 0)
 if turn:
+    ob.rotation_mode = 'XYZ'                                      # glTF imports use quaternions
     ob.rotation_euler = (0, 0, math.radians(turn))
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
     lo, hi = bounds()
