@@ -75,7 +75,6 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Murphy '92 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/bae7fbb58bc04de1ab2d62cd056a4652
 - "Baroque church facade" por EduBar95 — https://sketchfab.com/3d-models/8ad6d3cad8a742c9bf6d251f5b8e8c3d
 - "High Rise Office Building" por fdgasd7 — https://sketchfab.com/3d-models/3db1659ca3984bdbb18d9d3838095bea
-- "bahay4" por gwapzfranz — https://sketchfab.com/3d-models/e3ad7db6543545f4ba36360d6f8588b4
 - "Crown Court (Old City Hall) in Lublin old town" por HANGAR28 — https://sketchfab.com/3d-models/276d968cea0142a797ad0e9d11dd93b8
 - "A Rest House for Family while Traveling" por hericube — https://sketchfab.com/3d-models/b4c3e5dd73084bceb1ed1125e26f7f74
 - "Mexican House 3" por Hollow_Soul_09 — https://sketchfab.com/3d-models/8f7b73d6ba1e4642b3230ed15f3db421

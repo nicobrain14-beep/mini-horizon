@@ -931,21 +931,6 @@
    "license": "CC BY 4.0"
   },
   {
-   "uid": "e3ad7db6543545f4ba36360d6f8588b4",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/bahay4_e3ad7d.gltf",
-   "size": [
-    6.93,
-    6.54,
-    5.47
-   ],
-   "tris": 4999,
-   "title": "bahay4",
-   "author": "gwapzfranz",
-   "url": "https://sketchfab.com/3d-models/e3ad7db6543545f4ba36360d6f8588b4",
-   "license": "CC BY 4.0"
-  },
-  {
    "uid": "a0aabad079de48ecb808d3825955f66a",
    "kind": "colonial",
    "path": "res://assets/models/buildings/colonial/casario_colonial_centro_historico_de_par_a0aaba.gltf",
