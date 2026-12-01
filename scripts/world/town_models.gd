@@ -67,12 +67,12 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 			var origin := Vector3(float(e[1]), float(e[2]), float(e[3]))
 			mm.set_instance_transform(i, Transform3D(basis.scaled_local(Vector3.ONE * sc), origin))
 			var shape := CollisionShape3D.new()
-			if kit in ["prop_clutter", "prop_pot", "prop_shrub"]:
+			if kit in ["prop_clutter", "prop_pot", "prop_shrub", "prop_works"]:
 				shape.free()                                    # small things: the car just drives through
 				continue
 			if is_prop and kit not in ["prop_car", "prop_utility", "prop_bench", "prop_barrier", "prop_planter"]:
 				var cyl := CylinderShape3D.new()                # posts and trunks
-				cyl.radius = {"prop_tree": 0.35, "prop_tree_plaza": 0.5, "prop_bin": 0.3, "prop_hydrant": 0.16}.get(kit, 0.15)
+				cyl.radius = {"prop_tree": 0.35, "prop_tree_plaza": 0.5, "prop_bin": 0.3, "prop_hydrant": 0.16, "prop_planter_tree": 0.8}.get(kit, 0.15)
 				cyl.height = minf((float(mx[1]) - float(mn[1])) * sc, 6.0)
 				shape.shape = cyl
 				shape.transform = Transform3D(Basis(), origin + Vector3(0, cyl.height * 0.5, 0))
@@ -98,11 +98,12 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 		if is_prop:
 			view = {"prop_tree": tree_view_distance, "prop_tree_plaza": tree_view_distance, "prop_car": car_view_distance,
 					"prop_clutter": small_prop_view_distance, "prop_pot": small_prop_view_distance, "prop_planter": small_prop_view_distance,
-					"prop_hydrant": small_prop_view_distance, "prop_bin": small_prop_view_distance, "prop_shrub": small_prop_view_distance}.get(kit, prop_view_distance)
+					"prop_hydrant": small_prop_view_distance, "prop_bin": small_prop_view_distance, "prop_shrub": small_prop_view_distance,
+					"prop_works": small_prop_view_distance * 1.6, "prop_planter_tree": tree_view_distance}.get(kit, prop_view_distance)
 		mmi.visibility_range_end = view
 		mmi.visibility_range_end_margin = 60.0
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-		if not is_prop or kit not in ["prop_tree", "prop_tree_plaza", "prop_car"]:
+		if not is_prop or kit not in ["prop_tree", "prop_tree_plaza", "prop_car", "prop_planter_tree"]:
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # buildings: shadow boxes; small props: none (cheap)
 		add_child(mmi)
 	for ck: Vector2i in boxes:

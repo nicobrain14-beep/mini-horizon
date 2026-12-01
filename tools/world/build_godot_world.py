@@ -455,8 +455,26 @@ for ri, r in enumerate(R['roads']):
             i = min(int(np.searchsorted(along, s)), len(P) - 1)
             if ok[i] and jd[i] > hw + 6:
                 o = hw + 0.45
-                prop('lamp', P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o, face(i))
+                modern = r['kind'] == 'avenue' or city_of(r['id']) == 'ciudad'      # tall modern lamps; classic ones in the towns
+                prop('lamp_city' if modern and 'lamp_city' in PROPS else 'lamp', P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o, face(i))
             s += rng.uniform(28, 36) * 2
+        # avenues: big planters with a tree along the sidewalk
+        if r['kind'] == 'avenue' and 'planter_tree' in PROPS:
+            s = rng.uniform(10, 30)
+            while s < along[-1]:
+                i = min(int(np.searchsorted(along, s)), len(P) - 1)
+                if ok[i] and jd[i] > hw + 10:
+                    o = hw + 1.7
+                    prop('planter_tree', P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o, rng.uniform(0, 6.283), rng.uniform(0.55, 0.7), 0.16)
+                s += rng.uniform(22, 34)
+        # road works now and then: cones, barriers and drums closing the outer lane for a stretch
+        if 'works' in PROPS and rng.random() < 0.06 and along[-1] > 80:
+            s0 = rng.uniform(20, along[-1] - 40); n_w = int(rng.integers(4, 9))
+            for q in range(n_w):
+                i = min(int(np.searchsorted(along, s0 + q * 2.6)), len(P) - 1)
+                if not ok[i] or jd[i] < hw + 8: continue
+                o = hw - 1.4 - (0.6 if q in (0, n_w - 1) else 0.0)
+                prop('works', P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o, math.atan2(t[i][0], t[i][1]) + rng.uniform(-0.3, 0.3), 1.0, 0.0)
         s = rng.uniform(6, 14)
         while s < along[-1]:
             i = min(int(np.searchsorted(along, s)), len(P) - 1)
@@ -522,7 +540,9 @@ for k, c in D['cities'].items():
             ci, cj = int((z - AREA['z0']) / OCC_RES), int((x - AREA['x0']) / OCC_RES)
             if not (0 <= ci < NO and 0 <= cj < NO) or occ[max(ci - 3, 0):ci + 4, max(cj - 3, 0):cj + 4].any(): continue
             occ[max(ci - 3, 0):ci + 4, max(cj - 3, 0):cj + 4] = 150
-            if q % 2 == 0: prop('tree_plaza' if ring_r > 30 else 'tree', x, z, rng.uniform(0, 6.283), rng.uniform(0.55, 0.75) if ring_r > 30 else 1.0, 0.0)
+            if q % 2 == 0:
+                if ring_r > 30: prop('tree_plaza', x, z, rng.uniform(0, 6.283), rng.uniform(0.55, 0.75), 0.0)
+                else: prop('planter_tree' if 'planter_tree' in PROPS and q % 4 == 0 else 'tree', x, z, rng.uniform(0, 6.283), 0.6 if q % 4 == 0 else 1.0, 0.0)
             else:
                 yaw = math.atan2(c['x'] - x, c['z'] - z)                         # benches face the middle of the plaza
                 prop('bench', x, z, yaw, 1.0, 0.0); prop('bin', x + math.cos(a + 1.57) * 1.4, z + math.sin(a + 1.57) * 1.4, yaw, 1.0, 0.0)
