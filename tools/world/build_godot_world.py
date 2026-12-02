@@ -277,10 +277,13 @@ fx, fz = D['places'][[p['id'] for p in D['places']].index('festival')]['x'], D['
 best = None
 for r in R['roads']:
     if r['kind'] in ('hwy', 'road', 'avenue'):
-        P = np.array(r['pts']); d = np.hypot(P[:, 0] - fx, P[:, 2] - fz); i = int(np.argmin(d))
+        P = np.array(r['pts']); d = np.hypot(P[:, 0] - fx, P[:, 2] - fz)
+        d[[not inside(p[0], p[2]) for p in P]] = 1e9
+        i = int(np.argmin(d))
         if best is None or d[i] < best[0]: best = (d[i], P, i)
 _, P, i = best; j = min(i + 1, len(P) - 1); k = max(i - 1, 0)
 heading = math.atan2(P[j][0] - P[k][0], -(P[j][2] - P[k][2]))
+SPAWN = dict(x=round(float(P[i][0]), 2), y=round(float(terrain_h(P[i][0], P[i][2])) + 1.2, 2), z=round(float(P[i][2]), 2), heading=round(heading, 4))   # kept now: P and i are reused below
 # ---------------------------------------------------------------- town buildings and walkways
 # Buildings stand on the town blocks with their front on the sidewalk, turned to follow the street. A 1 m
 # occupancy map keeps them off roads, sidewalks, water and each other, so corners sort themselves out.
@@ -605,6 +608,6 @@ json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk
                setpieces=[dict(name=e['name'], path=e['path'], x=e['x'], y=e['y'], z=e['z'], yaw=e['yaw']) for e in SETPIECES],
                ground_chunks=[[cx, cz, round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].min()), 2), round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].max()), 2)]
                               for cz in range(int(math.ceil((NA - 1) / 128))) for cx in range(int(math.ceil((NA - 1) / 128)))],
-               spawn=dict(x=round(float(P[i][0]), 2), y=round(float(terrain_h(P[i][0], P[i][2])) + 1.2, 2), z=round(float(P[i][2]), 2), heading=round(heading, 4)),
+               spawn=SPAWN,
                meshes=index), open(os.path.join(OUT, 'area_a.json'), 'w'), indent=1)
 log('meshes', len(index), 'blocks', round(len(blob) / 1e6, 1), 'MB')
