@@ -2,12 +2,11 @@ class_name ValleAlto
 extends Node3D
 ## The open world, area A (4 x 4 km): the festival, San Lucero, Tlacotal, the lake and the volcano.
 ## Everything comes from files written by tools/world/build_godot_world.py (assets/world/godot/):
-## - the terrain (Terrain3D, 2 m between vertices), painted by rules with ten real Poly Haven textures;
+## - the terrain (WorldTerrain, no plugins: 2 m between vertices), painted by rules with twelve real Poly Haven textures;
 ## - the roads: asphalt with painted lines (cobblestone in San Lucero), sidewalks with curbs in towns,
 ##   with collision (surface "asphalt"), in 500 m chunks that hide in the distance;
 ## - water: the sea, the lake and the rivers;
 ## - the car starts at the festival; the minimap, the map (M) and the GPS use the real position.
-## Terrain3D is created through ClassDB, so this scene still opens (with a warning) if the plugin is missing.
 
 const DIR: String = MapData.WORLD_DIR + "godot/"
 const TEX_DIR: String = "res://assets/textures/terrain/"
@@ -106,38 +105,21 @@ func _build_sun() -> void:
 
 # ---------------------------------------------------------------- terrain
 func _build_terrain() -> void:
-	if not ClassDB.class_exists(&"Terrain3D"):
-		push_warning("Terrain3D is not loaded: the world has no ground. Check that the Terrain3D plugin is enabled (Project > Project Settings > Plugins).")
-		return
 	var area: Dictionary = info["area"]
 	var n := int(info["vertices"])
-	terrain = ClassDB.instantiate(&"Terrain3D")
-	terrain.name = "Terrain3D"
-	terrain.set("region_size", 1024)
-	terrain.set("vertex_spacing", float(area["spacing"]))
-	terrain.set("free_editor_textures", false)
-	terrain.set_meta(&"surface", "grass")
-	add_child(terrain)
-	var mat: Object = terrain.get("material")
-	mat.set("world_background", 0)
-	mat.set("auto_shader_enabled", false)
-	mat.call("set_shader_param", "macro_variation_enabled", true)
-	mat.call("set_shader_param", "macro_variation1", macro_variation_1)
-	mat.call("set_shader_param", "macro_variation2", macro_variation_2)
-	mat.call("set_shader_param", "blend_sharpness", 0.75)
-	var assets: Object = terrain.get("assets")
-	var names: Array = info["textures"]
-	for i in names.size():
-		var ta: Resource = ClassDB.instantiate(&"Terrain3DTextureAsset")
-		ta.set("name", str(names[i]).capitalize())
-		ta.set("albedo_texture", load(TEX_DIR + "%s_alb_h.webp" % names[i]))
-		ta.set("normal_texture", load(TEX_DIR + "%s_nrm_r.webp" % names[i]))
-		ta.set("uv_scale", terrain_uv_scales[i] if i < terrain_uv_scales.size() else 0.15)
-		ta.set("albedo_color", terrain_tints[i] if i < terrain_tints.size() else Color.WHITE)
-		assets.call("set_texture_asset", i, ta)
-	var height := Image.create_from_data(n, n, false, Image.FORMAT_RF, FileAccess.get_file_as_bytes(DIR + "height_a.bin"))
-	var control := Image.create_from_data(n, n, false, Image.FORMAT_RF, FileAccess.get_file_as_bytes(DIR + "control_a.bin"))
-	terrain.get("data").call("import_images", [height, control, null], Vector3(area["x0"], 0.0, area["z0"]), 0.0, 1.0)
+	var t := WorldTerrain.new()
+	t.name = "Ground"
+	add_child(t)
+	t.build(area, n, FileAccess.get_file_as_bytes(DIR + "height_a.bin"), FileAccess.get_file_as_bytes(DIR + "control_a.bin"), info["textures"],
+			terrain_uv_scales, terrain_tints, macro_variation_1, macro_variation_2,
+			load(TEX_DIR + "terrain_albedo_array.webp") as TextureLayered, load(TEX_DIR + "terrain_normal_array.webp") as TextureLayered,
+			info.get("ground_chunks", []))
+	terrain = t
+
+
+## Ground height at a world point (x, z).
+func height_at(x: float, z: float) -> float:
+	return (terrain as WorldTerrain).height_at(x, z) if terrain is WorldTerrain else 0.0
 
 
 # ---------------------------------------------------------------- roads, sidewalks, water

@@ -1,20 +1,25 @@
-"""Packs Poly Haven textures (1k JPG: Diffuse, nor_gl, arm, Displacement) for Terrain3D:
-<name>_alb_h.webp = albedo RGB + height A, <name>_nrm_r.webp = OpenGL normal RGB + roughness A (WebP, quality 92).
+"""Packs Poly Haven textures (1k JPG: Diffuse, nor_gl, arm, Displacement) for the world's ground:
+tools/terrain_textures/<name>_alb_h.webp = albedo RGB + height A, <name>_nrm_r.webp = OpenGL normal RGB + roughness A,
+then assets/textures/terrain/terrain_albedo_array.webp and terrain_normal_array.webp: all of them stacked in a
+vertical strip that Godot imports as a Texture2DArray (one layer per texture, VRAM compressed, mipmaps).
 Usage: python3 tools/world/pack_terrain_textures.py <folder with the raw downloads>
-The list order is the Terrain3D texture id used by the world importer."""
+A texture whose sources are not in the folder keeps its packed copy. The list order is the texture id the
+world exporter writes in the control map."""
 import os, sys
 import numpy as np
 from PIL import Image
 
 SRC = sys.argv[1]
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'textures', 'terrain')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+OUT = os.path.join(ROOT, 'tools', 'terrain_textures')
+ARR = os.path.join(ROOT, 'assets', 'textures', 'terrain')
 TEXTURES = [  # (terrain id name, Poly Haven id)
     ('grass', 'leafy_grass'), ('forest', 'forest_ground_04'), ('rock', 'rock_face_03'), ('dry', 'dry_ground_rocks'),
     ('farm', 'farm_furrows'), ('sand', 'sand_01'), ('snow', 'snow_field_aerial'), ('ash', 'cracked_red_ground'),
     ('mud', 'aerial_mud_1'), ('gravel', 'grass_path_2'),
     ('concrete', 'dirty_concrete'), ('pavers', 'square_concrete_pavers'),     # the city: lots and plazas
 ]
-IMPORT = """[remap]
+_UNUSED = """[remap]
 
 importer="texture"
 type="CompressedTexture2D"
@@ -61,5 +66,33 @@ for name, pid in TEXTURES:
     rough = np.asarray(Image.open(ap).convert('RGB').resize((1024, 1024), Image.LANCZOS), np.uint8)[..., 1] if ap else np.full((1024, 1024), 200, np.uint8)
     for f, arr in ((f'{name}_alb_h.webp', np.dstack([d, hgt])), (f'{name}_nrm_r.webp', np.dstack([n, rough]))):
         Image.fromarray(arr, 'RGBA').save(os.path.join(OUT, f), quality=92, method=6)
-        open(os.path.join(OUT, f + '.import'), 'w').write(IMPORT.format(f=f))
     print(name, 'ok')
+ARRAY_IMPORT = '''[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+
+[deps]
+
+source_file="res://assets/textures/terrain/{f}"
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=1
+slices/vertical={n}
+'''
+for kind, out in (('alb_h', 'terrain_albedo_array.webp'), ('nrm_r', 'terrain_normal_array.webp')):
+    strip = Image.new('RGBA', (1024, 1024 * len(TEXTURES)))
+    for k, (name, _) in enumerate(TEXTURES):
+        strip.paste(Image.open(os.path.join(OUT, f'{name}_{kind}.webp')).convert('RGBA').resize((1024, 1024)), (0, 1024 * k))
+    strip.save(os.path.join(ARR, out), quality=92, method=6)
+    imp = os.path.join(ARR, out + '.import')
+    if not os.path.exists(imp): open(imp, 'w').write(ARRAY_IMPORT.format(f=out, n=len(TEXTURES)))
+    print(out, 'ok')

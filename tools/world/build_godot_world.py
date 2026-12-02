@@ -603,6 +603,8 @@ log('buildings', len(buildings), 'props', len(props), 'walkways', len(walkways))
 models_out = [dict(path=m[0], kit=m[1], min=[round(v, 3) for v in m[2]], max=[round(v, 3) for v in m[3]]) for m in MODELS]
 json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK, models=models_out, buildings=buildings, props=props, walkways=walkways,
                setpieces=[dict(name=e['name'], path=e['path'], x=e['x'], y=e['y'], z=e['z'], yaw=e['yaw']) for e in SETPIECES],
+               ground_chunks=[[cx, cz, round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].min()), 2), round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].max()), 2)]
+                              for cz in range(int(math.ceil((NA - 1) / 128))) for cx in range(int(math.ceil((NA - 1) / 128)))],
                spawn=dict(x=round(float(P[i][0]), 2), y=round(float(terrain_h(P[i][0], P[i][2])) + 1.2, 2), z=round(float(P[i][2]), 2), heading=round(heading, 4)),
                meshes=index), open(os.path.join(OUT, 'area_a.json'), 'w'), indent=1)
 log('meshes', len(index), 'blocks', round(len(blob) / 1e6, 1), 'MB')

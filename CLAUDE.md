@@ -19,7 +19,7 @@ Juego de carreras en mundo abierto, con el look más realista posible para el ha
 - Programas en la Mac: Godot 4.7, Claude Code, Blender, Git + GitHub (con Git LFS). No se usa Node.js.
 - Conexión con Godot: sin MCP; Claude Code ejecuta Godot directo desde la Terminal (ver abajo).
 - Conexión con Blender: Blender MCP (usa `uv`, no Node.js).
-- Complementos de Godot: Jolt Physics, Terrain3D, Sky3D.
+- Complementos de Godot: Jolt Physics (integrado). Terrain3D se quitó: macOS lo bloquea y la cuenta de la Mac no tiene permisos de administrador; el terreno es propio (`scripts/world/world_terrain.gd`). Nada de complementos con librerías nativas sin firmar.
 - Texturas y cielos: Poly Haven, ambientCG.
 - Modelos 3D: Sketchfab, CGTrader, TurboSquid, Kenney.nl, Quaternius.
 - Personas (NPCs) y animaciones: Mixamo (gratis con cuenta de Adobe).
@@ -54,8 +54,8 @@ Juego de carreras en mundo abierto, con el look más realista posible para el ha
 
 ## Complementos de Godot
 - Jolt (integrado): motor de física 3D. Project Settings → Physics → 3D → Physics Engine = Jolt.
-- Terrain3D (AssetLib, de TokisanGames): terreno del mundo abierto. Usar su sistema de texturas (pintar asfalto/tierra/pasto/roca) y su sistema de instancias para pasto y rocas. Preparar texturas según su guía (albedo+altura y normal+rugosidad empacadas).
-- Sky3D (AssetLib, de TokisanGames): ciclo día/noche, sol, luna, nubes. Controlar la hora del juego desde `GameManager`.
+- Terrain3D: QUITADO (macOS lo bloquea sin admin). Terreno propio: `WorldTerrain` (pedazos de 256 m, 3 niveles de detalle, HeightMapShape3D, shader `assets/shaders/terrain.gdshader` con el mismo mapa de control). Antes: Terrain3D (AssetLib, de TokisanGames): terreno del mundo abierto. Usar su sistema de texturas (pintar asfalto/tierra/pasto/roca) y su sistema de instancias para pasto y rocas. Preparar texturas según su guía (albedo+altura y normal+rugosidad empacadas).
+- Sky3D (AssetLib, de TokisanGames, es GDScript puro, sin librerías nativas): ciclo día/noche, sol, luna, nubes. Controlar la hora del juego desde `GameManager`.
 - Carreteras: usar un complemento de carreteras del AssetLib solo si es compatible con la versión de Godot del proyecto; si no, generar mallas de carretera desde Path3D/Curve3D con un script `@tool` propio.
 - Vegetación extra: MultiMeshInstance3D con rangos de visibilidad y shader de viento.
 - Antes de instalar cualquier complemento nuevo: verificar compatibilidad con la versión de Godot y macOS, y preguntar al usuario.
@@ -155,7 +155,8 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 - Marcas reales solo para pruebas personales; para publicar, carros genéricos.
 
 ## Casas estilo pueblo mexicano (etapa 4)
-- Estado: 182 edificios reales de Sketchfab (CC BY, créditos en `CREDITS.md`) en `assets/models/buildings/` con su tipo en `library.json`; los acomoda `tools/world/build_godot_world.py` por pueblo y calle (frente a la banqueta, paleta por barrio). Herramientas de preparación en `tools/buildings/`. Rendimiento: sombras con cajas por pedazo, colores lisos unidos en un material. Pendiente: terreno con laderas casi verticales junto a Ciudad Alta.
+- Listas de trabajo: `docs/cosas_de_la_calle.md` (400 cosas) y `docs/fisicas_y_realismo.md` (física y realismo).
+- Estado: 132 edificios reales de Sketchfab (CC BY, créditos en `CREDITS.md`) en `assets/models/buildings/` con su tipo en `library.json`; los acomoda `tools/world/build_godot_world.py` por pueblo y calle (frente a la banqueta, paleta por barrio). Herramientas de preparación en `tools/buildings/`. Rendimiento: sombras con cajas por pedazo, colores lisos unidos en un material. Pendiente: terreno con laderas casi verticales junto a Ciudad Alta.
 - Kit modular creado con Blender MCP: muros con aplanado, ventanas con herrería, puertas de madera, balcones, pretiles, tinacos, postes con cables, banquetas con guarnición amarilla, empedrado.
 - Un solo material de pared con parámetro de color (azul, rosa, amarillo, terracota, blanco) + máscaras de suciedad, humedad abajo, pintura descarapelada y escurrimientos bajo ventanas.
 - Herramienta @tool en Godot que genere calles automáticamente: casas de tamaños, colores y desgaste al azar.
