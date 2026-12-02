@@ -1,0 +1,4 @@
+blender-3d-modeling skill (.claude/skills/blender-3d-modeling)
+Source: https://github.com/Andrew1326/dominations (.claude/skills/blender-3d-modeling), author "terminal-skills".
+License: Apache License 2.0, as declared in the skill's own front matter (license: Apache-2.0); full text:
+https://www.apache.org/licenses/LICENSE-2.0

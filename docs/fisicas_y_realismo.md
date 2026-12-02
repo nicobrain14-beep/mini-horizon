@@ -69,7 +69,7 @@ versión más barata que se vea parecida.
 ## B. Física del mundo (45)
 61. ✅ Terreno con colisión (sin complementos, por pedazos)
 62. ✅ Gravedad real (9.8 m/s²)
-63. ✅ Edificios, postes, árboles y carros estacionados con colisión
+63. ✅ Edificios (con su forma real: paredes, portales, esquinas), postes, árboles y carros estacionados con colisión
 64. ✅ Personas que salen volando como muñeco de trapo y se levantan
 65. 🔜 Objetos que se pueden tumbar: conos, botes, cajas, bolsas, sillas (física al tocarlos)
 66. 🔜 Postes y señales que se doblan o caen al chocarlos fuerte
@@ -95,7 +95,7 @@ versión más barata que se vea parecida.
 86. Barreras de plástico de obra (se mueven)
 87. Llantas apiladas en circuitos (absorben el golpe)
 88. Tráfico que frena y esquiva
-89. Peatones que se apartan (✅) y caen (✅)
+89. Peatones que se apartan (✅), caen (✅), esperan en la banqueta si viene un carro (✅), se hacen a un lado al cruzarse (✅) y voltean a ver un choque (✅)
 90. Animales que cruzan en el campo
 91. Pájaros que vuelan al acercarse
 92. Banderas con tela que ondea
@@ -116,8 +116,8 @@ versión más barata que se vea parecida.
 ## C. Gráficos y realismo visual (60)
 106. ✅ Texturas reales escaneadas (Poly Haven) en piso, asfalto, empedrado, banquetas
 107. ✅ Cielo HDRI real, sol con sombras en cascada, niebla de distancia
-108. ✅ 132 edificios reales de Sketchfab con texturas
-109. ✅ Props de calle reales (faroles, hidrantes, árboles, jardineras, carros…)
+108. ✅ 114 edificios reales de Sketchfab con texturas, a escala real (pisos de ~3 m, puertas de ~2.2 m junto a persona y carro)
+109. ✅ Props de calle reales (faroles, hidrantes, árboles, jardineras, carros, mesas de café, sillas de plástico, carritos de comida, tanques de gas, bancas con bote…)
 110. ✅ Calles con cebras, desgaste de llantas, ciclovía, banquetas de losa
 111. 🔜 Más texturas de piso por zona (decenas, no miles: cada una cuesta memoria) y mezcla por pendiente/altura/humedad
 112. 🔜 Pasto en 3D que se mueve con el viento cerca del carro

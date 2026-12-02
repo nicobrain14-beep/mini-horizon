@@ -10,6 +10,8 @@ extends Node3D
 
 enum State { WALK, CROSS, STAND, TALK, DODGE, CHEER, RAGDOLL, GET_UP }
 
+signal knocked_down(npc: Npc)
+
 const LIB := "npc/"
 ## Walk styles and their speed in m/s (the animation is sped up or slowed down to match the feet).
 const WALKS: Dictionary = {"Walk": 1.3, "Walk_Formal": 1.25, "Walk_Carry": 1.1}
@@ -33,6 +35,9 @@ var rng := RandomNumberGenerator.new()
 var style_clip: String = ""                  # a motion-capture walk playing right now (its own pace)
 var style_speed: float = 1.3
 var talk_clips: Array = []                   # gestures to take turns with while talking
+var lane: float = 0.0                       # metres to the right of the sidewalk's middle (passing other people)
+var lane_target: float = 0.0
+var hurrying: bool = false                   # crossing in a hurry (a car is coming)
 var _current: String = ""
 var _ragdoll: PhysicalBoneSimulator3D
 var _hitbox: Area3D
@@ -91,6 +96,7 @@ func knock_down(velocity: Vector3) -> void:
 	style_clip = ""
 	_hitbox.set_deferred("monitoring", false)
 	_ragdoll = NpcRagdoll.start(_skeleton, velocity, rng)
+	knocked_down.emit(self)
 
 
 ## Gets up where the body came to rest.
@@ -196,11 +202,16 @@ func tick(delta: float) -> bool:
 			if style_clip != "" and not anim.is_playing():
 				style_clip = ""                                              # the styled walk ended: back to the usual walk
 				play(walk_anim, 0.35, speed / WALKS[walk_anim])
-			var to := path[next_i] - global_position
+			lane = move_toward(lane, lane_target, delta * 0.8)
+			var seg := path[next_i] - path[clampi(next_i - dir, 0, path.size() - 1)]
+			seg.y = 0.0
+			var side := Vector3(-seg.z, 0.0, seg.x).normalized() * float(dir) if seg.length() > 0.01 else Vector3.ZERO
+			var goal := path[next_i] + side * lane
+			var to := goal - global_position
 			to.y = 0.0
 			var step := (style_speed if style_clip != "" else speed) * delta
 			if to.length() <= step:
-				global_position = path[next_i]
+				global_position = goal
 				if next_i + dir < 0 or next_i + dir >= path.size():
 					return true
 				next_i += dir
@@ -211,7 +222,7 @@ func tick(delta: float) -> bool:
 		State.CROSS, State.DODGE:
 			var to := target - global_position
 			to.y = 0.0
-			var v := (3.2 if state == State.DODGE else speed) * delta
+			var v := (3.2 if state == State.DODGE or hurrying else speed) * delta
 			if to.length() <= v:
 				global_position = Vector3(target.x, global_position.y, target.z)
 				if state == State.CROSS:
@@ -259,6 +270,32 @@ func cross_to(to_point: Vector3, points: PackedVector3Array, id: int, i: int, d:
 	dir = d
 	next_i = clampi(i + d, 0, points.size() - 1)
 	play(walk_anim, 0.2, speed / WALKS[walk_anim])
+
+
+## Crosses the rest of the street at a jog (a car is coming).
+func hurry() -> void:
+	if state != State.CROSS or hurrying:
+		return
+	hurrying = true
+	play("Jog_Fwd", 0.15)
+
+
+## Waits at the curb, looking at the car coming, before crossing.
+func wait_at_curb(car_pos: Vector3, seconds: float) -> void:
+	state = State.STAND
+	timer = seconds
+	face_to = car_pos
+	play("Idle", 0.25)
+
+
+## Stops to look at something (a person hit by a car, a car that stopped beside them).
+func look_at_point(p: Vector3, seconds: float, clip: String = "Idle") -> void:
+	if state in [State.RAGDOLL, State.GET_UP, State.DODGE, State.CROSS]:
+		return
+	state = State.CHEER                          # stands turned towards it (CHEER turns to face_to)
+	face_to = p
+	timer = seconds
+	play(clip, 0.25)
 
 
 func turn_around() -> void:

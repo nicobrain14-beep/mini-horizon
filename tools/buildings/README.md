@@ -11,3 +11,9 @@ Modelos de Sketchfab (CC BY 4.0, créditos en `CREDITS.md` y en `library.json`) 
 
 `library.json` dice el tipo de cada edificio (colonial, barrio, house, centro, modern, church, palace, kiosk,
 stall, market_hall, hacienda); `tools/world/build_godot_world.py` los acomoda en las manzanas según el pueblo.
+6. `apply_scale.py`: proporciones reales. Cada edificio se midió contra una regla de 1 m con una persona de 1.75 m y
+   un carro de 4.5 m (piso de 3 a 3.3 m, puerta de 2.1 a 2.5 m); la escala (y el giro, si el frente no daba a
+   la calle) se aplica a los vértices del modelo y queda anotada en `library.json` (`fixed`). Correrlo dos veces
+   no cambia nada. También quita los modelos que son bloques lisos sin puertas ni ventanas.
+7. `pot_textures.py`: texturas de todos los modelos a lados en potencia de 2 (64 a 1024), como pide la skill
+   `3d-modeling`, para que la compresión VRAM y los mipmaps funcionen mejor en la Mac.

@@ -20,6 +20,11 @@ extends Node3D
 @export var dodge_half_width: float = 2.6                        ## metres either side of the car's path
 @export var dodge_chance_fast: float = 0.35                      ## chance to get away from a car over 50 km/h
 @export var cheer_drift_angle: float = 18.0                      ## degrees of slide that counts as a drift
+@export_group("Smarter people")
+@export var look_before_crossing: float = 4.0                    ## seconds: a car that reaches the crossing sooner makes them wait
+@export var pass_distance: float = 2.2                           ## people walking at each other step aside within this
+@export var witness_radius: float = 18.0                         ## people this close stop and look when someone is hit
+@export var curious_radius: float = 9.0                          ## a slow car this close gets looked at
 
 const LIBRARY := "res://assets/models/characters/npc_animations.res"
 const CATALOG := "res://assets/models/characters/npc_catalog.json"
@@ -64,6 +69,7 @@ func setup(walkway_data: Array) -> void:
 		npc.name = "Person%d" % i
 		add_child(npc)
 		npc.setup(i % 2, lib, 1000 + i * 17)
+		npc.knocked_down.connect(_on_knocked_down)
 		npc.visible = false
 		_pool.append(npc)
 	_car = get_node_or_null(car_path) as RigidBody3D
@@ -106,6 +112,7 @@ func _process(delta: float) -> void:
 		_check = check_seconds
 		_despawn_far(car_pos)
 		_spawn_near(car_pos)
+	_keep_apart()
 	var vel := _car.linear_velocity
 	var spd := Vector2(vel.x, vel.z).length()
 	var fwd := -_car.global_basis.z
@@ -174,9 +181,28 @@ func _at_sidewalk_end(npc: Npc) -> void:
 					best = e
 	if best.x >= 0 and _rng.randf() < 0.85:
 		var pts := walkways[best.x]
+		# look both ways: a car that would reach the crossing soon makes them wait at the curb
+		if _car != null and _car_reaches(here, pts[best.y], look_before_crossing):
+			npc.wait_at_curb(_car.global_position, _rng.randf_range(1.0, 2.0))
+			return
 		npc.cross_to(pts[best.y], pts, best.x, best.y, 1 if best.y == 0 else -1)
 	else:
 		npc.turn_around()
+
+
+## True if the car, at its speed, gets near the segment a-b (the crossing) within `seconds`.
+func _car_reaches(a: Vector3, b: Vector3, seconds: float) -> bool:
+	var cp := _car.global_position
+	var v := _car.linear_velocity
+	v.y = 0.0
+	var mid := (a + b) * 0.5
+	var d := Vector2(mid.x - cp.x, mid.z - cp.z)
+	if d.length() < 9.0:
+		return v.length() > 1.5
+	if v.length() < 2.0:
+		return false
+	var closing := Vector2(v.x, v.z).dot(d.normalized())
+	return closing > 1.0 and d.length() / closing < seconds
 
 
 # ---------------------------------------------------------------- the car
@@ -187,6 +213,10 @@ func _watch_car(npc: Npc, car_pos: Vector3, vel: Vector3, spd: float, slide: flo
 		return
 	if npc.state in [Npc.State.RAGDOLL, Npc.State.GET_UP]:
 		return
+	if npc.state == Npc.State.CROSS and spd > 3.0 and rel.length() < spd * 3.0 + 8.0 and rel.dot(vel) > 0.0:
+		npc.hurry()                                                   # a car is coming: finish crossing at a jog
+	if spd < 2.5 and rel.length() < curious_radius and npc.state == Npc.State.WALK and _rng.randf() < 0.004:
+		npc.look_at_point(car_pos, _rng.randf_range(1.5, 3.0))      # a car stopped beside them: they look
 	if spd > 2.0 and npc.state != Npc.State.DODGE:
 		var vdir := Vector3(vel.x, 0.0, vel.z).normalized()
 		var ahead := rel.dot(vdir)
@@ -199,6 +229,28 @@ func _watch_car(npc: Npc, car_pos: Vector3, vel: Vector3, spd: float, slide: flo
 			return
 	if slide > cheer_drift_angle and spd > 9.0 and rel.length() < 25.0 and npc.state in [Npc.State.WALK, Npc.State.STAND] and _rng.randf() < 0.04:
 		npc.cheer(car_pos)
+
+
+## People walking at each other on the same sidewalk each step to their right to pass.
+func _keep_apart() -> void:
+	for a in _active:
+		if a.state != Npc.State.WALK:
+			continue
+		var target := 0.0
+		for b in _active:
+			if b == a or b.state != Npc.State.WALK or b.path_id != a.path_id:
+				continue
+			if a.global_position.distance_to(b.global_position) < pass_distance * 2.0 and b.dir != a.dir:
+				target = 0.55
+		a.lane_target = target
+
+
+## Someone was hit: people around stop and look (some shake their heads, a few step back).
+func _on_knocked_down(victim: Npc) -> void:
+	for n in _active:
+		if n == victim or n.global_position.distance_to(victim.global_position) > witness_radius:
+			continue
+		n.look_at_point(victim.global_position, _rng.randf_range(2.5, 5.0), "Idle_No" if _rng.randf() < 0.5 else "Idle")
 
 
 # ---------------------------------------------------------------- random events

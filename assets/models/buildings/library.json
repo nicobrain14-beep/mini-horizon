@@ -20,75 +20,95 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/apartment_4932f0.gltf",
    "size": [
-    7.36,
-    12.0,
-    7.36
+    14.71,
+    24.0,
+    14.71
    ],
    "tris": 6000,
    "title": "APARTMENT",
    "author": "avis10046",
    "url": "https://sketchfab.com/3d-models/4932f0ee237a4edb8fe3fcea0325c683",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 2.0,
+    "turn": 0
+   }
   },
   {
    "uid": "cde0ef76b4ab482bad79d29fe5fb7a88",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/bordeaux_flat_1_corner_france_cde0ef.gltf",
    "size": [
-    7.72,
-    18.38,
-    11.27
+    8.49,
+    20.22,
+    12.39
    ],
    "tris": 4500,
    "title": "Bordeaux Flat 1 corner [France]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/cde0ef76b4ab482bad79d29fe5fb7a88",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.1,
+    "turn": 0
+   }
   },
   {
    "uid": "d390f8d7c3064060b03a753ec02c1da1",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/bordeaux_flat_2_corner_france_d390f8.gltf",
    "size": [
-    26.8,
-    18.58,
-    11.21
+    29.48,
+    20.44,
+    12.33
    ],
    "tris": 2408,
    "title": "Bordeaux Flat 2 corner [France]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/d390f8d7c3064060b03a753ec02c1da1",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.1,
+    "turn": 0
+   }
   },
   {
    "uid": "37204672266b4ca896e7e5d2807c3efb",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/bourges_house_1_france_372046.gltf",
    "size": [
-    11.31,
-    15.48,
-    23.49
+    9.95,
+    13.63,
+    20.67
    ],
    "tris": 569,
    "title": "Bourges House 1 [France]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/37204672266b4ca896e7e5d2807c3efb",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.88,
+    "turn": 0
+   }
   },
   {
    "uid": "cc90d39b7473406aa876b1f9e542334f",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/bourges_house_2_france_cc90d3.gltf",
    "size": [
-    7.4,
-    12.7,
-    15.35
+    7.03,
+    12.06,
+    14.58
    ],
    "tris": 279,
    "title": "Bourges House 2 [France]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/cc90d39b7473406aa876b1f9e542334f",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.95,
+    "turn": 0
+   }
   },
   {
    "uid": "b79775c5152e4d0d803d048acab1daac",
@@ -110,15 +130,19 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/building_apartment_13_c6ccc9.gltf",
    "size": [
-    12.22,
-    12.0,
-    12.74
+    8.55,
+    8.4,
+    8.92
    ],
    "tris": 1438,
    "title": "Building Apartment 13",
    "author": "lowlypoly",
    "url": "https://sketchfab.com/3d-models/c6ccc9af5b5c4a10b7b34964d9261c16",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.7,
+    "turn": 0
+   }
   },
   {
    "uid": "305a61a885b24540af1c408b78a01b45",
@@ -170,15 +194,19 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/cork_shop_1_ireland_813d5d.gltf",
    "size": [
-    8.08,
-    15.86,
-    15.31
+    8.73,
+    17.13,
+    16.53
    ],
    "tris": 567,
    "title": "Cork Shop 1 [Ireland]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/813d5debc1fd4e37a0fb77b1bfe81cf8",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.08,
+    "turn": 0
+   }
   },
   {
    "uid": "4b83e5dfcef540a8b5595f925a5d66d4",
@@ -227,18 +255,22 @@
   },
   {
    "uid": "dc4f6a49d8a7462b9349936b8dc7256e",
-   "kind": "centro",
+   "kind": "modern",
    "path": "res://assets/models/buildings/centro/game_ready_mid_poly_building_dc4f6a.gltf",
    "size": [
-    9.23,
-    12.0,
-    5.83
+    27.69,
+    36.0,
+    17.5
    ],
    "tris": 6000,
    "title": "Game Ready Mid Poly Building",
    "author": "mireubay1",
    "url": "https://sketchfab.com/3d-models/dc4f6a49d8a7462b9349936b8dc7256e",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 3.0,
+    "turn": 0
+   }
   },
   {
    "uid": "8bf9f75a6aeb4b77b195cbc55f21edb8",
@@ -290,15 +322,19 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/le_mans_corner_57c557.gltf",
    "size": [
-    22.23,
-    11.07,
-    7.46
+    24.01,
+    11.96,
+    8.06
    ],
    "tris": 1433,
    "title": "Le Mans Corner",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/57c557e5881d4268a62b985de51372a8",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.08,
+    "turn": 0
+   }
   },
   {
    "uid": "356a9ae406084ea1b6ef6c5a75cd4b2c",
@@ -395,15 +431,19 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/mons_house_2_belgium_b78146.gltf",
    "size": [
-    7.5,
+    6.4,
     12.91,
-    6.4
+    7.5
    ],
    "tris": 748,
    "title": "Mons House 2 [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/b78146b6d8c54ef39ee4f70c27d92b4f",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.0,
+    "turn": -90
+   }
   },
   {
    "uid": "7397096856d3452fa15ae074f460ad36",
@@ -425,15 +465,19 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/nivelles_corner_house_1_belgium_bc5095.gltf",
    "size": [
-    19.33,
-    13.5,
-    7.3
+    21.65,
+    15.12,
+    8.18
    ],
    "tris": 1382,
    "title": "Nivelles Corner House 1 [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/bc509592ce6442eb95239dc8fb40c0e7",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.12,
+    "turn": 0
+   }
   },
   {
    "uid": "41fff0e0ec9547f1858a38965a70015a",
@@ -455,60 +499,76 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/nivelles_house_10_belgium_bfc661.gltf",
    "size": [
-    6.21,
-    12.9,
-    13.62
+    5.72,
+    11.87,
+    12.53
    ],
    "tris": 1185,
    "title": "Nivelles House 10 [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/bfc66126b51a448faa3db605d9b6b4a9",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.92,
+    "turn": 0
+   }
   },
   {
    "uid": "e837c48da1a24890a2b43123857e1fe6",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/nivelles_house_10b_belgium_e837c4.gltf",
    "size": [
-    6.21,
-    12.9,
-    13.62
+    5.72,
+    11.87,
+    12.53
    ],
    "tris": 1185,
    "title": "Nivelles House 10b [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/e837c48da1a24890a2b43123857e1fe6",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.92,
+    "turn": 0
+   }
   },
   {
    "uid": "592cc5891ef34ab98abdeaa8b9b1fba8",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/nivelles_house_1_belgium_592cc5.gltf",
    "size": [
-    10.0,
-    12.16,
-    8.47
+    9.5,
+    11.55,
+    8.04
    ],
    "tris": 590,
    "title": "Nivelles House 1 [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/592cc5891ef34ab98abdeaa8b9b1fba8",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.95,
+    "turn": 0
+   }
   },
   {
    "uid": "65523e6f1e3c46d9930aa727a457cf0f",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/nivelles_house_2_belgium_65523e.gltf",
    "size": [
-    12.1,
-    11.81,
-    16.44
+    10.65,
+    10.39,
+    14.47
    ],
    "tris": 691,
    "title": "Nivelles House 2 [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/65523e6f1e3c46d9930aa727a457cf0f",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.88,
+    "turn": 0
+   }
   },
   {
    "uid": "d6daec922cc246bb84e023a15ac6d6e4",
@@ -605,30 +665,38 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/nivelles_house_8_belgium_c83329.gltf",
    "size": [
-    7.08,
-    12.53,
-    15.89
+    6.73,
+    11.91,
+    15.1
    ],
    "tris": 1886,
    "title": "Nivelles House 8 [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/c833292dba6e4d41a750d03471ac52c3",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.95,
+    "turn": 0
+   }
   },
   {
    "uid": "9a6bbcb6da704592b368e29b87cac11d",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/nivelles_house_9_belgium_9a6bbc.gltf",
    "size": [
-    9.92,
-    11.78,
-    12.25
+    9.42,
+    11.19,
+    11.63
    ],
    "tris": 3458,
    "title": "Nivelles House 9 [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/9a6bbcb6da704592b368e29b87cac11d",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.95,
+    "turn": 0
+   }
   },
   {
    "uid": "4796150c8b3248d7abc8b0a8a0d3eeca",
@@ -665,60 +733,76 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/old_apartment_building_a2a27b.gltf",
    "size": [
-    25.44,
-    12.0,
-    17.52
+    26.71,
+    12.6,
+    18.4
    ],
    "tris": 6000,
    "title": "Old Apartment Building",
    "author": "jimbogies",
    "url": "https://sketchfab.com/3d-models/a2a27bec2e364496b34ae399ee93cb67",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.05,
+    "turn": 0
+   }
   },
   {
    "uid": "c4a3993ef1e84e6d9d5a15c78da88aae",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/realistic_chicago_buildings_c4a399.gltf",
    "size": [
-    33.04,
-    12.0,
-    11.23
+    41.31,
+    15.0,
+    14.04
    ],
    "tris": 6000,
    "title": "Realistic chicago buildings",
    "author": "99.Miles",
    "url": "https://sketchfab.com/3d-models/c4a3993ef1e84e6d9d5a15c78da88aae",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.25,
+    "turn": 0
+   }
   },
   {
    "uid": "12dc03948fd24f23af477cc8e5445353",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/realistic_tiling_apartment_building_low_12dc03.gltf",
    "size": [
-    6.48,
-    12.0,
-    7.9
+    10.04,
+    18.55,
+    12.24
    ],
    "tris": 6000,
    "title": "Realistic Tiling Apartment Building low-poly",
    "author": "kyantoran",
    "url": "https://sketchfab.com/3d-models/12dc03948fd24f23af477cc8e5445353",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.55,
+    "turn": 0
+   }
   },
   {
    "uid": "f4d633ef44ce42f7b3703d4b464f85a5",
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/romedenne_house_1_belgium_f4d633.gltf",
    "size": [
-    8.57,
-    12.0,
-    14.27
+    8.14,
+    11.4,
+    13.56
    ],
    "tris": 460,
    "title": "Romedenne House 1 [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/f4d633ef44ce42f7b3703d4b464f85a5",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.95,
+    "turn": 0
+   }
   },
   {
    "uid": "8f1046c40c9d41b38e18094079a46f72",
@@ -740,15 +824,19 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/tramain_house_1_france_ba987b.gltf",
    "size": [
-    16.57,
-    10.71,
-    12.54
+    18.23,
+    11.78,
+    13.8
    ],
    "tris": 711,
    "title": "Tramain House 1 [France]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/ba987b3d4a1e4b96822048f5cc32c4ec",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.1,
+    "turn": 0
+   }
   },
   {
    "uid": "af2cdfc8987f437c859ca84d587bfd33",
@@ -815,45 +903,57 @@
    "kind": "centro",
    "path": "res://assets/models/buildings/centro/troyes_shop_7_france_8fb848.gltf",
    "size": [
-    22.2,
-    12.0,
-    13.34
+    23.31,
+    12.6,
+    14.0
    ],
    "tris": 2763,
    "title": "Troyes Shop 7 [France]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/8fb84880b9234a8a8cbc8b92b46e38a6",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.05,
+    "turn": 0
+   }
   },
   {
    "uid": "8ad6d3cad8a742c9bf6d251f5b8e8c3d",
    "kind": "church",
    "path": "res://assets/models/buildings/church/baroque_church_facade_8ad6d3.gltf",
    "size": [
-    13.46,
-    22.0,
-    3.49
+    11.44,
+    18.7,
+    2.97
    ],
    "tris": 7401,
    "title": "Baroque church facade",
    "author": "EduBar95",
    "url": "https://sketchfab.com/3d-models/8ad6d3cad8a742c9bf6d251f5b8e8c3d",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.85,
+    "turn": 0
+   }
   },
   {
    "uid": "3ae37297e7df4d3c9d2a8410579e1d03",
    "kind": "church",
    "path": "res://assets/models/buildings/church/couvent_des_recollets_nivelles_belgium_3ae372.gltf",
    "size": [
-    26.99,
-    22.0,
-    34.37
+    29.69,
+    24.2,
+    37.81
    ],
    "tris": 12598,
    "title": "Couvent des R\u00e9collets, Nivelles [Belgium]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/3ae37297e7df4d3c9d2a8410579e1d03",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.1,
+    "turn": 0
+   }
   },
   {
    "uid": "ae5bcac872ac47f9b644e08aeb19f936",
@@ -875,135 +975,114 @@
    "kind": "church",
    "path": "res://assets/models/buildings/church/low_poly_portuguese_chapel_657c8a.gltf",
    "size": [
-    27.08,
-    22.0,
-    15.31
+    24.37,
+    19.8,
+    13.78
    ],
    "tris": 3104,
    "title": "Low Poly Portuguese Chapel",
    "author": "alexferrart3D",
    "url": "https://sketchfab.com/3d-models/657c8affcf5e4df2826c5762ef1b2def",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "943df1b555df4a5588c63605c17bda8e",
-   "kind": "church",
-   "path": "res://assets/models/buildings/church/mother_church_of_itatiaia_brazil_low_pol_943df1.gltf",
-   "size": [
-    34.0,
-    22.0,
-    26.9
-   ],
-   "tris": 11162,
-   "title": "Mother Church of Itatiaia \u2013 Brazil | Low Poly",
-   "author": "DanielGrps",
-   "url": "https://sketchfab.com/3d-models/943df1b555df4a5588c63605c17bda8e",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.9,
+    "turn": 0
+   }
   },
   {
    "uid": "2c62facb7ef8497788523ca2ed036d29",
    "kind": "church",
    "path": "res://assets/models/buildings/church/osijek_saint_michael_church_2c62fa.gltf",
    "size": [
-    14.61,
-    22.0,
-    22.29
+    16.8,
+    25.3,
+    25.63
    ],
    "tris": 15000,
    "title": "Osijek - Saint Michael Church",
    "author": "archived6216",
    "url": "https://sketchfab.com/3d-models/2c62facb7ef8497788523ca2ed036d29",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "c6cb2b84c399478fac07049c0c03e023",
-   "kind": "church",
-   "path": "res://assets/models/buildings/church/santa_rita_church_paraty_brazil_low_poly_c6cb2b.gltf",
-   "size": [
-    10.03,
-    12.71,
-    10.58
-   ],
-   "tris": 11440,
-   "title": "Santa Rita Church \u2013 Paraty, Brazil | Low Poly",
-   "author": "DanielGrps",
-   "url": "https://sketchfab.com/3d-models/c6cb2b84c399478fac07049c0c03e023",
-   "license": "CC BY 4.0"
-  },
-  {
-   "uid": "a0aabad079de48ecb808d3825955f66a",
-   "kind": "colonial",
-   "path": "res://assets/models/buildings/colonial/casario_colonial_centro_historico_de_par_a0aaba.gltf",
-   "size": [
-    15.57,
-    12.48,
-    20.59
-   ],
-   "tris": 5000,
-   "title": "Casario Colonial Centro Hist\u00f3rico de Paraty",
-   "author": "DanielGrps",
-   "url": "https://sketchfab.com/3d-models/a0aabad079de48ecb808d3825955f66a",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.15,
+    "turn": 0
+   }
   },
   {
    "uid": "28262619cb304134830b4ebeafdf090b",
    "kind": "colonial",
    "path": "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_1_282626.gltf",
    "size": [
-    11.13,
-    6.61,
-    4.7
+    13.91,
+    8.26,
+    5.88
    ],
    "tris": 2480,
    "title": "Low Poly Portuguese Village House 1",
    "author": "alexferrart3D",
    "url": "https://sketchfab.com/3d-models/28262619cb304134830b4ebeafdf090b",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.25,
+    "turn": 0
+   }
   },
   {
    "uid": "4e2355f65bf942879113dd3640bba962",
    "kind": "colonial",
    "path": "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_2_4e2355.gltf",
    "size": [
-    3.92,
-    3.77,
-    6.45
+    6.85,
+    6.61,
+    11.28
    ],
    "tris": 3272,
    "title": "Low Poly Portuguese Village House 2",
    "author": "alexferrart3D",
    "url": "https://sketchfab.com/3d-models/4e2355f65bf942879113dd3640bba962",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.75,
+    "turn": 0
+   }
   },
   {
    "uid": "994e1e752ac04d02a8918763fbaf3651",
    "kind": "colonial",
    "path": "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_3_994e1e.gltf",
    "size": [
-    10.88,
-    6.61,
-    4.88
+    13.6,
+    8.26,
+    6.1
    ],
    "tris": 2452,
    "title": "Low Poly Portuguese Village House 3",
    "author": "alexferrart3D",
    "url": "https://sketchfab.com/3d-models/994e1e752ac04d02a8918763fbaf3651",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.25,
+    "turn": 0
+   }
   },
   {
    "uid": "d2dc18ccd95745f695f634e6ab937109",
    "kind": "colonial",
    "path": "res://assets/models/buildings/colonial/low_poly_portuguese_warehouse_d2dc18.gltf",
    "size": [
-    11.06,
-    6.44,
-    6.29
+    13.28,
+    7.73,
+    7.54
    ],
    "tris": 2058,
    "title": "Low Poly Portuguese Warehouse",
    "author": "alexferrart3D",
    "url": "https://sketchfab.com/3d-models/d2dc18ccd95745f695f634e6ab937109",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.2,
+    "turn": 0
+   }
   },
   {
    "uid": "8f7b73d6ba1e4642b3230ed15f3db421",
@@ -1025,15 +1104,19 @@
    "kind": "colonial",
    "path": "res://assets/models/buildings/colonial/mexican_house_4_39e4bd.gltf",
    "size": [
-    6.67,
-    5.91,
-    6.84
+    7.34,
+    6.5,
+    7.53
    ],
    "tris": 5000,
    "title": "Mexican House 4",
    "author": "Hollow_Soul_09",
    "url": "https://sketchfab.com/3d-models/39e4bd5bc7cd4fd8857cc2dd1c437fd3",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.1,
+    "turn": 0
+   }
   },
   {
    "uid": "475fbafbed4843fa8bd003c65ef2cccc",
@@ -1055,15 +1138,19 @@
    "kind": "house",
    "path": "res://assets/models/buildings/house/a_rest_house_for_family_while_traveling_b4c3e5.gltf",
    "size": [
-    11.24,
-    7.5,
-    16.37
+    12.36,
+    8.25,
+    18.01
    ],
    "tris": 5000,
    "title": "A Rest House for Family while Traveling",
    "author": "hericube",
    "url": "https://sketchfab.com/3d-models/b4c3e5dd73084bceb1ed1125e26f7f74",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.1,
+    "turn": 0
+   }
   },
   {
    "uid": "798ffaeadacf4e08a2665785422fb45d",
@@ -1085,15 +1172,19 @@
    "kind": "house",
    "path": "res://assets/models/buildings/house/brick_red_can_to_come_in_the_house_ef24b2.gltf",
    "size": [
-    12.4,
-    7.49,
-    14.92
+    9.92,
+    5.98,
+    11.93
    ],
    "tris": 5000,
    "title": "Brick red can to come in the house",
    "author": "Alexey.U",
    "url": "https://sketchfab.com/3d-models/ef24b29004aa46a9a9a7a9865b2aa082",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.8,
+    "turn": 0
+   }
   },
   {
    "uid": "a81c9bcf068f47ccb737bead5fac3e0d",
@@ -1145,15 +1236,19 @@
    "kind": "house",
    "path": "res://assets/models/buildings/house/family_house_5b01e3.gltf",
    "size": [
-    13.96,
-    7.5,
-    12.71
+    14.66,
+    7.87,
+    13.34
    ],
    "tris": 5000,
    "title": "Family house",
    "author": "tomas.hukal",
    "url": "https://sketchfab.com/3d-models/5b01e3e82b8742709a2380056ce1599b",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.05,
+    "turn": 0
+   }
   },
   {
    "uid": "bd4f4d5b7fca476cb7d260a605192bc2",
@@ -1205,30 +1300,38 @@
    "kind": "house",
    "path": "res://assets/models/buildings/house/low_poly_brick_house_ea82ea.gltf",
    "size": [
-    11.35,
-    7.5,
-    13.32
+    10.78,
+    7.12,
+    12.66
    ],
    "tris": 1889,
    "title": "Low-poly Brick House",
    "author": "Vitalii.Sandula",
    "url": "https://sketchfab.com/3d-models/ea82ea891829493aadeea889cd473e89",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.95,
+    "turn": 0
+   }
   },
   {
    "uid": "a6318786f4d040b8b7c6f12929cf3fce",
    "kind": "house",
    "path": "res://assets/models/buildings/house/traditional_house_designing_a63187.gltf",
    "size": [
-    14.23,
-    7.51,
-    14.93
+    12.52,
+    6.61,
+    13.14
    ],
    "tris": 5000,
    "title": "Traditional House Designing",
    "author": "ALEXMOt",
    "url": "https://sketchfab.com/3d-models/a6318786f4d040b8b7c6f12929cf3fce",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.88,
+    "turn": 0
+   }
   },
   {
    "uid": "5e3e5b5c3d62497798ab136e492b1659",
@@ -1265,15 +1368,19 @@
    "kind": "market_hall",
    "path": "res://assets/models/buildings/market_hall/troyes_market_hall_france_704dee.gltf",
    "size": [
-    15.84,
-    8.0,
-    22.51
+    20.6,
+    10.4,
+    29.26
    ],
    "tris": 4618,
    "title": "Troyes Market Hall [France]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/704dee7fa5e54cbc88de174ea1272b60",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.3,
+    "turn": 0
+   }
   },
   {
    "uid": "a3e2b245a4c1483ba47206c312b2980c",
@@ -1310,15 +1417,19 @@
    "kind": "modern",
    "path": "res://assets/models/buildings/modern/a_small_commercial_residential_building_01b333.gltf",
    "size": [
-    32.76,
-    35.13,
-    22.29
+    19.66,
+    21.08,
+    13.38
    ],
    "tris": 8000,
    "title": "A small commercial-residential building.",
    "author": "soysascha",
    "url": "https://sketchfab.com/3d-models/01b3333d95954c7d952fe423051e1116",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.6,
+    "turn": 0
+   }
   },
   {
    "uid": "0542fa5076ca4e5499e9cb0fbfeb00f7",
@@ -1340,45 +1451,57 @@
    "kind": "modern",
    "path": "res://assets/models/buildings/modern/business_city_building_3d_house_f83f5c.gltf",
    "size": [
-    27.31,
-    35.0,
-    47.13
+    13.66,
+    17.5,
+    23.56
    ],
    "tris": 8000,
    "title": "Business City Building, 3D House",
    "author": "KarltheDesigner",
    "url": "https://sketchfab.com/3d-models/f83f5c0aef1c412d9cb0056ed6e5634c",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.5,
+    "turn": 0
+   }
   },
   {
    "uid": "3313ce6ac16e4d86ac3b155adb98490b",
    "kind": "modern",
    "path": "res://assets/models/buildings/modern/construction_building_model_3313ce.gltf",
    "size": [
-    16.91,
-    35.01,
-    11.99
+    40.59,
+    84.02,
+    28.78
    ],
    "tris": 8000,
    "title": "construction building model",
    "author": "nslabs",
    "url": "https://sketchfab.com/3d-models/3313ce6ac16e4d86ac3b155adb98490b",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 2.4,
+    "turn": 0
+   }
   },
   {
    "uid": "0d928b4f665e4803adec4e80cec70ac1",
    "kind": "modern",
    "path": "res://assets/models/buildings/modern/contemporary_apartments_2_b_0d928b.gltf",
    "size": [
-    16.0,
-    12.4,
-    14.3
+    17.6,
+    13.64,
+    15.73
    ],
    "tris": 990,
    "title": "Contemporary Apartments 2 B",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/0d928b4f665e4803adec4e80cec70ac1",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.1,
+    "turn": 0
+   }
   },
   {
    "uid": "9e40c1c26e4b4333a37f1d5c40e3d4ea",
@@ -1430,30 +1553,38 @@
    "kind": "modern",
    "path": "res://assets/models/buildings/modern/high_rise_office_building_3db165.gltf",
    "size": [
-    37.09,
-    33.19,
-    18.36
+    92.72,
+    82.97,
+    45.9
    ],
    "tris": 8000,
    "title": "High Rise Office Building",
    "author": "fdgasd7",
    "url": "https://sketchfab.com/3d-models/3db1659ca3984bdbb18d9d3838095bea",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 2.5,
+    "turn": 0
+   }
   },
   {
    "uid": "b6584e6de72d44a5a61122dc1ae96033",
    "kind": "modern",
    "path": "res://assets/models/buildings/modern/low_poly_building_v_2_b6584e.gltf",
    "size": [
-    54.64,
-    42.55,
-    44.77
+    27.32,
+    21.27,
+    22.38
    ],
    "tris": 7999,
    "title": "Low-Poly building V.2",
    "author": "Karim.Fares",
    "url": "https://sketchfab.com/3d-models/b6584e6de72d44a5a61122dc1ae96033",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 0.5,
+    "turn": 0
+   }
   },
   {
    "uid": "ace3194d157447548dbdb87d14122b18",
@@ -1595,30 +1726,38 @@
    "kind": "palace",
    "path": "res://assets/models/buildings/palace/crown_court_old_city_hall_in_lublin_old_276d96.gltf",
    "size": [
-    19.89,
-    11.08,
-    18.56
+    25.85,
+    14.41,
+    24.12
    ],
    "tris": 12000,
    "title": "Crown Court (Old City Hall) in Lublin old town",
    "author": "HANGAR28",
    "url": "https://sketchfab.com/3d-models/276d968cea0142a797ad0e9d11dd93b8",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.3,
+    "turn": 0
+   }
   },
   {
    "uid": "1351169f217b4fd4afb948d6fee42208",
    "kind": "palace",
    "path": "res://assets/models/buildings/palace/low_poly_portuguese_palace_135116.gltf",
    "size": [
-    20.96,
-    11.01,
-    32.31
+    23.06,
+    12.11,
+    35.54
    ],
    "tris": 12000,
    "title": "Low Poly Portuguese Palace",
    "author": "alexferrart3D",
    "url": "https://sketchfab.com/3d-models/1351169f217b4fd4afb948d6fee42208",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "fixed": {
+    "scale": 1.1,
+    "turn": 0
+   }
   },
   {
    "uid": "bbe61c6b328e419ead8e1a97492c4a86",

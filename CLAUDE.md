@@ -76,6 +76,7 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 - `feel-pass`, `game-qa`, `game-ux-review`: revisar sensación, bugs y HUD con una build jugable.
 - `systematic-debugging`, `verification-before-completion`, `writing-plans`: depurar con método, verificar antes de decir "listo", planear antes de funciones grandes.
 - Blender (vía Blender MCP en la Mac): `vehicle-artist`, `blender-godot-export`, `export-pipeline`, `lod-pipeline`, `uv-workflow`, `texture-workflow`.
+- Del artículo de Snyk (revisadas antes de instalar; licencias en `.claude/third_party_licenses/`): `game-developer` (patrones y rendimiento de juegos), `3d-modeling` (topología, escala aplicada, texturas en potencia de 2, LOD, exportación) y `blender-3d-modeling` (modelos por código con `bpy`/`bmesh`). La de shaders del artículo no se copió: su licencia no permite redistribuirla.
 
 ## Reglas de código
 - GDScript con tipado estático (`var speed: float = 0.0`, `func foo(x: int) -> void`).
@@ -156,7 +157,7 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 
 ## Casas estilo pueblo mexicano (etapa 4)
 - Listas de trabajo: `docs/cosas_de_la_calle.md` (400 cosas) y `docs/fisicas_y_realismo.md` (física y realismo).
-- Estado: 132 edificios reales de Sketchfab (CC BY, créditos en `CREDITS.md`) en `assets/models/buildings/` con su tipo en `library.json`; los acomoda `tools/world/build_godot_world.py` por pueblo y calle (frente a la banqueta, paleta por barrio). Herramientas de preparación en `tools/buildings/`. Rendimiento: sombras con cajas por pedazo, colores lisos unidos en un material. Pendiente: terreno con laderas casi verticales junto a Ciudad Alta.
+- Estado: 114 edificios reales de Sketchfab (CC BY, créditos en `CREDITS.md`) en `assets/models/buildings/` con su tipo en `library.json`, a escala real medida contra persona y carro (`tools/buildings/apply_scale.py`); los acomoda `tools/world/build_godot_world.py` por pueblo y calle (frente a la banqueta, paleta por barrio). Herramientas de preparación en `tools/buildings/`. Rendimiento: sombras con cajas por pedazo, colores lisos unidos en un material. Pendiente: terreno con laderas casi verticales junto a Ciudad Alta.
 - Kit modular creado con Blender MCP: muros con aplanado, ventanas con herrería, puertas de madera, balcones, pretiles, tinacos, postes con cables, banquetas con guarnición amarilla, empedrado.
 - Un solo material de pared con parámetro de color (azul, rosa, amarillo, terracota, blanco) + máscaras de suciedad, humedad abajo, pintura descarapelada y escurrimientos bajo ventanas.
 - Herramienta @tool en Godot que genere calles automáticamente: casas de tamaños, colores y desgaste al azar.

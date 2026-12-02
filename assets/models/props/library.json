@@ -494,6 +494,156 @@
    "author": "txyrm70",
    "url": "https://sketchfab.com/3d-models/4687ef727241450db0699bfb4a54523e",
    "license": "CC BY 4.0"
+  },
+  {
+   "id": "outdoor_table_chair_set_01",
+   "role": "cafe",
+   "path": "res://assets/models/props/cafe/outdoor_table_chair_set_01.gltf",
+   "size": [
+    0.742,
+    0.859,
+    1.717
+   ],
+   "tris": 5999,
+   "title": "Outdoor Table Chair Set 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+   "license": "CC0"
+  },
+  {
+   "id": "plastic_monobloc_chair_01",
+   "role": "chair",
+   "path": "res://assets/models/props/chair/plastic_monobloc_chair_01.gltf",
+   "size": [
+    0.645,
+    0.881,
+    0.628
+   ],
+   "tris": 1500,
+   "title": "Plastic Monobloc Chair 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+   "license": "CC0"
+  },
+  {
+   "id": "CoffeeCart_01",
+   "role": "cart",
+   "path": "res://assets/models/props/cart/coffeecart_01.gltf",
+   "size": [
+    2.168,
+    1.719,
+    1.073
+   ],
+   "tris": 6000,
+   "title": "Coffee Cart 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/CoffeeCart_01",
+   "license": "CC0"
+  },
+  {
+   "id": "wooden_picnic_table",
+   "role": "picnic",
+   "path": "res://assets/models/props/picnic/wooden_picnic_table.gltf",
+   "size": [
+    2.243,
+    0.746,
+    3.022
+   ],
+   "tris": 1500,
+   "title": "Wooden Picnic Table",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_picnic_table",
+   "license": "CC0"
+  },
+  {
+   "id": "propane_tank",
+   "role": "clutter",
+   "path": "res://assets/models/props/clutter/propane_tank.gltf",
+   "size": [
+    0.34,
+    0.554,
+    0.337
+   ],
+   "tris": 1199,
+   "title": "Propane Tank",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/propane_tank",
+   "license": "CC0"
+  },
+  {
+   "id": "plastic_crate_02",
+   "role": "clutter",
+   "path": "res://assets/models/props/clutter/plastic_crate_02.gltf",
+   "size": [
+    0.506,
+    0.256,
+    0.405
+   ],
+   "tris": 1200,
+   "title": "Plastic Crate 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastic_crate_02",
+   "license": "CC0"
+  },
+  {
+   "id": "wooden_crate_01",
+   "role": "clutter",
+   "path": "res://assets/models/props/clutter/wooden_crate_01.gltf",
+   "size": [
+    0.822,
+    0.346,
+    0.406
+   ],
+   "tris": 600,
+   "title": "Wooden Crate 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_crate_01",
+   "license": "CC0"
+  },
+  {
+   "id": "old_tyre",
+   "role": "clutter",
+   "path": "res://assets/models/props/clutter/old_tyre.gltf",
+   "size": [
+    0.6,
+    0.604,
+    0.166
+   ],
+   "tris": 1200,
+   "title": "Old Tyre",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/old_tyre",
+   "license": "CC0"
+  },
+  {
+   "id": "potted_plant_02",
+   "role": "pot",
+   "path": "res://assets/models/props/pot/potted_plant_02.gltf",
+   "size": [
+    0.698,
+    0.842,
+    0.658
+   ],
+   "tris": 3999,
+   "title": "Potted Plant 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/potted_plant_02",
+   "license": "CC0"
+  },
+  {
+   "id": "concrete_road_barrier_02",
+   "role": "barrier",
+   "path": "res://assets/models/props/barrier/concrete_road_barrier_02.gltf",
+   "size": [
+    1.563,
+    1.108,
+    0.446
+   ],
+   "tris": 1499,
+   "title": "Concrete Road Barrier 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/concrete_road_barrier_02",
+   "license": "CC0"
   }
  ],
  "note": "Street props from Poly Haven (CC0) and parked cars from Sketchfab (CC BY 4.0, generic designs, credited in CREDITS.md), prepared with Blender: real scale, base at the origin, front along +Z, fewer triangles."

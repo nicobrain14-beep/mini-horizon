@@ -59,9 +59,6 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Low- Poly Car No. 1" por Arcturus3D — https://sketchfab.com/3d-models/d77a948b14044894bd24f9ef4ee83c5c
 - "Medieval Market Stall" por AspectStudio — https://sketchfab.com/3d-models/b5d87398b87a4e7ab8959da2c6a47056
 - "APARTMENT" por avis10046 — https://sketchfab.com/3d-models/4932f0ee237a4edb8fe3fcea0325c683
-- "Casario Colonial Centro Histórico de Paraty" por DanielGrps — https://sketchfab.com/3d-models/a0aabad079de48ecb808d3825955f66a
-- "Mother Church of Itatiaia – Brazil | Low Poly" por DanielGrps — https://sketchfab.com/3d-models/943df1b555df4a5588c63605c17bda8e
-- "Santa Rita Church – Paraty, Brazil | Low Poly" por DanielGrps — https://sketchfab.com/3d-models/c6cb2b84c399478fac07049c0c03e023
 - "Carter '98 - Low Poly Model" por DanielZhabotinsky — https://sketchfab.com/3d-models/3af773617c7f481da2ba5d307412ce35
 - "Fairheaven LT '80 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/e2678da920cc4be68dbc193727919ffb
 - "Fairheaven LT '80 Taxi - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/7da68ec2677f4abd8e31e9998b497a67
