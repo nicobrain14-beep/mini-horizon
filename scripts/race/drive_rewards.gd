@@ -32,6 +32,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _car == null:
 		return
+	if RaceManager.is_racing():                # races pay their own prize
+		_drift_time = 0.0
+		return
 	var v: float = _car.linear_velocity.length()
 	if v < 60.0:                       # no reward for flying after a crash or a teleport
 		_metres += v * delta

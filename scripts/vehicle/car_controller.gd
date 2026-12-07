@@ -92,6 +92,16 @@ enum Drivetrain { RWD, AWD, FWD }
 ## (about 5000 N at 130 km/h), so the car replaces it with this.
 @export var linear_damping: float = 0.0
 
+@export_group("Control")
+## Off: the car is driven by code (a RivalDriver) through set_ai_input instead of the keyboard.
+@export var player_controlled: bool = true
+
+## Holds the car on the brakes and ignores the pedals (race countdown, after the finish line).
+var input_locked: bool = false
+## Where R (or the automatic reset after a flip) puts the car: a Callable that returns a Transform3D.
+## Empty: the car is set upright where it is. Races point it at the race route.
+var respawn_override: Callable
+
 # read by the camera, HUD, effects and sound
 var throttle: float = 0.0
 var brake: float = 0.0
@@ -112,6 +122,9 @@ var _air_time: float = 0.0
 var _fall_speed: float = 0.0
 var _drift_time: float = 0.0
 var _beta: float = 0.0                    # body slip angle (rad, absolute)
+var _ai: Vector4 = Vector4.ZERO           # code driving: throttle, brake, steer (+ left), handbrake (> 0.5)
+var _handbrake_was: bool = false
+var _handbrake_pulled: bool = false       # the handbrake went on this physics step
 
 
 func _ready() -> void:
@@ -290,13 +303,34 @@ func _physics_process(delta: float) -> void:
 	_auto_reset(delta)
 
 
+## Pedals and steering for a car driven by code (player_controlled off): throttle and brake 0..1,
+## steer -1 (right) .. 1 (left), as the keyboard would give them.
+func set_ai_input(throttle_in: float, brake_in: float, steer_in: float, handbrake_in: bool = false) -> void:
+	_ai = Vector4(clampf(throttle_in, 0.0, 1.0), clampf(brake_in, 0.0, 1.0), clampf(steer_in, -1.0, 1.0), 1.0 if handbrake_in else 0.0)
+
+
 func _read_input(delta: float) -> void:
-	var accel: float = Input.get_action_strength("accelerate")
-	var brk: float = Input.get_action_strength("brake")
-	handbrake = Input.is_action_pressed("handbrake")
-	steer_input = Input.get_axis("steer_right", "steer_left")
+	var accel: float = _ai.x
+	var brk: float = _ai.y
+	handbrake = _ai.w > 0.5
+	steer_input = _ai.z
+	if player_controlled:
+		accel = Input.get_action_strength("accelerate")
+		brk = Input.get_action_strength("brake")
+		handbrake = Input.is_action_pressed("handbrake")
+		steer_input = Input.get_axis("steer_right", "steer_left")
+	_handbrake_pulled = handbrake and not _handbrake_was
+	_handbrake_was = handbrake
+	if input_locked:
+		throttle = 0.0
+		brake = 1.0
+		handbrake = false
+		_handbrake_pulled = false
+		if gear != 1:
+			gear = 1
+			gear_changed.emit(gear)
 	# brake button selects reverse when the car is (almost) stopped
-	if gear == -1:
+	elif gear == -1:
 		throttle = brk
 		brake = accel
 		if accel > 0.1 and speed > -1.0:
@@ -308,7 +342,7 @@ func _read_input(delta: float) -> void:
 		if brk > 0.1 and accel < 0.1 and absf(speed) < 0.8:
 			gear = -1
 			gear_changed.emit(gear)
-	if Input.is_action_just_pressed("reset_car"):
+	if player_controlled and not input_locked and Input.is_action_just_pressed("reset_car"):
 		reset_car()
 	# speed-sensitive steering, with a little help to countersteer while sliding
 	var kmh: float = absf(speed) * 3.6
@@ -432,7 +466,7 @@ func _update_drift(delta: float, up: Vector3) -> void:
 	var lat: float = linear_velocity.dot(global_basis.x)
 	var beta: float = absf(atan2(lat, maxf(absf(speed), 1.0)))
 	_beta = beta
-	if Input.is_action_just_pressed("handbrake") and speed * 3.6 > drift_min_kmh and absf(steer_input) > 0.2:
+	if _handbrake_pulled and speed * 3.6 > drift_min_kmh and absf(steer_input) > 0.2:
 		drifting = true
 		_drift_time = 0.0
 		# kick the tail out: an angular impulse that adds drift_kick rad/s of yaw
@@ -473,15 +507,24 @@ func _auto_reset(delta: float) -> void:
 
 
 func reset_car() -> void:
-	var yaw: float = global_rotation.y
-	global_transform = Transform3D(Basis(Vector3.UP, yaw), global_position + Vector3.UP * 1.5)
+	var t := Transform3D(Basis(Vector3.UP, global_rotation.y), global_position + Vector3.UP * 1.5)
+	if respawn_override.is_valid():
+		t = respawn_override.call()
+	place(t)
+	car_reset.emit()
+
+
+## Puts the car at t, stopped and in first gear (cameras are not told: use reset_car for a cut).
+func place(t: Transform3D) -> void:
+	global_transform = t
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_flipped_time = 0.0
+	_steer = 0.0
+	drifting = false
 	reset_physics_interpolation()
 	gear = 1
 	gear_changed.emit(gear)
-	car_reset.emit()
 
 
 func speed_kmh() -> float:

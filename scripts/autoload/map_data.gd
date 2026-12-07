@@ -44,6 +44,9 @@ var waypoint: Vector2 = Vector2.ZERO
 var waypoint_event: String = ""
 var route: PackedVector2Array = PackedVector2Array()
 var route_length: float = 0.0
+## During a race: the route is the race's (no detours worked out) and the next checkpoints show.
+var route_locked: bool = false
+var race_checkpoints: PackedVector2Array = PackedVector2Array()
 
 var _zone_image: Image
 var _zone_names: Dictionary = {}                           # raster index -> "Zone, City"
@@ -60,7 +63,7 @@ func _ready() -> void:
 
 ## The GPS follows the player: it works the route out again after a detour, and clears it on arrival.
 func _process(delta: float) -> void:
-	if not has_waypoint:
+	if not has_waypoint or route_locked:
 		return
 	_check_timer -= delta
 	if _check_timer > 0.0:
@@ -167,6 +170,23 @@ func set_waypoint(target: Vector2, event_id: String = "") -> void:
 	route = _graph.find_route(player_position, target) if _graph != null else PackedVector2Array()
 	route_length = RoadGraph.polyline_length(route)
 	waypoint_changed.emit()
+
+
+## A race's line on the minimap and the map (it is not worked out again on a detour).
+func set_race_route(points: PackedVector2Array, finish: Vector2, event_id: String) -> void:
+	route_locked = true
+	has_waypoint = true
+	waypoint = finish
+	waypoint_event = event_id
+	route = points
+	route_length = RoadGraph.polyline_length(points)
+	waypoint_changed.emit()
+
+
+func clear_race_route() -> void:
+	route_locked = false
+	race_checkpoints = PackedVector2Array()
+	clear_waypoint()
 
 
 func clear_waypoint() -> void:

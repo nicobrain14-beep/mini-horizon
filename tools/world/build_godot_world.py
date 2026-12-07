@@ -1,4 +1,4 @@
-"""Exports a playable area of Valle Alto for Godot (run after build_roads.py and build_zones.py).
+"""Exports a playable area of Valle Alto for Godot (run after build_roads.py, build_zones.py and build_races.py).
 
     python3 tools/world/build_godot_world.py
 
@@ -339,9 +339,14 @@ if os.path.exists(_pl):
         mn, mx = glb_bounds(os.path.join(ROOT, e['path'][len('res://'):]))
         MODELS.append([e['path'], 'prop_' + e['role'], mn, mx]); PROPS.setdefault(e['role'], []).append(len(MODELS) - 1)
 def prop(role, x, z, yaw, scale=1.0, lift=0.16):
-    """A street prop standing on the sidewalk (or the ground) at x, z."""
+    """A street prop standing on the sidewalk (or the ground) at x, z. Never on the lanes of another road than
+    the street it belongs to (CUR_ROAD), e.g. where a street runs into the highway at a shallow angle."""
     if role not in PROPS: return
     mi = PROPS[role][rng.integers(len(PROPS[role]))]
+    half = 2.5 if role == 'car' else 0.0                       # a parked car: its two ends too
+    spots = [(x + math.sin(yaw) * k, z + math.cos(yaw) * k) for k in ((-half, 0.0, half) if half else (0.0,))]
+    if any(on_other_road(*p_) for p_ in spots): return
+    if role in ('car', 'works', 'barrier') and any(on_race_route(*p_) for p_ in spots): return
     props.append([mi, round(float(x), 2), round(float(terrain_h(x, z)) + LIFT + lift, 2), round(float(z), 2), round(float(yaw), 3), round(float(scale), 3)])
 LIB = json.load(open(os.path.join(LIB_DIR, 'library.json')))
 POOL = {}                                                      # kind -> model indices
@@ -418,6 +423,33 @@ for r in R['roads']:                                           # roads with thei
     w = 2 * r['hw'] + (5.6 if r['kind'] in TOWN else 3.0)
     od.line([opx(p[0], p[2]) for p in r['pts']], fill=255, width=int(w / OCC_RES) + 1, joint='curve')
 occ = np.asarray(occ).copy()
+# the lanes of every road (road index + 1; the through roads drawn last win where they overlap a street), so no
+# street prop stands on another road's lanes; drawn twice in opposite orders, so where two roads overlap each
+# shows in one of the two
+def _lanes(order):
+    im = Image.new('I', (NO, NO), 0); dr = ImageDraw.Draw(im)
+    for k in order:
+        dr.line([opx(p[0], p[2]) for p in R['roads'][k]['pts']], fill=k + 1, width=int((2 * R['roads'][k]['hw'] + 0.6) / OCC_RES) + 1, joint='curve')
+    return np.asarray(im).copy()
+_order = sorted(range(len(R['roads'])), key=lambda k_: R['roads'][k_]['kind'] not in TOWN)
+road_px = _lanes(_order); road_px2 = _lanes(_order[::-1])
+# the race routes (tools/world/build_races.py, run before this): no parked cars or road works on them, the roads are
+# closed for the races
+race_px = Image.new('L', (NO, NO), 0); _rd = ImageDraw.Draw(race_px)
+if os.path.exists(os.path.join(W, 'races.json')):
+    for rc in json.load(open(os.path.join(W, 'races.json')))['races']:
+        P_ = rc['pts'] + (rc['pts'][:1] if rc['circuit'] else [])
+        for k in range(len(P_) - 1):
+            _rd.line([opx(P_[k][0], P_[k][2]), opx(P_[k + 1][0], P_[k + 1][2])], fill=255, width=int((2 * rc['hw'][min(k, len(rc['hw']) - 1)] + 1.0) / OCC_RES) + 1)
+race_px = np.asarray(race_px) > 0; del _rd
+CUR_ROAD = -1                                                  # the street whose furniture is being placed
+def on_other_road(x, z):
+    i = int((z - AREA['z0']) / OCC_RES); j = int((x - AREA['x0']) / OCC_RES)
+    if not (0 <= i < NO and 0 <= j < NO): return False
+    return any(v != 0 and v != CUR_ROAD + 1 for v in (int(road_px[i, j]), int(road_px2[i, j])))
+def on_race_route(x, z):
+    i = int((z - AREA['z0']) / OCC_RES); j = int((x - AREA['x0']) / OCC_RES)
+    return 0 <= i < NO and 0 <= j < NO and bool(race_px[i, j])
 water_m = bilinear(WATER_F, *np.meshgrid(AREA['x0'] + (np.arange(NO) + 0.5) * OCC_RES, AREA['z0'] + (np.arange(NO) + 0.5) * OCC_RES)) > 0.2
 occ[water_m] = 255
 for e in SETPIECES:                                            # set pieces are taken
@@ -492,6 +524,7 @@ for city, kinds in LANDMARK.items():
             if try_place(mi, x_, z_, t_, n_, 1.0 if rng.random() < 0.5 else -1.0, hw_): break
 for ri, r in enumerate(R['roads']):
     if r['kind'] not in TOWN: continue
+    CUR_ROAD = ri
     P = np.array(r['pts'], np.float64)
     ok = np.array([inside(p[0], p[2]) for p in P])
     if ok.sum() < 3: continue
@@ -614,6 +647,7 @@ for ri, r in enumerate(R['roads']):
                 prop(['planter', 'pot', 'clutter'][rng.choice(3, p=[0.4, 0.35, 0.25])], *at_(hw + 2.45, rng.uniform(-0.35, 0.35) * placed), front_ + rng.uniform(-0.4, 0.4))
             last = mi
             s += placed + rng.uniform(*gap)
+CUR_ROAD = -1
 # the plazas: jacarandas and benches (each with a bin) around each town's centre, where the ground is free
 for k, c in D['cities'].items():
     if not inside(c['x'], c['z']): continue
@@ -834,8 +868,10 @@ log('vegetation', len(veg), {n: int((veg[:, 0] == i).sum()) for i, n in enumerat
 for ni, (x, z) in enumerate(NODES):
     if DEG[ni] >= 4 and inside(x, z) and float(bilinear(town_m, x, z)) > 0.5 and rng.random() < 0.35:
         for k in range(2):
-            a = rng.uniform(0, 2 * math.pi); px, pz = x + math.cos(a) * 9, z + math.sin(a) * 9
-            j_ = int((pz - AREA['z0']) / OCC_RES); i_ = int((px - AREA['x0']) / OCC_RES)
+            for _try in range(8):                              # beside the crossing, never on a road's lanes
+                a = rng.uniform(0, 2 * math.pi); px, pz = x + math.cos(a) * 9, z + math.sin(a) * 9
+                if not on_other_road(px, pz): break
+            else: continue
             props.append([TLIGHT, round(px, 2), round(float(terrain_h(px, pz)) + LIFT + 0.16, 2), round(pz, 2), round(a + math.pi, 3), PROP_SCALE[TLIGHT]])
 log('buildings', len(buildings), 'props', len(props), 'walkways', len(walkways))
 models_out = [dict(path=m[0], kit=m[1], min=[round(v, 3) for v in m[2]], max=[round(v, 3) for v in m[3]]) for m in MODELS]

@@ -21,6 +21,7 @@ const SHADER_PATH: String = "res://assets/shaders/minimap.gdshader"
 @export var blip_radius: float = 5.0
 @export var route_color: Color = Color(0.72, 0.32, 1.0)       ## to a marked point
 @export var event_route_color: Color = Color(1.0, 0.8, 0.18)  ## to an event
+@export var checkpoint_color: Color = Color(0.25, 0.85, 1.0)  ## race checkpoints
 @export var rim_color: Color = Color(0.02, 0.03, 0.04, 0.85)
 @export var zone_seconds: float = 3.5
 
@@ -145,8 +146,19 @@ func _draw_overlay() -> void:
 				_route_run(run, col)
 				run = PackedVector2Array()
 		_route_run(run, col)
-	# events close enough to be on the minimap
-	for e in MapData.events:
+	# race checkpoints: the next one big, the two after it smaller
+	for k in MapData.race_checkpoints.size():
+		var s := _to_px(MapData.race_checkpoints[k])
+		if not _inside(s, 8.0):
+			s = c + (s - c).normalized() * (radius_px - 8.0)
+		var r := 7.0 if k == 0 else 4.5
+		_overlay.draw_circle(s, r + 2.0, Color(0.03, 0.03, 0.05))
+		_overlay.draw_circle(s, r, checkpoint_color if k == 0 else checkpoint_color.darkened(0.35))
+	# events close enough to be on the minimap (not during a race)
+	var shown_events: Array[Dictionary] = MapData.events
+	if MapData.route_locked:
+		shown_events = []
+	for e in shown_events:
 		var s := _to_px(MapData.event_position(e))
 		if _inside(s, blip_radius + 2.0):
 			MapCanvas.draw_blip(_overlay, s, e["type"], e.get("status", "available"), str(e.get("letter", "")), blip_radius, _bold)

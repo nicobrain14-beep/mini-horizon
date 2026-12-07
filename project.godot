@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 GameManager="*res://scripts/autoload/game_manager.gd"
 MapData="*res://scripts/autoload/map_data.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
+RaceManager="*res://scripts/autoload/race_manager.gd"
 
 [display]
 

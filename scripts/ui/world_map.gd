@@ -487,15 +487,23 @@ func _update_card() -> void:
 			_card_status.add_theme_color_override("font_color", Color(0.45, 1.0, 0.55))
 	_card_desc.text = str(e.get("desc", ""))
 	_stat("Distancia", _fmt_dist(MapData.distance_to_event(e)))
-	if e.has("length"):
+	var race_id := str(e.get("race", ""))
+	if race_id != "":                                    # a race you can run: its real course, prize and record
+		_stat("Recorrido", RaceManager.describe(race_id))
+	elif e.has("length"):
 		_stat("Recorrido", _fmt_dist(float(e["length"])))
 	if e.has("difficulty"):
 		_stat("Dificultad", DIFFICULTY[clampi(int(e["difficulty"]), 0, 3)])
-	if e.has("reward"):
+	if race_id != "":
+		_stat("Premio", "%s CR" % MenuTheme.format_credits(RaceManager.prize(race_id, 1)))
+	elif e.has("reward"):
 		_stat("Premio", _fmt_money(int(e["reward"])))
 	if e.has("giver"):
 		_stat("Te la da", str(e["giver"]))
-	if t in ["asfalto", "tierra", "desafio"]:
+	if race_id != "":
+		var rec := SaveManager.race_record(race_id)
+		_stat("Récord", RaceManager.format_time(float(rec["best"])) + "  ·  %dº" % int(rec.get("best_pos", 0)) if rec.has("best") else "Sin récord")
+	elif t in ["asfalto", "tierra", "desafio"]:
 		_stat("Récord", "Sin récord")
 	var routed: bool = MapData.has_waypoint and MapData.waypoint_event == e["id"]
 	_route_button.text = "Quitar ruta" if routed else "Marcar ruta  (Enter)"

@@ -70,6 +70,7 @@ func _fresh() -> Dictionary:
 		"skins": [CarSkins.DEFAULT_SKIN],
 		"equipped": {},
 		"secrets": {},
+		"races": {},
 		"stats": {"spins_done": 0, "km": 0.0},
 		"settings": {"quality": 1, "fullscreen": false, "show_fps": false},
 	}
@@ -171,6 +172,17 @@ func equip_skin(car_id: String, skin_id: String) -> void:
 	(data["equipped"] as Dictionary)[car_id] = skin_id
 	save_game()
 	skins_changed.emit()
+
+
+# ---------------------------------------------------------------- races
+## A race's record: {"best": seconds, "best_pos": place, "wins": count, "runs": count}; empty if never run.
+func race_record(race_id: String) -> Dictionary:
+	return (data["races"] as Dictionary).get(race_id, {})
+
+
+func set_race_record(race_id: String, record: Dictionary) -> void:
+	(data["races"] as Dictionary)[race_id] = record
+	save_game()
 
 
 # ---------------------------------------------------------------- secrets, stats, settings

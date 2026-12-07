@@ -6,7 +6,8 @@ extends Node3D
 ## - the roads: asphalt with painted lines (cobblestone in San Lucero), sidewalks with curbs in towns,
 ##   with collision (surface "asphalt"), in 500 m chunks that hide in the distance;
 ## - water: the sea, the lake and the rivers;
-## - the car starts at the festival; the minimap, the map (M) and the GPS use the real position.
+## - the car starts at the festival; the minimap, the map (M) and the GPS use the real position;
+## - races with rivals start at the columns of light (RaceEvents, routes in races.json).
 
 const DIR: String = MapData.WORLD_DIR + "godot/"
 const TEX_DIR: String = "res://assets/textures/terrain/"
@@ -345,6 +346,11 @@ func _spawn_player() -> void:
 	rewards.name = "DriveRewards"
 	rewards.car_path = NodePath("../Car")
 	add_child(rewards)
+	var races := RaceEvents.new()                        # race starts: rivals, crowd, card, the race itself
+	races.name = "Races"
+	races.car_path = NodePath("../Car")
+	races.camera_path = NodePath("../CarCamera")
+	add_child(races)
 	var pause := PauseMenu.new()                         # Esc: continue, reset car, main menu
 	pause.name = "PauseMenu"
 	pause.car_path = NodePath("../Car")

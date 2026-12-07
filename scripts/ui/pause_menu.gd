@@ -1,13 +1,15 @@
 class_name PauseMenu
 extends CanvasLayer
 ## Esc / P / Start while driving: pauses the game with Continuar, Reiniciar carro (back on the
-## road) and Menú principal (saves and goes back to the garage menu).
+## road), during a race Reiniciar carrera and Salir de la carrera, and Menú principal (saves and goes
+## back to the garage menu).
 
 @export var car_path: NodePath
 @export var menu_scene: String = "res://scenes/ui/main_menu.tscn"
 
 var _root: Control
 var _first: Button
+var _race_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -35,8 +37,17 @@ func _ready() -> void:
 		if car:
 			car.reset_car()
 		close())
+	_race_buttons.append(_add(col, "REINICIAR CARRERA", func() -> void:
+		close()
+		RaceManager.restart_requested.emit()))
+	_race_buttons.append(_add(col, "SALIR DE LA CARRERA", func() -> void:
+		close()
+		RaceManager.quit_requested.emit()))
 	_add(col, "MENÚ PRINCIPAL", func() -> void:
 		SaveManager.save_game()
+		if RaceManager.is_racing():
+			RaceManager.end()
+			MapData.clear_race_route()
 		get_tree().paused = false
 		get_tree().change_scene_to_file(menu_scene))
 
@@ -62,6 +73,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open() -> void:
+	for b in _race_buttons:
+		b.visible = RaceManager.is_racing()
 	_root.visible = true
 	get_tree().paused = true
 	_first.grab_focus()
