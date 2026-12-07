@@ -1,0 +1,42 @@
+{
+ "id": "volpino_grupo_b",
+ "length": 3.244,
+ "width": 1.624,
+ "height": 1.371,
+ "wheels": {
+  "Wheel_FR": [
+   0.6549,
+   0.9517,
+   0.2697
+  ],
+  "Wheel_FL": [
+   -0.6551,
+   0.9517,
+   0.2697
+  ],
+  "Wheel_RR": [
+   0.6639,
+   -0.9517,
+   0.288
+  ],
+  "Wheel_RL": [
+   -0.6637,
+   -0.9517,
+   0.288
+  ]
+ },
+ "wheel_radius": 0.288,
+ "tris": 13152,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

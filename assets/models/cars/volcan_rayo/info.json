@@ -1,0 +1,42 @@
+{
+ "id": "volcan_rayo",
+ "length": 4.703,
+ "width": 1.746,
+ "height": 1.393,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7279,
+   1.3633,
+   0.2873
+  ],
+  "Wheel_FR": [
+   0.7279,
+   1.3633,
+   0.2863
+  ],
+  "Wheel_RR": [
+   0.7279,
+   -1.3633,
+   0.2863
+  ],
+  "Wheel_RL": [
+   -0.7279,
+   -1.3633,
+   0.2873
+  ]
+ },
+ "wheel_radius": 0.286,
+ "tris": 24580,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_1",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

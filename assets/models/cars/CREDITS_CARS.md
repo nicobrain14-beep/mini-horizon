@@ -1,0 +1,75 @@
+# Carros (Sketchfab, CC BY 4.0)
+
+Serie "Low poly model" de DanielZhabotinsky (https://sketchfab.com/DanielZhabotinsky), licencia
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Cambios: llantas separadas, escala y orientación para Godot,
+texturas reducidas, materiales renombrados, nombres del juego propios (tools/cars/).
+
+- Quetzal Serpiente V12 — "Saba V12 '95 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/3ab977050c334c13b6abb5de078b4957
+- Quetzal Tormenta — "Cheetah '84 - Low poly Model" de DanielZhabotinsky — https://sketchfab.com/3d-models/c967ab4abbc54ae4b7933fd81a86c99c
+- Jaguarundi Sombra — "Maureen '67 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/e9abc7cb4713498ab04edd9678c44998
+- Hayate Raijin — "JDM Sport '99 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/6dd4ae19c454414d9eed2bc524515d78
+- Hayate Senko — "NFR '90 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/776078e51fbe4ec9addbe45ba13e1aad
+- Volpino Rally Stradale — "Asti Stradale '89 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/97b15b067111443ebe05840137b49c65
+- Quetzal Prototipo — "Sqarebird '70 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/75040a15fa9c48318b5720e3d10900a4
+- Ocelote de Obsidiana — "APX '70 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/28ef95f2c0ef41a697b90c071fd4b25c
+- Fantasma del Kiosco — "Coupe '33 Hotrod #1 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/1f00f875bd594469ad41e377585dc0fc
+- Relámpago en Reversa — "Hazer Turbo '81 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/ef6411864cd24046aad6ae75dbdb7ea7
+- Volcán Diablo — "Duke '69 - Low Poly Model" de DanielZhabotinsky — https://sketchfab.com/3d-models/46fed79f600c4fc69e060991f9e3e4f9
+- Volcán Estrella — "Duntov '57 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/a6840c4f4b4b45ca805d0f76e809f042
+- Volcán Furia — "Exterminator '00 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/857f048c4bbb40b4be4fb0b765a52116
+- Volcán Potro — "Palomino Special '67 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/8419d645064e4b1699d970375e1c3cc7
+- Volcán Fénix 455 — "Phoenix 455 '71 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/955edc733c6d44fabc0ad7c246a15896
+- Volpino Grupo B — "Placeholder MV6 '83 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/d78bdfc34e024ac7926853f9ae863190
+- Jaguarundi Brisa — "Roadster '00 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/82fd2008ce304df688ec4dfcd42d41ce
+- Hayate Familiar R — "Sialia SW '68 Racemod - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/2e63fb0a8f7e4ea9b3cbf796e8373d49
+- Hayate Trueno — "Thunderbolt '96 - Low Poly Model" de DanielZhabotinsky — https://sketchfab.com/3d-models/25a4ff2002834ec1b4441c57ecd7ca9f
+- Hayate Tiara Touge — "Tiara GT '83 Tuned - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/59a0eaaa2af144b2956957e7032d0221
+- Kustom Calavera — "Coupe '33 Hot Rod #2 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/c880d700b7ec445ea9718e1b73f97e3e
+- Kustom Catrina — "Coupe '33 Hot Rod #3 - Low Poly Model" de DanielZhabotinsky — https://sketchfab.com/3d-models/cb5b519024c7472895ef10a8663fb533
+- Coyote Serrano — "Bokaroo '67 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/22015d1863d6455aa31cfd738b972c50
+- Tecolote Cañón Custom — "Canyon '75 Custom - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/bd4c9883b9194ba1ac1c7f22300976b9
+- Volcán Rayo — "Doutrive '78 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/30700a84311c4bea9ef722f0773ce92a
+- Tecolote Álamo — "El Alamo '78 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/41b3a5c0bc534817b3311c3736c403e6
+- Coyote Montés — "Eugene MK6 '65 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/22732575b0644cc9b65cf21857288189
+- Ajolote Panadero — "French delivery van - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/a350a422d200485ea57778dc42139edc
+- Hayate Gota R — "Kiri '94 Racemod - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/64d5d6f074a84717ac6d764f35c95285
+- Colibrí Pulga — "Lasley '67 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/1269720ec7b84c899eac77c1d325141e
+- Volpino Viento V6 — "Libeccio V6 '91 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/2e14302c06b546b0821af441da718b68
+- Coyote Trepador — "Lightbody Lifted '85 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/67beae18c3d24be68f9c8f0ec382d8e3
+- Hayate Mariposa — "Lolita '91 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/128691a403ec4dd5af28c2e7c9037a3a
+- Volcán Fénix — "Phoenix '93 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/7830ba793e894d90bd613cac24e20516
+- Ajolote Comando — "RC Shvan - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/ab8ebb3435504ec0b44982c93c5c6c30
+- Coyote Ranchero — "Rancher '50 Custom - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/7f75854aba96417f8279bd9f1b24e6b2
+- Coyote Ranchero Alto — "Rancher '80 Lifted - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/fbf1767c4c3a450caa59c6431af79263
+- Volpino Riviera — "Sanremo '70 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/b2261c471645417a8b7e5882d541c248
+- Ajolote Vagoneta Custom — "Shvan 92 Custom - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/46ebb084bed64843b8311d87fb0459d4
+- Hayate Familiar — "Sialia SW '68 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/eea2291a90f04a4b860c9e74be14f2d6
+- Hayate Tiara GT — "Tiara GT '83 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/8918b07a427443cd8d1b334d9ad213a5
+- Hayate Sedán R — "Tozzo '98 Tuned - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/766fd3dd48a949a4817a918bed05604d
+- Colibrí As — "Ace '11 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd
+- Tecolote Taxi — "Canyon '75 Taxi - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/9e8f92a215784f3d8aaaaeab1bef54c4
+- Tecolote Ejecutivo — "Carter '98 - Low Poly Model" de DanielZhabotinsky — https://sketchfab.com/3d-models/3af773617c7f481da2ba5d307412ce35
+- Tecolote Señorial — "Chapman '73 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/f30b644b59b54e809355009dce463d47
+- Ajolote Golfito — "Club '90 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/5c3f4d1c558746808711eb84ec4b5731
+- Colibrí Cuña — "Colby '80 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/bc2f89ad9ace4f45b074b13172c7168f
+- Colibrí Chiquito — "Compact '07 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/25c6874d173a4f6ca63e150bbd505686
+- Coyote Mula — "Conquer '89 Pickup - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/6c48c94be8974dc7a5932f697c0ba68f
+- Tecolote Gran Vía — "Fairheaven LT '80 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/e2678da920cc4be68dbc193727919ffb
+- Tecolote Gran Vía Familiar — "Fairheaven SW '84 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787
+- Tecolote Avenida — "Illinois '90 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/d604871eee5b4181bb298163b0b675b7
+- Hayate Gota — "Kiri '10 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6
+- Hayate Gota — "Kiri '86 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/5c17c582ef9549798f694b660feea42a
+- Hayate Gota — "Kiri '94 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/b92072c8cd9d4ee6b3c0be45de48223c
+- Coyote Plataforma — "Lightbody '90 MD Flatbed - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/39195e554c7a41a2884186c10d5079c0
+- Volpino Piccolo — "Milano '95 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166
+- Ajolote Minero — "Miner W4 '70 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/e9dd83b45ce841ac85da3feaa02b9274
+- Tecolote Bulevar — "Murphy '92 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/bae7fbb58bc04de1ab2d62cd056a4652
+- Tecolote Diplomático — "Negotiator '80 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/892b2684fb37442299bfad9222cf331c
+- Colibrí Olimpo — "Olympic '95 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/4809a093a0f341409757298a9e7e0003
+- Tecolote Ribera — "Riverside '88 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/8509a7f82665442592627940b7a1cfab
+- Ajolote Vagoneta — "Shvan '92 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/09d718c9cf72401b8534d265a06a803f
+- Colibrí Sello — "Sigil '07 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/22abe5284d4c4b55920b8462eb24a8c1
+- Hayate Sedán — "Tozzo '98 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/d43bb748da364af2b3f0a9348365f0fb
+- Tecolote Trinidad — "Trinity '03 - Low Poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/32ac065960334899afc8ff6fbb2d79ee
+- Colibrí Estepa — "Ukrainer '79 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/7129af29b710479ca62cd5376fbc4aa4
+- Colibrí Urbano — "Urban '10 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d

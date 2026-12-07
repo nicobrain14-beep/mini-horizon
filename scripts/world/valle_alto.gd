@@ -36,6 +36,9 @@ const ROAD: String = "res://assets/textures/road_mockup/"
 @export var setpiece_view_distance: float = 1500.0
 @export var sidewalk_scale: float = 0.3     ## sidewalk texture repeats per metre (one slab about 0.8 m)
 @export var sea_size: float = 16000.0
+@export_group("Player car")
+## Turns the catalogue car chosen in the menu into physics values (default values if empty).
+@export var car_tuning: CarTuning
 
 var info: Dictionary
 var terrain: Node3D
@@ -309,8 +312,12 @@ func _build_sea() -> void:
 # ---------------------------------------------------------------- player
 func _spawn_player() -> void:
 	var s: Dictionary = info["spawn"]
-	var car: Node3D = load("res://scenes/vehicles/car.tscn").instantiate()
+	var car: CarController = load("res://scenes/vehicles/car.tscn").instantiate()
 	car.name = "Car"
+	var car_id: String = SaveManager.selected_car()          # the car and skin chosen in the menu
+	var spec: Dictionary = CarCatalog.get_car(car_id)
+	if not spec.is_empty():
+		(car_tuning if car_tuning else CarTuning.get_default()).apply(car, spec, SaveManager.equipped_skin(car_id))
 	car.position = Vector3(s["x"], s["y"], s["z"])
 	car.rotation.y = -float(s["heading"])
 	add_child(car)
@@ -334,3 +341,11 @@ func _spawn_player() -> void:
 	people.car_path = NodePath("../Car")
 	add_child(people)
 	people.setup(info.get("walkways", []))
+	var rewards := DriveRewards.new()                    # credits for driving and drifting
+	rewards.name = "DriveRewards"
+	rewards.car_path = NodePath("../Car")
+	add_child(rewards)
+	var pause := PauseMenu.new()                         # Esc: continue, reset car, main menu
+	pause.name = "PauseMenu"
+	pause.car_path = NodePath("../Car")
+	add_child(pause)

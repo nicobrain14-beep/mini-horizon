@@ -1,0 +1,43 @@
+{
+ "id": "quetzal_prototipo",
+ "length": 3.961,
+ "width": 1.953,
+ "height": 0.967,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7498,
+   1.136,
+   0.2818
+  ],
+  "Wheel_FR": [
+   0.7498,
+   1.136,
+   0.2818
+  ],
+  "Wheel_RL": [
+   -0.6964,
+   -1.136,
+   0.3036
+  ],
+  "Wheel_RR": [
+   0.6964,
+   -1.136,
+   0.3036
+  ]
+ },
+ "wheel_radius": 0.304,
+ "tris": 17620,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "UCB_BOTTOM_LT",
+  "UCB_GenMaskTrim",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

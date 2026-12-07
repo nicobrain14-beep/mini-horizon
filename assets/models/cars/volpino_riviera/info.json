@@ -1,0 +1,44 @@
+{
+ "id": "volpino_riviera",
+ "length": 4.183,
+ "width": 1.715,
+ "height": 1.249,
+ "wheels": {
+  "Wheel_FR": [
+   0.7065,
+   1.2466,
+   0.284
+  ],
+  "Wheel_FL": [
+   -0.7065,
+   1.2466,
+   0.284
+  ],
+  "Wheel_RR": [
+   0.7065,
+   -1.2466,
+   0.284
+  ],
+  "Wheel_RL": [
+   -0.7065,
+   -1.2466,
+   0.284
+  ]
+ },
+ "wheel_radius": 0.284,
+ "tris": 13627,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_GenMaskTrim",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

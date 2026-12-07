@@ -1,0 +1,43 @@
+{
+ "id": "coyote_montes",
+ "length": 3.982,
+ "width": 1.725,
+ "height": 1.718,
+ "wheels": {
+  "Wheel_FL": [
+   -0.6372,
+   1.3279,
+   0.3386
+  ],
+  "Wheel_FR": [
+   0.6372,
+   1.3279,
+   0.3386
+  ],
+  "Wheel_RL": [
+   -0.6372,
+   -1.3279,
+   0.3386
+  ],
+  "Wheel_RR": [
+   0.6372,
+   -1.3279,
+   0.3386
+  ]
+ },
+ "wheel_radius": 0.339,
+ "tris": 26176,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RO1a_Tire",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "id": "ocelote_obsidiana",
+ "length": 4.463,
+ "width": 1.846,
+ "height": 1.108,
+ "wheels": {
+  "Wheel_FL": [
+   -0.731,
+   1.3591,
+   0.3401
+  ],
+  "Wheel_FR": [
+   0.731,
+   1.3591,
+   0.3401
+  ],
+  "Wheel_RL": [
+   -0.731,
+   -1.3591,
+   0.3401
+  ],
+  "Wheel_RR": [
+   0.731,
+   -1.3591,
+   0.3401
+  ]
+ },
+ "wheel_radius": 0.34,
+ "tris": 20484,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "id": "hayate_sedan",
+ "length": 4.408,
+ "width": 1.867,
+ "height": 1.377,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7192,
+   1.2945,
+   0.3056
+  ],
+  "Wheel_FR": [
+   0.7192,
+   1.2945,
+   0.3056
+  ],
+  "Wheel_RL": [
+   -0.7192,
+   -1.2945,
+   0.3056
+  ],
+  "Wheel_RR": [
+   0.7192,
+   -1.2945,
+   0.3056
+  ]
+ },
+ "wheel_radius": 0.306,
+ "tris": 17927,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

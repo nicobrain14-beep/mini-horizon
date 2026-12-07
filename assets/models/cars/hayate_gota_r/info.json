@@ -1,0 +1,43 @@
+{
+ "id": "hayate_gota_r",
+ "length": 4.583,
+ "width": 1.893,
+ "height": 1.379,
+ "wheels": {
+  "Wheel_FR": [
+   0.7901,
+   1.2979,
+   0.3142
+  ],
+  "Wheel_FL": [
+   -0.7901,
+   1.2979,
+   0.3142
+  ],
+  "Wheel_RR": [
+   0.7901,
+   -1.2979,
+   0.3142
+  ],
+  "Wheel_RL": [
+   -0.7901,
+   -1.2979,
+   0.3142
+  ]
+ },
+ "wheel_radius": 0.314,
+ "tris": 18042,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

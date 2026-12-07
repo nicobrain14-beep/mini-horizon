@@ -1,0 +1,39 @@
+{
+ "id": "ajolote_comando",
+ "length": 4.4,
+ "width": 3.087,
+ "height": 2.706,
+ "wheels": {
+  "Wheel_FR": [
+   1.1316,
+   1.0563,
+   0.3877
+  ],
+  "Wheel_FL": [
+   -1.1316,
+   1.0563,
+   0.3877
+  ],
+  "Wheel_RR": [
+   1.1729,
+   -1.0563,
+   0.5139
+  ],
+  "Wheel_RL": [
+   -1.1729,
+   -1.0563,
+   0.5139
+  ]
+ },
+ "wheel_radius": 0.512,
+ "tris": 10164,
+ "scale": 8.874698428143974,
+ "materials": [
+  "HeadLight",
+  "Paint",
+  "RB0a_Tire",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Lights_and_Glass"
+ ]
+}

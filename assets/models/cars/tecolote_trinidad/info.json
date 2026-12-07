@@ -1,0 +1,43 @@
+{
+ "id": "tecolote_trinidad",
+ "length": 4.434,
+ "width": 1.897,
+ "height": 1.315,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7091,
+   1.3217,
+   0.3031
+  ],
+  "Wheel_FR": [
+   0.7091,
+   1.3217,
+   0.3031
+  ],
+  "Wheel_RL": [
+   -0.7091,
+   -1.3217,
+   0.3031
+  ],
+  "Wheel_RR": [
+   0.7091,
+   -1.3217,
+   0.3031
+  ]
+ },
+ "wheel_radius": 0.303,
+ "tris": 19612,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

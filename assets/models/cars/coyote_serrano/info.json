@@ -1,0 +1,42 @@
+{
+ "id": "coyote_serrano",
+ "length": 4.588,
+ "width": 2.212,
+ "height": 1.956,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7821,
+   1.3063,
+   0.4
+  ],
+  "Wheel_FR": [
+   0.7821,
+   1.3063,
+   0.3894
+  ],
+  "Wheel_RL": [
+   -0.7821,
+   -1.3063,
+   0.4
+  ],
+  "Wheel_RR": [
+   0.7821,
+   -1.3063,
+   0.3894
+  ]
+ },
+ "wheel_radius": 0.389,
+ "tris": 28293,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RO1a_Tire",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

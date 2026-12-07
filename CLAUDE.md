@@ -249,6 +249,14 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 5. Waypoints + GPS con A*. — Hecho (`scripts/world/road_graph.gd`); recalcula la ruta al desviarse y la quita al llegar (`MapData`).
 6. Niebla de mapa y viaje rápido.
 
+## Menú, carros, giros y skins (plan A→E aprobado)
+- Orden: A menú + giros + garage + skins + guardado → B carreras en el mapa (rivales, público, Aceptar/Rechazar, 3-2-1) → C tráfico (12–16 carros) → D misiones (Radar, Zona de derrape, Fantasma, Graneros, Circuito del Pueblo, Sprint de la Sierra) + 3 secretos → E los 69 carros.
+- A — Hecho: menú principal (`scenes/ui/main_menu.tscn`, escena inicial; `scripts/ui/menu/`): Jugar, Girar, Garage (mis carros + colección), Pintura, Ajustes. Estudio 3D con plato giratorio. Guardado `SaveManager` (user://save.json).
+- 69 carros (serie "Low poly model" de DanielZhabotinsky, CC BY, nombres propios): `tools/cars/cars.json` → `tools/cars/build_cars.py` (descarga, `prep_car.py` con bpy, texturas compartidas en `assets/models/cars/shared/`) → `assets/data/cars.json`. Fotos de tarjetas: `tools/cars/render_thumbs.gd`. Física desde la ficha: `CarTuning`.
+- Giros: Común 50 %, Raro 28 %, Épico 14 %, Legendario 6.5 %, Mítico 1.5 % (`CarGacha`); 1,500 CR o giro gratis; repetido regresa la mitad. Secretos fuera de los giros.
+- Secretos (etapa D): Ocelote de Obsidiana (borde del cráter del volcán, quieto 10 s), Fantasma del Kiosco (3 vueltas derrapando al kiosco de San Lucero sin chocar), Relámpago en Reversa (1 km de reversa sin chocar ni parar).
+- Skins universales (`CarSkins`): se compran una vez, sirven en todos los carros; libreas en el shader de pintura por espacio del carro (franjas, dos tonos, línea, degradado, carbono, flamas, camuflaje, cuadros) y acabados (metálico, brillante, mate, satinado, perlado, cromo).
+
 ## Misiones y carreras (100 ideas)
 
 ### Sistemas necesarios (construirlos en este orden)

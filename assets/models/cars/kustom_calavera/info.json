@@ -1,0 +1,42 @@
+{
+ "id": "kustom_calavera",
+ "length": 4.259,
+ "width": 1.975,
+ "height": 1.587,
+ "wheels": {
+  "Wheel_FR": [
+   0.7849,
+   1.5104,
+   0.3511
+  ],
+  "Wheel_FL": [
+   -0.7856,
+   1.5104,
+   0.362
+  ],
+  "Wheel_RR": [
+   0.8411,
+   -1.5104,
+   0.388
+  ],
+  "Wheel_RL": [
+   -0.8404,
+   -1.5104,
+   0.3996
+  ]
+ },
+ "wheel_radius": 0.388,
+ "tris": 18268,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

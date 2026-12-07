@@ -1,0 +1,40 @@
+{
+ "id": "ajolote_golfito",
+ "length": 2.581,
+ "width": 1.233,
+ "height": 1.858,
+ "wheels": {
+  "Wheel_FL": [
+   -0.501,
+   0.9075,
+   0.2461
+  ],
+  "Wheel_FR": [
+   0.501,
+   0.9075,
+   0.2461
+  ],
+  "Wheel_RR": [
+   0.501,
+   -0.9075,
+   0.2461
+  ],
+  "Wheel_RL": [
+   -0.501,
+   -0.9075,
+   0.2461
+  ]
+ },
+ "wheel_radius": 0.246,
+ "tris": 10928,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Paint",
+  "RO1a_Tire",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Lights_and_Glass"
+ ]
+}

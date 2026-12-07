@@ -1,0 +1,43 @@
+{
+ "id": "coyote_ranchero_alto",
+ "length": 4.946,
+ "width": 1.975,
+ "height": 2.14,
+ "wheels": {
+  "Wheel_FR": [
+   0.7849,
+   1.4119,
+   0.3788
+  ],
+  "Wheel_FL": [
+   -0.7849,
+   1.4119,
+   0.3788
+  ],
+  "Wheel_RR": [
+   0.7849,
+   -1.4119,
+   0.3788
+  ],
+  "Wheel_RL": [
+   -0.7849,
+   -1.4119,
+   0.3788
+  ]
+ },
+ "wheel_radius": 0.379,
+ "tris": 18755,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RO1a_Tire",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

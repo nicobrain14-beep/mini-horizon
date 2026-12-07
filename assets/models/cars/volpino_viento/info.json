@@ -1,0 +1,43 @@
+{
+ "id": "volpino_viento",
+ "length": 3.975,
+ "width": 1.808,
+ "height": 1.258,
+ "wheels": {
+  "Wheel_FL": [
+   -0.722,
+   1.1931,
+   0.284
+  ],
+  "Wheel_FR": [
+   0.722,
+   1.1931,
+   0.284
+  ],
+  "Wheel_RL": [
+   -0.722,
+   -1.1931,
+   0.284
+  ],
+  "Wheel_RR": [
+   0.722,
+   -1.1931,
+   0.284
+  ]
+ },
+ "wheel_radius": 0.284,
+ "tris": 14010,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

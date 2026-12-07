@@ -1,0 +1,43 @@
+{
+ "id": "ajolote_vagoneta",
+ "length": 4.899,
+ "width": 2.349,
+ "height": 1.929,
+ "wheels": {
+  "Wheel_FL": [
+   -0.829,
+   1.5676,
+   0.3627
+  ],
+  "Wheel_FR": [
+   0.829,
+   1.5676,
+   0.3507
+  ],
+  "Wheel_RL": [
+   -0.829,
+   -1.5676,
+   0.3627
+  ],
+  "Wheel_RR": [
+   0.829,
+   -1.5676,
+   0.3507
+  ]
+ },
+ "wheel_radius": 0.351,
+ "tris": 23045,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_1",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

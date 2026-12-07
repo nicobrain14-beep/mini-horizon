@@ -1,0 +1,1391 @@
+{
+ "cars": [
+  {
+   "id": "quetzal_serpiente",
+   "brand": "Quetzal",
+   "model": "Serpiente V12",
+   "year": 1995,
+   "rarity": "mythic",
+   "body": "super",
+   "hp": 520,
+   "mass": 1550,
+   "drive": "AWD",
+   "top_kmh": 330,
+   "color": "#f2c230",
+   "source": {
+    "title": "Saba V12 '95 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "3ab977050c334c13b6abb5de078b4957",
+    "url": "https://sketchfab.com/3d-models/3ab977050c334c13b6abb5de078b4957",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "quetzal_tormenta",
+   "brand": "Quetzal",
+   "model": "Tormenta",
+   "year": 1984,
+   "rarity": "mythic",
+   "body": "super",
+   "hp": 420,
+   "mass": 1500,
+   "drive": "RWD",
+   "top_kmh": 300,
+   "color": "#d81e1e",
+   "source": {
+    "title": "Cheetah '84 - Low poly Model",
+    "author": "DanielZhabotinsky",
+    "uid": "c967ab4abbc54ae4b7933fd81a86c99c",
+    "url": "https://sketchfab.com/3d-models/c967ab4abbc54ae4b7933fd81a86c99c",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "jaguarundi_sombra",
+   "brand": "Jaguarundi",
+   "model": "Sombra",
+   "year": 1967,
+   "rarity": "legendary",
+   "body": "race",
+   "hp": 450,
+   "mass": 1050,
+   "drive": "RWD",
+   "top_kmh": 310,
+   "color": "#1f5c40",
+   "source": {
+    "title": "Maureen '67 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "e9abc7cb4713498ab04edd9678c44998",
+    "url": "https://sketchfab.com/3d-models/e9abc7cb4713498ab04edd9678c44998",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_raijin",
+   "brand": "Hayate",
+   "model": "Raijin",
+   "year": 1999,
+   "rarity": "legendary",
+   "body": "sport",
+   "hp": 330,
+   "mass": 1540,
+   "drive": "AWD",
+   "top_kmh": 270,
+   "color": "#1d4fc4",
+   "source": {
+    "title": "JDM Sport '99 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "6dd4ae19c454414d9eed2bc524515d78",
+    "url": "https://sketchfab.com/3d-models/6dd4ae19c454414d9eed2bc524515d78",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_senko",
+   "brand": "Hayate",
+   "model": "Senko",
+   "year": 1990,
+   "rarity": "legendary",
+   "body": "sport",
+   "hp": 290,
+   "mass": 1370,
+   "drive": "RWD",
+   "top_kmh": 275,
+   "color": "#d41f25",
+   "source": {
+    "title": "NFR '90 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "776078e51fbe4ec9addbe45ba13e1aad",
+    "url": "https://sketchfab.com/3d-models/776078e51fbe4ec9addbe45ba13e1aad",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volpino_rally",
+   "brand": "Volpino",
+   "model": "Rally Stradale",
+   "year": 1989,
+   "rarity": "legendary",
+   "body": "rally",
+   "hp": 260,
+   "mass": 1250,
+   "drive": "AWD",
+   "top_kmh": 235,
+   "color": "#8e1820",
+   "source": {
+    "title": "Asti Stradale '89 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "97b15b067111443ebe05840137b49c65",
+    "url": "https://sketchfab.com/3d-models/97b15b067111443ebe05840137b49c65",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "quetzal_prototipo",
+   "brand": "Quetzal",
+   "model": "Prototipo",
+   "year": 1970,
+   "rarity": "legendary",
+   "body": "race",
+   "hp": 600,
+   "mass": 820,
+   "drive": "RWD",
+   "top_kmh": 320,
+   "color": "#f2f2f0",
+   "source": {
+    "title": "Sqarebird '70 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "75040a15fa9c48318b5720e3d10900a4",
+    "url": "https://sketchfab.com/3d-models/75040a15fa9c48318b5720e3d10900a4",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "ocelote_obsidiana",
+   "brand": "Ocelote",
+   "model": "de Obsidiana",
+   "year": 1970,
+   "rarity": "secret",
+   "body": "sport",
+   "hp": 480,
+   "mass": 1300,
+   "drive": "RWD",
+   "top_kmh": 300,
+   "color": "#101012",
+   "source": {
+    "title": "APX '70 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "28ef95f2c0ef41a697b90c071fd4b25c",
+    "url": "https://sketchfab.com/3d-models/28ef95f2c0ef41a697b90c071fd4b25c",
+    "license": "CC BY 4.0"
+   },
+   "secret_hint": "Dicen que el volcán guarda algo para quien llegue hasta el borde del cráter y sepa esperar."
+  },
+  {
+   "id": "fantasma_kiosco",
+   "brand": "Fantasma",
+   "model": "del Kiosco",
+   "year": 1933,
+   "rarity": "secret",
+   "body": "hotrod",
+   "hp": 550,
+   "mass": 1100,
+   "drive": "RWD",
+   "top_kmh": 260,
+   "color": "#ecebe6",
+   "source": {
+    "title": "Coupe '33 Hotrod #1 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "1f00f875bd594469ad41e377585dc0fc",
+    "url": "https://sketchfab.com/3d-models/1f00f875bd594469ad41e377585dc0fc",
+    "license": "CC BY 4.0"
+   },
+   "secret_hint": "En la plaza de San Lucero, el kiosco extraña los derrapes de antes... dale vueltas sin chocar."
+  },
+  {
+   "id": "relampago_reversa",
+   "brand": "Relámpago",
+   "model": "en Reversa",
+   "year": 1981,
+   "rarity": "secret",
+   "body": "sport",
+   "hp": 400,
+   "mass": 1250,
+   "drive": "RWD",
+   "top_kmh": 290,
+   "color": "#b9bcc2",
+   "source": {
+    "title": "Hazer Turbo '81 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "ef6411864cd24046aad6ae75dbdb7ea7",
+    "url": "https://sketchfab.com/3d-models/ef6411864cd24046aad6ae75dbdb7ea7",
+    "license": "CC BY 4.0"
+   },
+   "secret_hint": "Hay quien jura que lo vio pasar de reversa. Muy lejos. Sin parar."
+  },
+  {
+   "id": "volcan_diablo",
+   "brand": "Volcán",
+   "model": "Diablo",
+   "year": 1969,
+   "rarity": "epic",
+   "body": "muscle",
+   "hp": 425,
+   "mass": 1650,
+   "drive": "RWD",
+   "top_kmh": 250,
+   "color": "#141414",
+   "source": {
+    "title": "Duke '69 - Low Poly Model",
+    "author": "DanielZhabotinsky",
+    "uid": "46fed79f600c4fc69e060991f9e3e4f9",
+    "url": "https://sketchfab.com/3d-models/46fed79f600c4fc69e060991f9e3e4f9",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volcan_estrella",
+   "brand": "Volcán",
+   "model": "Estrella",
+   "year": 1957,
+   "rarity": "epic",
+   "body": "classic",
+   "hp": 290,
+   "mass": 1300,
+   "drive": "RWD",
+   "top_kmh": 215,
+   "color": "#c8202a",
+   "source": {
+    "title": "Duntov '57 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "a6840c4f4b4b45ca805d0f76e809f042",
+    "url": "https://sketchfab.com/3d-models/a6840c4f4b4b45ca805d0f76e809f042",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volcan_furia",
+   "brand": "Volcán",
+   "model": "Furia",
+   "year": 2000,
+   "rarity": "epic",
+   "body": "muscle",
+   "hp": 385,
+   "mass": 1530,
+   "drive": "RWD",
+   "top_kmh": 270,
+   "color": "#e01a1a",
+   "source": {
+    "title": "Exterminator '00 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "857f048c4bbb40b4be4fb0b765a52116",
+    "url": "https://sketchfab.com/3d-models/857f048c4bbb40b4be4fb0b765a52116",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volcan_potro",
+   "brand": "Volcán",
+   "model": "Potro",
+   "year": 1967,
+   "rarity": "epic",
+   "body": "muscle",
+   "hp": 335,
+   "mass": 1400,
+   "drive": "RWD",
+   "top_kmh": 225,
+   "color": "#c4241f",
+   "source": {
+    "title": "Palomino Special '67 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "8419d645064e4b1699d970375e1c3cc7",
+    "url": "https://sketchfab.com/3d-models/8419d645064e4b1699d970375e1c3cc7",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volcan_fenix",
+   "brand": "Volcán",
+   "model": "Fénix 455",
+   "year": 1971,
+   "rarity": "epic",
+   "body": "muscle",
+   "hp": 370,
+   "mass": 1600,
+   "drive": "RWD",
+   "top_kmh": 235,
+   "color": "#121212",
+   "source": {
+    "title": "Phoenix 455 '71 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "955edc733c6d44fabc0ad7c246a15896",
+    "url": "https://sketchfab.com/3d-models/955edc733c6d44fabc0ad7c246a15896",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volpino_grupo_b",
+   "brand": "Volpino",
+   "model": "Grupo B",
+   "year": 1983,
+   "rarity": "epic",
+   "body": "rally",
+   "hp": 350,
+   "mass": 1050,
+   "drive": "RWD",
+   "top_kmh": 225,
+   "color": "#1a3fd0",
+   "source": {
+    "title": "Placeholder MV6 '83 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "d78bdfc34e024ac7926853f9ae863190",
+    "url": "https://sketchfab.com/3d-models/d78bdfc34e024ac7926853f9ae863190",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "jaguarundi_brisa",
+   "brand": "Jaguarundi",
+   "model": "Brisa",
+   "year": 2000,
+   "rarity": "epic",
+   "body": "sport",
+   "hp": 220,
+   "mass": 870,
+   "drive": "RWD",
+   "top_kmh": 240,
+   "color": "#1a3cc8",
+   "source": {
+    "title": "Roadster '00 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "82fd2008ce304df688ec4dfcd42d41ce",
+    "url": "https://sketchfab.com/3d-models/82fd2008ce304df688ec4dfcd42d41ce",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_familiar_r",
+   "brand": "Hayate",
+   "model": "Familiar R",
+   "year": 1968,
+   "rarity": "epic",
+   "body": "race",
+   "hp": 260,
+   "mass": 1000,
+   "drive": "RWD",
+   "top_kmh": 230,
+   "color": "#5a1420",
+   "source": {
+    "title": "Sialia SW '68 Racemod - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "2e63fb0a8f7e4ea9b3cbf796e8373d49",
+    "url": "https://sketchfab.com/3d-models/2e63fb0a8f7e4ea9b3cbf796e8373d49",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_trueno",
+   "brand": "Hayate",
+   "model": "Trueno",
+   "year": 1996,
+   "rarity": "epic",
+   "body": "rally",
+   "hp": 280,
+   "mass": 1350,
+   "drive": "AWD",
+   "top_kmh": 245,
+   "color": "#f2cc1c",
+   "source": {
+    "title": "Thunderbolt '96 - Low Poly Model",
+    "author": "DanielZhabotinsky",
+    "uid": "25a4ff2002834ec1b4441c57ecd7ca9f",
+    "url": "https://sketchfab.com/3d-models/25a4ff2002834ec1b4441c57ecd7ca9f",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_tiara_touge",
+   "brand": "Hayate",
+   "model": "Tiara Touge",
+   "year": 1983,
+   "rarity": "epic",
+   "body": "sport",
+   "hp": 210,
+   "mass": 950,
+   "drive": "RWD",
+   "top_kmh": 215,
+   "color": "#f0f0ec",
+   "source": {
+    "title": "Tiara GT '83 Tuned - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "59a0eaaa2af144b2956957e7032d0221",
+    "url": "https://sketchfab.com/3d-models/59a0eaaa2af144b2956957e7032d0221",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "kustom_calavera",
+   "brand": "Kustom",
+   "model": "Calavera",
+   "year": 1933,
+   "rarity": "epic",
+   "body": "hotrod",
+   "hp": 400,
+   "mass": 1050,
+   "drive": "RWD",
+   "top_kmh": 230,
+   "color": "#c01818",
+   "source": {
+    "title": "Coupe '33 Hot Rod #2 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "c880d700b7ec445ea9718e1b73f97e3e",
+    "url": "https://sketchfab.com/3d-models/c880d700b7ec445ea9718e1b73f97e3e",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "kustom_catrina",
+   "brand": "Kustom",
+   "model": "Catrina",
+   "year": 1933,
+   "rarity": "epic",
+   "body": "hotrod",
+   "hp": 380,
+   "mass": 1080,
+   "drive": "RWD",
+   "top_kmh": 225,
+   "color": "#f5d010",
+   "source": {
+    "title": "Coupe '33 Hot Rod #3 - Low Poly Model",
+    "author": "DanielZhabotinsky",
+    "uid": "cb5b519024c7472895ef10a8663fb533",
+    "url": "https://sketchfab.com/3d-models/cb5b519024c7472895ef10a8663fb533",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "coyote_serrano",
+   "brand": "Coyote",
+   "model": "Serrano",
+   "year": 1967,
+   "rarity": "rare",
+   "body": "offroad",
+   "hp": 200,
+   "mass": 1700,
+   "drive": "AWD",
+   "top_kmh": 170,
+   "color": "#2a8bb0",
+   "source": {
+    "title": "Bokaroo '67 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "22015d1863d6455aa31cfd738b972c50",
+    "url": "https://sketchfab.com/3d-models/22015d1863d6455aa31cfd738b972c50",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_canon_custom",
+   "brand": "Tecolote",
+   "model": "Cañón Custom",
+   "year": 1975,
+   "rarity": "rare",
+   "body": "classic",
+   "hp": 260,
+   "mass": 1700,
+   "drive": "RWD",
+   "top_kmh": 200,
+   "color": "#8fd8c8",
+   "source": {
+    "title": "Canyon '75 Custom - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "bd4c9883b9194ba1ac1c7f22300976b9",
+    "url": "https://sketchfab.com/3d-models/bd4c9883b9194ba1ac1c7f22300976b9",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volcan_rayo",
+   "brand": "Volcán",
+   "model": "Rayo",
+   "year": 1978,
+   "rarity": "rare",
+   "body": "muscle",
+   "hp": 240,
+   "mass": 1500,
+   "drive": "RWD",
+   "top_kmh": 210,
+   "color": "#f03a30",
+   "source": {
+    "title": "Doutrive '78 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "30700a84311c4bea9ef722f0773ce92a",
+    "url": "https://sketchfab.com/3d-models/30700a84311c4bea9ef722f0773ce92a",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_alamo",
+   "brand": "Tecolote",
+   "model": "Álamo",
+   "year": 1978,
+   "rarity": "rare",
+   "body": "muscle",
+   "hp": 230,
+   "mass": 1650,
+   "drive": "RWD",
+   "top_kmh": 200,
+   "color": "#141414",
+   "source": {
+    "title": "El Alamo '78 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "41b3a5c0bc534817b3311c3736c403e6",
+    "url": "https://sketchfab.com/3d-models/41b3a5c0bc534817b3311c3736c403e6",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "coyote_montes",
+   "brand": "Coyote",
+   "model": "Montés",
+   "year": 1965,
+   "rarity": "rare",
+   "body": "offroad",
+   "hp": 150,
+   "mass": 1500,
+   "drive": "AWD",
+   "top_kmh": 150,
+   "color": "#d9a030",
+   "source": {
+    "title": "Eugene MK6 '65 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "22732575b0644cc9b65cf21857288189",
+    "url": "https://sketchfab.com/3d-models/22732575b0644cc9b65cf21857288189",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "ajolote_panadero",
+   "brand": "Ajolote",
+   "model": "Panadero",
+   "year": 1960,
+   "rarity": "rare",
+   "body": "van",
+   "hp": 90,
+   "mass": 1400,
+   "drive": "FWD",
+   "top_kmh": 120,
+   "color": "#b8bcc0",
+   "source": {
+    "title": "French delivery van - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "a350a422d200485ea57778dc42139edc",
+    "url": "https://sketchfab.com/3d-models/a350a422d200485ea57778dc42139edc",
+    "license": "CC BY 4.0"
+   },
+   "prep": {
+    "paint": "^body$",
+    "flip": true
+   }
+  },
+  {
+   "id": "hayate_gota_r",
+   "brand": "Hayate",
+   "model": "Gota R",
+   "year": 1994,
+   "rarity": "rare",
+   "body": "sport",
+   "hp": 220,
+   "mass": 1150,
+   "drive": "FWD",
+   "top_kmh": 220,
+   "color": "#1d4fc4",
+   "source": {
+    "title": "Kiri '94 Racemod - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "64d5d6f074a84717ac6d764f35c95285",
+    "url": "https://sketchfab.com/3d-models/64d5d6f074a84717ac6d764f35c95285",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "colibri_pulga",
+   "brand": "Colibrí",
+   "model": "Pulga",
+   "year": 1967,
+   "rarity": "rare",
+   "body": "compact",
+   "hp": 90,
+   "mass": 650,
+   "drive": "FWD",
+   "top_kmh": 155,
+   "color": "#151515",
+   "source": {
+    "title": "Lasley '67 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "1269720ec7b84c899eac77c1d325141e",
+    "url": "https://sketchfab.com/3d-models/1269720ec7b84c899eac77c1d325141e",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volpino_viento",
+   "brand": "Volpino",
+   "model": "Viento V6",
+   "year": 1991,
+   "rarity": "rare",
+   "body": "sport",
+   "hp": 210,
+   "mass": 1200,
+   "drive": "FWD",
+   "top_kmh": 230,
+   "color": "#7a1030",
+   "source": {
+    "title": "Libeccio V6 '91 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "2e14302c06b546b0821af441da718b68",
+    "url": "https://sketchfab.com/3d-models/2e14302c06b546b0821af441da718b68",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "coyote_trepador",
+   "brand": "Coyote",
+   "model": "Trepador",
+   "year": 1985,
+   "rarity": "rare",
+   "body": "offroad",
+   "hp": 220,
+   "mass": 2100,
+   "drive": "AWD",
+   "top_kmh": 170,
+   "color": "#1a2240",
+   "source": {
+    "title": "Lightbody Lifted '85 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "67beae18c3d24be68f9c8f0ec382d8e3",
+    "url": "https://sketchfab.com/3d-models/67beae18c3d24be68f9c8f0ec382d8e3",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_mariposa",
+   "brand": "Hayate",
+   "model": "Mariposa",
+   "year": 1991,
+   "rarity": "rare",
+   "body": "sport",
+   "hp": 130,
+   "mass": 950,
+   "drive": "RWD",
+   "top_kmh": 200,
+   "color": "#701420",
+   "source": {
+    "title": "Lolita '91 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "128691a403ec4dd5af28c2e7c9037a3a",
+    "url": "https://sketchfab.com/3d-models/128691a403ec4dd5af28c2e7c9037a3a",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volcan_fenix_93",
+   "brand": "Volcán",
+   "model": "Fénix",
+   "year": 1993,
+   "rarity": "rare",
+   "body": "muscle",
+   "hp": 275,
+   "mass": 1550,
+   "drive": "RWD",
+   "top_kmh": 240,
+   "color": "#e01a1a",
+   "source": {
+    "title": "Phoenix '93 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "7830ba793e894d90bd613cac24e20516",
+    "url": "https://sketchfab.com/3d-models/7830ba793e894d90bd613cac24e20516",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "ajolote_comando",
+   "brand": "Ajolote",
+   "model": "Comando",
+   "year": 1992,
+   "rarity": "rare",
+   "body": "van",
+   "hp": 230,
+   "mass": 2200,
+   "drive": "AWD",
+   "top_kmh": 175,
+   "color": "#121212",
+   "source": {
+    "title": "RC Shvan - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "ab8ebb3435504ec0b44982c93c5c6c30",
+    "url": "https://sketchfab.com/3d-models/ab8ebb3435504ec0b44982c93c5c6c30",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "coyote_ranchero",
+   "brand": "Coyote",
+   "model": "Ranchero",
+   "year": 1950,
+   "rarity": "rare",
+   "body": "pickup",
+   "hp": 250,
+   "mass": 1800,
+   "drive": "RWD",
+   "top_kmh": 190,
+   "color": "#c41a20",
+   "source": {
+    "title": "Rancher '50 Custom - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "7f75854aba96417f8279bd9f1b24e6b2",
+    "url": "https://sketchfab.com/3d-models/7f75854aba96417f8279bd9f1b24e6b2",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "coyote_ranchero_alto",
+   "brand": "Coyote",
+   "model": "Ranchero Alto",
+   "year": 1980,
+   "rarity": "rare",
+   "body": "offroad",
+   "hp": 230,
+   "mass": 2100,
+   "drive": "AWD",
+   "top_kmh": 165,
+   "color": "#f0a020",
+   "source": {
+    "title": "Rancher '80 Lifted - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "fbf1767c4c3a450caa59c6431af79263",
+    "url": "https://sketchfab.com/3d-models/fbf1767c4c3a450caa59c6431af79263",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volpino_riviera",
+   "brand": "Volpino",
+   "model": "Riviera",
+   "year": 1970,
+   "rarity": "rare",
+   "body": "classic",
+   "hp": 180,
+   "mass": 1100,
+   "drive": "RWD",
+   "top_kmh": 210,
+   "color": "#e5241c",
+   "source": {
+    "title": "Sanremo '70 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "b2261c471645417a8b7e5882d541c248",
+    "url": "https://sketchfab.com/3d-models/b2261c471645417a8b7e5882d541c248",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "ajolote_vagoneta_custom",
+   "brand": "Ajolote",
+   "model": "Vagoneta Custom",
+   "year": 1992,
+   "rarity": "rare",
+   "body": "van",
+   "hp": 240,
+   "mass": 2100,
+   "drive": "RWD",
+   "top_kmh": 180,
+   "color": "#121212",
+   "source": {
+    "title": "Shvan 92 Custom - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "46ebb084bed64843b8311d87fb0459d4",
+    "url": "https://sketchfab.com/3d-models/46ebb084bed64843b8311d87fb0459d4",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_familiar",
+   "brand": "Hayate",
+   "model": "Familiar",
+   "year": 1968,
+   "rarity": "rare",
+   "body": "classic",
+   "hp": 110,
+   "mass": 1000,
+   "drive": "RWD",
+   "top_kmh": 170,
+   "color": "#c41a20",
+   "source": {
+    "title": "Sialia SW '68 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "eea2291a90f04a4b860c9e74be14f2d6",
+    "url": "https://sketchfab.com/3d-models/eea2291a90f04a4b860c9e74be14f2d6",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_tiara",
+   "brand": "Hayate",
+   "model": "Tiara GT",
+   "year": 1983,
+   "rarity": "rare",
+   "body": "sport",
+   "hp": 130,
+   "mass": 950,
+   "drive": "RWD",
+   "top_kmh": 195,
+   "color": "#c41a20",
+   "source": {
+    "title": "Tiara GT '83 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "8918b07a427443cd8d1b334d9ad213a5",
+    "url": "https://sketchfab.com/3d-models/8918b07a427443cd8d1b334d9ad213a5",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_sedan_r",
+   "brand": "Hayate",
+   "model": "Sedán R",
+   "year": 1998,
+   "rarity": "rare",
+   "body": "sport",
+   "hp": 240,
+   "mass": 1350,
+   "drive": "RWD",
+   "top_kmh": 235,
+   "color": "#dfe6cf",
+   "source": {
+    "title": "Tozzo '98 Tuned - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "766fd3dd48a949a4817a918bed05604d",
+    "url": "https://sketchfab.com/3d-models/766fd3dd48a949a4817a918bed05604d",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "colibri_as",
+   "brand": "Colibrí",
+   "model": "As",
+   "year": 2011,
+   "rarity": "common",
+   "body": "compact",
+   "hp": 110,
+   "mass": 1200,
+   "drive": "FWD",
+   "top_kmh": 185,
+   "color": "#f2c41c",
+   "source": {
+    "title": "Ace '11 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "055ff8a21b8d4d279debca089e2fafcd",
+    "url": "https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_taxi",
+   "brand": "Tecolote",
+   "model": "Taxi",
+   "year": 1975,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 150,
+   "mass": 1750,
+   "drive": "RWD",
+   "top_kmh": 170,
+   "color": "#f0b81c",
+   "source": {
+    "title": "Canyon '75 Taxi - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "9e8f92a215784f3d8aaaaeab1bef54c4",
+    "url": "https://sketchfab.com/3d-models/9e8f92a215784f3d8aaaaeab1bef54c4",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_ejecutivo",
+   "brand": "Tecolote",
+   "model": "Ejecutivo",
+   "year": 1998,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 200,
+   "mass": 1700,
+   "drive": "RWD",
+   "top_kmh": 210,
+   "color": "#1a1a1c",
+   "source": {
+    "title": "Carter '98 - Low Poly Model",
+    "author": "DanielZhabotinsky",
+    "uid": "3af773617c7f481da2ba5d307412ce35",
+    "url": "https://sketchfab.com/3d-models/3af773617c7f481da2ba5d307412ce35",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_senorial",
+   "brand": "Tecolote",
+   "model": "Señorial",
+   "year": 1973,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 180,
+   "mass": 1800,
+   "drive": "RWD",
+   "top_kmh": 185,
+   "color": "#6a1a14",
+   "source": {
+    "title": "Chapman '73 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "f30b644b59b54e809355009dce463d47",
+    "url": "https://sketchfab.com/3d-models/f30b644b59b54e809355009dce463d47",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "ajolote_golfito",
+   "brand": "Ajolote",
+   "model": "Golfito",
+   "year": 1990,
+   "rarity": "common",
+   "body": "cart",
+   "hp": 15,
+   "mass": 450,
+   "drive": "RWD",
+   "top_kmh": 45,
+   "color": "#9ad860",
+   "source": {
+    "title": "Club '90 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "5c3f4d1c558746808711eb84ec4b5731",
+    "url": "https://sketchfab.com/3d-models/5c3f4d1c558746808711eb84ec4b5731",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "colibri_cuna",
+   "brand": "Colibrí",
+   "model": "Cuña",
+   "year": 1980,
+   "rarity": "common",
+   "body": "compact",
+   "hp": 60,
+   "mass": 600,
+   "drive": "RWD",
+   "top_kmh": 120,
+   "color": "#f0b01c",
+   "source": {
+    "title": "Colby '80 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "bc2f89ad9ace4f45b074b13172c7168f",
+    "url": "https://sketchfab.com/3d-models/bc2f89ad9ace4f45b074b13172c7168f",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "colibri_chiquito",
+   "brand": "Colibrí",
+   "model": "Chiquito",
+   "year": 2007,
+   "rarity": "common",
+   "body": "compact",
+   "hp": 70,
+   "mass": 750,
+   "drive": "RWD",
+   "top_kmh": 145,
+   "color": "#1a4fd0",
+   "source": {
+    "title": "Compact '07 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "25c6874d173a4f6ca63e150bbd505686",
+    "url": "https://sketchfab.com/3d-models/25c6874d173a4f6ca63e150bbd505686",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "coyote_mula",
+   "brand": "Coyote",
+   "model": "Mula",
+   "year": 1989,
+   "rarity": "common",
+   "body": "pickup",
+   "hp": 150,
+   "mass": 1600,
+   "drive": "RWD",
+   "top_kmh": 165,
+   "color": "#d8d4c8",
+   "source": {
+    "title": "Conquer '89 Pickup - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "6c48c94be8974dc7a5932f697c0ba68f",
+    "url": "https://sketchfab.com/3d-models/6c48c94be8974dc7a5932f697c0ba68f",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_gran_via",
+   "brand": "Tecolote",
+   "model": "Gran Vía",
+   "year": 1980,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 160,
+   "mass": 1750,
+   "drive": "RWD",
+   "top_kmh": 180,
+   "color": "#701420",
+   "source": {
+    "title": "Fairheaven LT '80 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "e2678da920cc4be68dbc193727919ffb",
+    "url": "https://sketchfab.com/3d-models/e2678da920cc4be68dbc193727919ffb",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_gran_via_familiar",
+   "brand": "Tecolote",
+   "model": "Gran Vía Familiar",
+   "year": 1984,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 150,
+   "mass": 1800,
+   "drive": "RWD",
+   "top_kmh": 170,
+   "color": "#1e5a5a",
+   "source": {
+    "title": "Fairheaven SW '84 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "aa0becb6e854422596cac6b21bf79787",
+    "url": "https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_avenida",
+   "brand": "Tecolote",
+   "model": "Avenida",
+   "year": 1990,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 190,
+   "mass": 1750,
+   "drive": "RWD",
+   "top_kmh": 200,
+   "color": "#141414",
+   "source": {
+    "title": "Illinois '90 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "d604871eee5b4181bb298163b0b675b7",
+    "url": "https://sketchfab.com/3d-models/d604871eee5b4181bb298163b0b675b7",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_gota_10",
+   "brand": "Hayate",
+   "model": "Gota",
+   "year": 2010,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 140,
+   "mass": 1300,
+   "drive": "FWD",
+   "top_kmh": 190,
+   "color": "#e8e8b0",
+   "source": {
+    "title": "Kiri '10 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+    "url": "https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_gota_86",
+   "brand": "Hayate",
+   "model": "Gota",
+   "year": 1986,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 110,
+   "mass": 1100,
+   "drive": "FWD",
+   "top_kmh": 175,
+   "color": "#c41a20",
+   "source": {
+    "title": "Kiri '86 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "5c17c582ef9549798f694b660feea42a",
+    "url": "https://sketchfab.com/3d-models/5c17c582ef9549798f694b660feea42a",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_gota_94",
+   "brand": "Hayate",
+   "model": "Gota",
+   "year": 1994,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 125,
+   "mass": 1200,
+   "drive": "FWD",
+   "top_kmh": 185,
+   "color": "#1c5a7a",
+   "source": {
+    "title": "Kiri '94 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "b92072c8cd9d4ee6b3c0be45de48223c",
+    "url": "https://sketchfab.com/3d-models/b92072c8cd9d4ee6b3c0be45de48223c",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "coyote_plataforma",
+   "brand": "Coyote",
+   "model": "Plataforma",
+   "year": 1990,
+   "rarity": "common",
+   "body": "truck",
+   "hp": 190,
+   "mass": 2600,
+   "drive": "RWD",
+   "top_kmh": 150,
+   "color": "#c41a20",
+   "source": {
+    "title": "Lightbody '90 MD Flatbed - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "39195e554c7a41a2884186c10d5079c0",
+    "url": "https://sketchfab.com/3d-models/39195e554c7a41a2884186c10d5079c0",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "volpino_piccolo",
+   "brand": "Volpino",
+   "model": "Piccolo",
+   "year": 1995,
+   "rarity": "common",
+   "body": "compact",
+   "hp": 90,
+   "mass": 950,
+   "drive": "FWD",
+   "top_kmh": 175,
+   "color": "#0e3a3a",
+   "source": {
+    "title": "Milano '95 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "122a22d210234596ad23623588d0d166",
+    "url": "https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "ajolote_minero",
+   "brand": "Ajolote",
+   "model": "Minero",
+   "year": 1970,
+   "rarity": "common",
+   "body": "van",
+   "hp": 70,
+   "mass": 1100,
+   "drive": "RWD",
+   "top_kmh": 130,
+   "color": "#2a7ab0",
+   "source": {
+    "title": "Miner W4 '70 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "e9dd83b45ce841ac85da3feaa02b9274",
+    "url": "https://sketchfab.com/3d-models/e9dd83b45ce841ac85da3feaa02b9274",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_bulevar",
+   "brand": "Tecolote",
+   "model": "Bulevar",
+   "year": 1992,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 200,
+   "mass": 1700,
+   "drive": "RWD",
+   "top_kmh": 205,
+   "color": "#141414",
+   "source": {
+    "title": "Murphy '92 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "bae7fbb58bc04de1ab2d62cd056a4652",
+    "url": "https://sketchfab.com/3d-models/bae7fbb58bc04de1ab2d62cd056a4652",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_diplomatico",
+   "brand": "Tecolote",
+   "model": "Diplomático",
+   "year": 1980,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 170,
+   "mass": 1800,
+   "drive": "RWD",
+   "top_kmh": 180,
+   "color": "#14502a",
+   "source": {
+    "title": "Negotiator '80 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "892b2684fb37442299bfad9222cf331c",
+    "url": "https://sketchfab.com/3d-models/892b2684fb37442299bfad9222cf331c",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "colibri_olimpo",
+   "brand": "Colibrí",
+   "model": "Olimpo",
+   "year": 1995,
+   "rarity": "common",
+   "body": "compact",
+   "hp": 120,
+   "mass": 1150,
+   "drive": "FWD",
+   "top_kmh": 190,
+   "color": "#1ea030",
+   "source": {
+    "title": "Olympic '95 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "4809a093a0f341409757298a9e7e0003",
+    "url": "https://sketchfab.com/3d-models/4809a093a0f341409757298a9e7e0003",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_ribera",
+   "brand": "Tecolote",
+   "model": "Ribera",
+   "year": 1988,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 150,
+   "mass": 1700,
+   "drive": "FWD",
+   "top_kmh": 180,
+   "color": "#0e3a30",
+   "source": {
+    "title": "Riverside '88 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "8509a7f82665442592627940b7a1cfab",
+    "url": "https://sketchfab.com/3d-models/8509a7f82665442592627940b7a1cfab",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "ajolote_vagoneta",
+   "brand": "Ajolote",
+   "model": "Vagoneta",
+   "year": 1992,
+   "rarity": "common",
+   "body": "van",
+   "hp": 190,
+   "mass": 2100,
+   "drive": "RWD",
+   "top_kmh": 165,
+   "color": "#141414",
+   "source": {
+    "title": "Shvan '92 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "09d718c9cf72401b8534d265a06a803f",
+    "url": "https://sketchfab.com/3d-models/09d718c9cf72401b8534d265a06a803f",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "colibri_sello",
+   "brand": "Colibrí",
+   "model": "Sello",
+   "year": 2007,
+   "rarity": "common",
+   "body": "compact",
+   "hp": 130,
+   "mass": 1250,
+   "drive": "FWD",
+   "top_kmh": 195,
+   "color": "#1e8ad0",
+   "source": {
+    "title": "Sigil '07 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "22abe5284d4c4b55920b8462eb24a8c1",
+    "url": "https://sketchfab.com/3d-models/22abe5284d4c4b55920b8462eb24a8c1",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "hayate_sedan",
+   "brand": "Hayate",
+   "model": "Sedán",
+   "year": 1998,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 155,
+   "mass": 1350,
+   "drive": "RWD",
+   "top_kmh": 210,
+   "color": "#c8c8c8",
+   "source": {
+    "title": "Tozzo '98 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "d43bb748da364af2b3f0a9348365f0fb",
+    "url": "https://sketchfab.com/3d-models/d43bb748da364af2b3f0a9348365f0fb",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "tecolote_trinidad",
+   "brand": "Tecolote",
+   "model": "Trinidad",
+   "year": 2003,
+   "rarity": "common",
+   "body": "sedan",
+   "hp": 220,
+   "mass": 1650,
+   "drive": "RWD",
+   "top_kmh": 220,
+   "color": "#a8b4b8",
+   "source": {
+    "title": "Trinity '03 - Low Poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "32ac065960334899afc8ff6fbb2d79ee",
+    "url": "https://sketchfab.com/3d-models/32ac065960334899afc8ff6fbb2d79ee",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "colibri_estepa",
+   "brand": "Colibrí",
+   "model": "Estepa",
+   "year": 1979,
+   "rarity": "common",
+   "body": "compact",
+   "hp": 45,
+   "mass": 800,
+   "drive": "RWD",
+   "top_kmh": 120,
+   "color": "#e8901c",
+   "source": {
+    "title": "Ukrainer '79 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "7129af29b710479ca62cd5376fbc4aa4",
+    "url": "https://sketchfab.com/3d-models/7129af29b710479ca62cd5376fbc4aa4",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "colibri_urbano",
+   "brand": "Colibrí",
+   "model": "Urbano",
+   "year": 2010,
+   "rarity": "common",
+   "body": "compact",
+   "hp": 120,
+   "mass": 1300,
+   "drive": "FWD",
+   "top_kmh": 180,
+   "color": "#e8801c",
+   "source": {
+    "title": "Urban '10 - Low poly model",
+    "author": "DanielZhabotinsky",
+    "uid": "2866efdfa943484391ef8313768e074d",
+    "url": "https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d",
+    "license": "CC BY 4.0"
+   }
+  }
+ ]
+}

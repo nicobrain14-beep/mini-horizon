@@ -18,6 +18,8 @@ enum Drivetrain { RWD, AWD, FWD }
 @export var track_width: float = 1.62
 @export var mount_height: float = 0.1
 @export var paint_color: Color = Color(0.95, 0.72, 0.05)
+## Skin shader values (CarSkins.shader_params); empty = plain paint_color.
+@export var skin: Dictionary = {}
 ## Imported car (.glb with Body + Wheel_FL/FR/RL/RR). Its wheels set wheelbase, track and
 ## wheel radius. Leave empty to use the simple placeholder body.
 @export var model_scene: PackedScene = preload("res://assets/models/cars/coupe/coupe.glb")
@@ -86,6 +88,9 @@ enum Drivetrain { RWD, AWD, FWD }
 @export var drag_coefficient: float = 0.38       ## F = c * v^2
 @export var rolling_resistance: float = 14.0     ## F = c * v
 @export var downforce: float = 0.9               ## N per (m/s)^2
+## Extra linear damping on top of the drag above. Godot's default (0.1) works like a huge drag
+## (about 5000 N at 130 km/h), so the car replaces it with this.
+@export var linear_damping: float = 0.0
 
 # read by the camera, HUD, effects and sound
 var throttle: float = 0.0
@@ -123,6 +128,8 @@ func _ready() -> void:
 	continuous_cd = true
 	can_sleep = false
 	angular_damp = 0.4
+	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	linear_damp = linear_damping
 	if model_scene:
 		_build_model()
 	else:
@@ -156,6 +163,7 @@ func _build_model() -> void:
 	_model = CarModel.new()
 	_model.name = "Body"
 	_model.paint_color = paint_color
+	_model.skin = skin
 	add_child(_model)
 	_model.load_model(model_scene)
 	var c: Array[Vector3] = _model.wheel_centers
@@ -169,20 +177,27 @@ func _build_model() -> void:
 	_model.position = Vector3(0.0, wheel_y - c[0].y, -mid_z)
 	for w: Vector3 in c:
 		_wheel_xz.append(Vector2(w.x, w.z - mid_z))
-	# collision: a low box for the body and a smaller one for the cabin
+	# collision: a low box for the body and a smaller one for the cabin, from the body's size
 	var base_y: float = _model.position.y
-	var length: float = wheelbase + wheel_radius * 2.0 + 1.0
+	var box: AABB = _model.body_aabb
+	if box.size == Vector3.ZERO:
+		box = AABB(Vector3(-(track_width + 0.3) * 0.5, 0.0, -(wheelbase + wheel_radius * 2.0 + 1.0) * 0.5),
+				Vector3(track_width + 0.3, 1.35, wheelbase + wheel_radius * 2.0 + 1.0))
+	var cz: float = box.get_center().z - mid_z
+	var h: float = box.end.y
+	var low_top: float = maxf(h * 0.58, 0.75)
+	var low_bottom: float = minf(wheel_radius * 0.9, low_top - 0.3)
 	var lower := CollisionShape3D.new()
 	var lb := BoxShape3D.new()
-	lb.size = Vector3(track_width + 0.3, 0.55, length)
+	lb.size = Vector3(box.size.x * 0.96, low_top - low_bottom, box.size.z * 0.97)
 	lower.shape = lb
-	lower.position = Vector3(0.0, base_y + 0.55, 0.0)
+	lower.position = Vector3(0.0, base_y + (low_top + low_bottom) * 0.5, cz)
 	add_child(lower)
 	var cabin := CollisionShape3D.new()
 	var cb := BoxShape3D.new()
-	cb.size = Vector3(track_width * 0.85, 0.45, length * 0.42)
+	cb.size = Vector3(box.size.x * 0.82, maxf(h * 0.95 - low_top, 0.2), box.size.z * 0.45)
 	cabin.shape = cb
-	cabin.position = Vector3(0.0, base_y + 1.05, 0.15)
+	cabin.position = Vector3(0.0, base_y + (low_top + h * 0.95) * 0.5, cz + box.size.z * 0.04)
 	add_child(cabin)
 
 

@@ -1,0 +1,43 @@
+{
+ "id": "tecolote_gran_via",
+ "length": 5.001,
+ "width": 1.832,
+ "height": 1.349,
+ "wheels": {
+  "Wheel_FR": [
+   0.7319,
+   1.3258,
+   0.3031
+  ],
+  "Wheel_FL": [
+   -0.732,
+   1.3258,
+   0.3041
+  ],
+  "Wheel_RR": [
+   0.732,
+   -1.3258,
+   0.3031
+  ],
+  "Wheel_RL": [
+   -0.7319,
+   -1.3258,
+   0.3041
+  ]
+ },
+ "wheel_radius": 0.303,
+ "tris": 19703,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_GT",
+  "UCB_Interior_Trim",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

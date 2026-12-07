@@ -1,0 +1,43 @@
+{
+ "id": "jaguarundi_brisa",
+ "length": 3.742,
+ "width": 1.825,
+ "height": 1.091,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7062,
+   1.1685,
+   0.3006
+  ],
+  "Wheel_FR": [
+   0.7062,
+   1.1685,
+   0.3006
+  ],
+  "Wheel_RL": [
+   -0.7062,
+   -1.1685,
+   0.3006
+  ],
+  "Wheel_RR": [
+   0.7062,
+   -1.1685,
+   0.3006
+  ]
+ },
+ "wheel_radius": 0.301,
+ "tris": 15852,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "RB1c_Tire_1k",
+  "Roadster00_Body",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

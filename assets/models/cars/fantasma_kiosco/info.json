@@ -1,0 +1,42 @@
+{
+ "id": "fantasma_kiosco",
+ "length": 4.186,
+ "width": 1.972,
+ "height": 1.581,
+ "wheels": {
+  "Wheel_FR": [
+   0.7846,
+   1.5106,
+   0.35
+  ],
+  "Wheel_FL": [
+   -0.7852,
+   1.5102,
+   0.35
+  ],
+  "Wheel_RR": [
+   0.8413,
+   -1.5102,
+   0.3872
+  ],
+  "Wheel_RL": [
+   -0.8407,
+   -1.5106,
+   0.3872
+  ]
+ },
+ "wheel_radius": 0.387,
+ "tris": 17551,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

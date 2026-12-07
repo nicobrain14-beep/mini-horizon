@@ -1,0 +1,43 @@
+{
+ "id": "volcan_potro",
+ "length": 4.722,
+ "width": 1.809,
+ "height": 1.287,
+ "wheels": {
+  "Wheel_FL": [
+   -0.756,
+   1.4057,
+   0.3056
+  ],
+  "Wheel_FR": [
+   0.756,
+   1.4057,
+   0.3056
+  ],
+  "Wheel_RL": [
+   -0.756,
+   -1.4057,
+   0.3056
+  ],
+  "Wheel_RR": [
+   0.756,
+   -1.4057,
+   0.3056
+  ]
+ },
+ "wheel_radius": 0.306,
+ "tris": 16381,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

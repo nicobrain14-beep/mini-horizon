@@ -1,0 +1,43 @@
+{
+ "id": "coyote_trepador",
+ "length": 4.926,
+ "width": 2.141,
+ "height": 1.92,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7799,
+   1.4504,
+   0.3515
+  ],
+  "Wheel_FR": [
+   0.7801,
+   1.4503,
+   0.3486
+  ],
+  "Wheel_RL": [
+   -0.7801,
+   -1.4503,
+   0.3515
+  ],
+  "Wheel_RR": [
+   0.7799,
+   -1.4504,
+   0.3486
+  ]
+ },
+ "wheel_radius": 0.349,
+ "tris": 37387,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RO1a_Tire",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_1",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

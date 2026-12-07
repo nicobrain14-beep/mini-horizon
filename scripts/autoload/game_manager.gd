@@ -13,11 +13,59 @@ const DEFAULT_KEYS: Dictionary = {
 	"fly_up": [KEY_E],
 	"fly_down": [KEY_Q],
 	"fly_fast": [KEY_SHIFT],
+	"menu_prev": [KEY_Q],
+	"menu_next": [KEY_E],
+	"pause": [KEY_ESCAPE, KEY_P],
 }
+
+## 3D render scale for the quality setting (Baja, Media, Alta); FSR upscales the rest.
+@export var quality_scales: PackedFloat32Array = PackedFloat32Array([0.6, 0.77, 1.0])
+
+var _fps_label: Label
 
 
 func _ready() -> void:
 	_register_default_input()
+	_add_pad_button("menu_prev", JOY_BUTTON_LEFT_SHOULDER)
+	_add_pad_button("menu_next", JOY_BUTTON_RIGHT_SHOULDER)
+	_add_pad_button("pause", JOY_BUTTON_START)
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	add_child(layer)
+	_fps_label = Label.new()
+	_fps_label.position = Vector2(12, 8)
+	_fps_label.add_theme_font_size_override("font_size", 18)
+	_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_fps_label.add_theme_constant_override("outline_size", 4)
+	_fps_label.visible = false
+	layer.add_child(_fps_label)
+	apply_settings.call_deferred()
+
+
+func _process(_delta: float) -> void:
+	if _fps_label.visible:
+		_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+
+
+## Applies the saved settings (quality, full screen, FPS counter).
+func apply_settings() -> void:
+	var q: int = clampi(int(SaveManager.setting("quality", 1)), 0, quality_scales.size() - 1)
+	var vp := get_viewport()
+	vp.scaling_3d_scale = quality_scales[q]
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if quality_scales[q] < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	var full: bool = bool(SaveManager.setting("fullscreen", false))
+	var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
+	if full and mode != DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	elif not full and mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	_fps_label.visible = bool(SaveManager.setting("show_fps", false))
+
+
+func _add_pad_button(action: String, button: JoyButton) -> void:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = button
+	InputMap.action_add_event(action, ev)
 
 
 func _register_default_input() -> void:

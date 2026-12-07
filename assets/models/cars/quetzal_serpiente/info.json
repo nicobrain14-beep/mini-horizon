@@ -1,0 +1,43 @@
+{
+ "id": "quetzal_serpiente",
+ "length": 4.514,
+ "width": 2.18,
+ "height": 1.324,
+ "wheels": {
+  "Wheel_FR": [
+   0.773,
+   1.3743,
+   0.3297
+  ],
+  "Wheel_FL": [
+   -0.7733,
+   1.3742,
+   0.3297
+  ],
+  "Wheel_RL": [
+   -0.7997,
+   -1.3742,
+   0.3669
+  ],
+  "Wheel_RR": [
+   0.8,
+   -1.3743,
+   0.3669
+  ]
+ },
+ "wheel_radius": 0.367,
+ "tris": 24512,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_1",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

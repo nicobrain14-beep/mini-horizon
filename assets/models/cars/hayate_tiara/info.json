@@ -1,0 +1,43 @@
+{
+ "id": "hayate_tiara",
+ "length": 4.167,
+ "width": 1.736,
+ "height": 1.267,
+ "wheels": {
+  "Wheel_FL": [
+   -0.641,
+   1.1939,
+   0.2775
+  ],
+  "Wheel_FR": [
+   0.641,
+   1.1939,
+   0.2775
+  ],
+  "Wheel_RL": [
+   -0.641,
+   -1.1939,
+   0.2775
+  ],
+  "Wheel_RR": [
+   0.641,
+   -1.1939,
+   0.2775
+  ]
+ },
+ "wheel_radius": 0.278,
+ "tris": 18755,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

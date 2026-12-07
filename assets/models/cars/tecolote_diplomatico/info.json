@@ -1,0 +1,43 @@
+{
+ "id": "tecolote_diplomatico",
+ "length": 4.94,
+ "width": 1.875,
+ "height": 1.393,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7585,
+   1.3248,
+   0.3132
+  ],
+  "Wheel_FR": [
+   0.7585,
+   1.3248,
+   0.3092
+  ],
+  "Wheel_RL": [
+   -0.7585,
+   -1.3248,
+   0.3132
+  ],
+  "Wheel_RR": [
+   0.7585,
+   -1.3248,
+   0.3092
+  ]
+ },
+ "wheel_radius": 0.309,
+ "tris": 19764,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

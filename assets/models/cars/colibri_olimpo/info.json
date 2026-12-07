@@ -1,0 +1,43 @@
+{
+ "id": "colibri_olimpo",
+ "length": 4.22,
+ "width": 1.821,
+ "height": 1.314,
+ "wheels": {
+  "Wheel_FR": [
+   0.7112,
+   1.2644,
+   0.277
+  ],
+  "Wheel_FL": [
+   -0.7112,
+   1.2644,
+   0.277
+  ],
+  "Wheel_RR": [
+   0.7112,
+   -1.2644,
+   0.277
+  ],
+  "Wheel_RL": [
+   -0.7112,
+   -1.2644,
+   0.277
+  ]
+ },
+ "wheel_radius": 0.277,
+ "tris": 11841,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

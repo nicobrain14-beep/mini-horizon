@@ -1,0 +1,43 @@
+{
+ "id": "volpino_rally",
+ "length": 3.905,
+ "width": 1.84,
+ "height": 1.386,
+ "wheels": {
+  "Wheel_FR": [
+   0.7187,
+   1.261,
+   0.2987
+  ],
+  "Wheel_FL": [
+   -0.7189,
+   1.2609,
+   0.3079
+  ],
+  "Wheel_RR": [
+   0.7375,
+   -1.2609,
+   0.2986
+  ],
+  "Wheel_RL": [
+   -0.7373,
+   -1.261,
+   0.3081
+  ]
+ },
+ "wheel_radius": 0.299,
+ "tris": 20913,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

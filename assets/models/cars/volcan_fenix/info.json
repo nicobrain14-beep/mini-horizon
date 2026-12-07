@@ -1,0 +1,43 @@
+{
+ "id": "volcan_fenix",
+ "length": 4.89,
+ "width": 2.088,
+ "height": 1.329,
+ "wheels": {
+  "Wheel_FL": [
+   -0.856,
+   1.3704,
+   0.3251
+  ],
+  "Wheel_FR": [
+   0.8562,
+   1.3703,
+   0.3221
+  ],
+  "Wheel_RL": [
+   -0.8562,
+   -1.3703,
+   0.3251
+  ],
+  "Wheel_RR": [
+   0.856,
+   -1.3704,
+   0.3221
+  ]
+ },
+ "wheel_radius": 0.322,
+ "tris": 25943,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

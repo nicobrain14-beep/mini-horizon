@@ -1,0 +1,43 @@
+{
+ "id": "tecolote_taxi",
+ "length": 5.307,
+ "width": 2.131,
+ "height": 1.827,
+ "wheels": {
+  "Wheel_FR": [
+   0.8039,
+   1.5969,
+   0.3603
+  ],
+  "Wheel_FL": [
+   -0.804,
+   1.5968,
+   0.363
+  ],
+  "Wheel_RR": [
+   0.804,
+   -1.5968,
+   0.3603
+  ],
+  "Wheel_RL": [
+   -0.8039,
+   -1.5969,
+   0.363
+  ]
+ },
+ "wheel_radius": 0.36,
+ "tris": 20026,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

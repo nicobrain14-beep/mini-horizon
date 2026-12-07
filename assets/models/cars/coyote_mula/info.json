@@ -1,0 +1,43 @@
+{
+ "id": "coyote_mula",
+ "length": 5.218,
+ "width": 2.099,
+ "height": 1.85,
+ "wheels": {
+  "Wheel_FR": [
+   0.7057,
+   1.5073,
+   0.3507
+  ],
+  "Wheel_FL": [
+   -0.7065,
+   1.507,
+   0.3609
+  ],
+  "Wheel_RR": [
+   0.7065,
+   -1.507,
+   0.3507
+  ],
+  "Wheel_RL": [
+   -0.7057,
+   -1.5073,
+   0.3609
+  ]
+ },
+ "wheel_radius": 0.351,
+ "tris": 21129,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

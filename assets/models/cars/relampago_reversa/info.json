@@ -1,0 +1,43 @@
+{
+ "id": "relampago_reversa",
+ "length": 4.228,
+ "width": 1.966,
+ "height": 1.131,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7737,
+   1.2202,
+   0.2931
+  ],
+  "Wheel_FR": [
+   0.7743,
+   1.2197,
+   0.2826
+  ],
+  "Wheel_RL": [
+   -0.7743,
+   -1.2197,
+   0.3368
+  ],
+  "Wheel_RR": [
+   0.7737,
+   -1.2202,
+   0.3262
+  ]
+ },
+ "wheel_radius": 0.326,
+ "tris": 25817,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_1",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

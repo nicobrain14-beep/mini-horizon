@@ -1,0 +1,42 @@
+{
+ "id": "ajolote_minero",
+ "length": 3.525,
+ "width": 1.537,
+ "height": 1.327,
+ "wheels": {
+  "Wheel_FL": [
+   -0.5859,
+   1.0172,
+   0.2559
+  ],
+  "Wheel_FR": [
+   0.5859,
+   1.0172,
+   0.2559
+  ],
+  "Wheel_RL": [
+   -0.5859,
+   -1.0172,
+   0.2559
+  ],
+  "Wheel_RR": [
+   0.5859,
+   -1.0172,
+   0.2559
+  ]
+ },
+ "wheel_radius": 0.256,
+ "tris": 13232,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

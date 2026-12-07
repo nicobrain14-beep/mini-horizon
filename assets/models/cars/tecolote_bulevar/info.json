@@ -1,0 +1,43 @@
+{
+ "id": "tecolote_bulevar",
+ "length": 4.953,
+ "width": 2.053,
+ "height": 1.389,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7589,
+   1.3941,
+   0.3116
+  ],
+  "Wheel_FR": [
+   0.7589,
+   1.3941,
+   0.3116
+  ],
+  "Wheel_RL": [
+   -0.7589,
+   -1.3941,
+   0.3116
+  ],
+  "Wheel_RR": [
+   0.7589,
+   -1.3941,
+   0.3116
+  ]
+ },
+ "wheel_radius": 0.312,
+ "tris": 16447,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_GT",
+  "UCB_Interior_Trim",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

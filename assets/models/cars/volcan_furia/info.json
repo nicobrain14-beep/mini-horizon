@@ -1,0 +1,43 @@
+{
+ "id": "volcan_furia",
+ "length": 4.698,
+ "width": 1.983,
+ "height": 1.325,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7319,
+   1.2867,
+   0.3338
+  ],
+  "Wheel_FR": [
+   0.7319,
+   1.2867,
+   0.3338
+  ],
+  "Wheel_RL": [
+   -0.7319,
+   -1.2867,
+   0.3338
+  ],
+  "Wheel_RR": [
+   0.7319,
+   -1.2867,
+   0.3338
+  ]
+ },
+ "wheel_radius": 0.334,
+ "tris": 14789,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "Exterminator00_Body",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

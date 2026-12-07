@@ -1,0 +1,43 @@
+{
+ "id": "tecolote_avenida",
+ "length": 5.166,
+ "width": 2.094,
+ "height": 1.426,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7731,
+   1.4277,
+   0.322
+  ],
+  "Wheel_FR": [
+   0.7731,
+   1.4277,
+   0.322
+  ],
+  "Wheel_RL": [
+   -0.7731,
+   -1.4277,
+   0.322
+  ],
+  "Wheel_RR": [
+   0.7731,
+   -1.4277,
+   0.322
+  ]
+ },
+ "wheel_radius": 0.322,
+ "tris": 19328,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

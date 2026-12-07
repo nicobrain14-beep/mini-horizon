@@ -1,0 +1,44 @@
+{
+ "id": "tecolote_ejecutivo",
+ "length": 5.023,
+ "width": 2.09,
+ "height": 1.422,
+ "wheels": {
+  "Wheel_FR": [
+   0.7815,
+   1.4034,
+   0.3339
+  ],
+  "Wheel_FL": [
+   -0.7815,
+   1.4034,
+   0.3339
+  ],
+  "Wheel_RR": [
+   0.7815,
+   -1.4034,
+   0.3339
+  ],
+  "Wheel_RL": [
+   -0.7815,
+   -1.4034,
+   0.3339
+  ]
+ },
+ "wheel_radius": 0.334,
+ "tris": 19924,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "Carter98_Body",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_GenMaskTrim",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

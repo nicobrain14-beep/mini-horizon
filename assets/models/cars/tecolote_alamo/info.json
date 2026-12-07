@@ -1,0 +1,44 @@
+{
+ "id": "tecolote_alamo",
+ "length": 5.126,
+ "width": 1.909,
+ "height": 1.382,
+ "wheels": {
+  "Wheel_FL": [
+   -0.77,
+   1.4625,
+   0.3191
+  ],
+  "Wheel_FR": [
+   0.77,
+   1.4625,
+   0.3191
+  ],
+  "Wheel_RL": [
+   -0.77,
+   -1.4625,
+   0.3191
+  ],
+  "Wheel_RR": [
+   0.77,
+   -1.4625,
+   0.3191
+  ]
+ },
+ "wheel_radius": 0.319,
+ "tris": 16172,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

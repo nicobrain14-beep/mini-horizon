@@ -1,0 +1,43 @@
+{
+ "id": "tecolote_canon_custom",
+ "length": 5.304,
+ "width": 2.13,
+ "height": 1.628,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7883,
+   1.5967,
+   0.35
+  ],
+  "Wheel_FR": [
+   0.7882,
+   1.5967,
+   0.35
+  ],
+  "Wheel_RL": [
+   -0.789,
+   -1.5967,
+   0.4084
+  ],
+  "Wheel_RR": [
+   0.7892,
+   -1.5967,
+   0.4084
+  ]
+ },
+ "wheel_radius": 0.408,
+ "tris": 22382,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

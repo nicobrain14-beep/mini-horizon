@@ -1,0 +1,43 @@
+{
+ "id": "colibri_chiquito",
+ "length": 2.693,
+ "width": 1.737,
+ "height": 1.528,
+ "wheels": {
+  "Wheel_FL": [
+   -0.6041,
+   0.9306,
+   0.2818
+  ],
+  "Wheel_FR": [
+   0.6042,
+   0.9306,
+   0.2818
+  ],
+  "Wheel_RR": [
+   0.6542,
+   -0.9306,
+   0.2818
+  ],
+  "Wheel_RL": [
+   -0.6543,
+   -0.9306,
+   0.2818
+  ]
+ },
+ "wheel_radius": 0.282,
+ "tris": 15025,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

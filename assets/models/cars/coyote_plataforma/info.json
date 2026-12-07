@@ -1,0 +1,43 @@
+{
+ "id": "coyote_plataforma",
+ "length": 5.271,
+ "width": 2.002,
+ "height": 1.677,
+ "wheels": {
+  "Wheel_FR": [
+   0.7935,
+   1.5807,
+   0.3563
+  ],
+  "Wheel_FL": [
+   -0.7936,
+   1.5807,
+   0.3563
+  ],
+  "Wheel_RL": [
+   -0.773,
+   -1.5807,
+   0.3563
+  ],
+  "Wheel_RR": [
+   0.7731,
+   -1.5807,
+   0.3563
+  ]
+ },
+ "wheel_radius": 0.356,
+ "tris": 24080,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_1",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

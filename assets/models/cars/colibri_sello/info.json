@@ -1,0 +1,43 @@
+{
+ "id": "colibri_sello",
+ "length": 4.326,
+ "width": 1.784,
+ "height": 1.38,
+ "wheels": {
+  "Wheel_FR": [
+   0.746,
+   1.2792,
+   0.3217
+  ],
+  "Wheel_FL": [
+   -0.746,
+   1.2792,
+   0.3217
+  ],
+  "Wheel_RR": [
+   0.746,
+   -1.2792,
+   0.3217
+  ],
+  "Wheel_RL": [
+   -0.746,
+   -1.2792,
+   0.3217
+  ]
+ },
+ "wheel_radius": 0.322,
+ "tris": 16949,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

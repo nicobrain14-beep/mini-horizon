@@ -1,0 +1,42 @@
+{
+ "id": "ajolote_panadero",
+ "length": 4.4,
+ "width": 2.124,
+ "height": 2.323,
+ "wheels": {
+  "Wheel_FR": [
+   0.8565,
+   1.3115,
+   0.3404
+  ],
+  "Wheel_FL": [
+   -0.8565,
+   1.3053,
+   0.3404
+  ],
+  "Wheel_RR": [
+   0.8602,
+   -1.3084,
+   0.3404
+  ],
+  "Wheel_RL": [
+   -0.8602,
+   -1.3084,
+   0.3404
+  ]
+ },
+ "wheel_radius": 0.34,
+ "tris": 6963,
+ "scale": 0.02664793033351776,
+ "materials": [
+  "Material_361",
+  "Material_362",
+  "Paint",
+  "chrome",
+  "glass",
+  "light",
+  "rims",
+  "tire",
+  "void"
+ ]
+}

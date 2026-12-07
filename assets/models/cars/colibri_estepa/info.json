@@ -1,0 +1,42 @@
+{
+ "id": "colibri_estepa",
+ "length": 3.75,
+ "width": 1.506,
+ "height": 1.293,
+ "wheels": {
+  "Wheel_FL": [
+   -0.551,
+   1.0727,
+   0.2559
+  ],
+  "Wheel_FR": [
+   0.551,
+   1.0727,
+   0.2559
+  ],
+  "Wheel_RL": [
+   -0.551,
+   -1.0727,
+   0.2559
+  ],
+  "Wheel_RR": [
+   0.551,
+   -1.0727,
+   0.2559
+  ]
+ },
+ "wheel_radius": 0.256,
+ "tris": 13752,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "UCB_BOTTOM_LT",
+  "UCB_Interiors_1",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

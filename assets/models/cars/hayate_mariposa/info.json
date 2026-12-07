@@ -1,0 +1,44 @@
+{
+ "id": "hayate_mariposa",
+ "length": 3.94,
+ "width": 1.861,
+ "height": 1.21,
+ "wheels": {
+  "Wheel_FR": [
+   0.7016,
+   1.1339,
+   0.2886
+  ],
+  "Wheel_FL": [
+   -0.7016,
+   1.1339,
+   0.2886
+  ],
+  "Wheel_RR": [
+   0.7016,
+   -1.1339,
+   0.2886
+  ],
+  "Wheel_RL": [
+   -0.7016,
+   -1.1339,
+   0.2886
+  ]
+ },
+ "wheel_radius": 0.289,
+ "tris": 14179,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM_GT",
+  "UCB_GenMaskTrim",
+  "UCB_Interior_Trim",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

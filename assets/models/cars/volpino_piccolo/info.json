@@ -1,0 +1,43 @@
+{
+ "id": "volpino_piccolo",
+ "length": 3.853,
+ "width": 1.93,
+ "height": 1.437,
+ "wheels": {
+  "Wheel_FL": [
+   -0.7037,
+   1.2122,
+   0.286
+  ],
+  "Wheel_FR": [
+   0.7059,
+   1.211,
+   0.2774
+  ],
+  "Wheel_RL": [
+   -0.7059,
+   -1.211,
+   0.286
+  ],
+  "Wheel_RR": [
+   0.7037,
+   -1.2122,
+   0.2774
+  ]
+ },
+ "wheel_radius": 0.277,
+ "tris": 18047,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "Paint",
+  "RB1c_Tire_1k",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}

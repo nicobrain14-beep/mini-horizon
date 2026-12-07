@@ -1,0 +1,43 @@
+{
+ "id": "hayate_familiar",
+ "length": 4.133,
+ "width": 1.537,
+ "height": 1.374,
+ "wheels": {
+  "Wheel_FL": [
+   -0.6092,
+   1.203,
+   0.2733
+  ],
+  "Wheel_FR": [
+   0.6092,
+   1.203,
+   0.2733
+  ],
+  "Wheel_RL": [
+   -0.6092,
+   -1.203,
+   0.2733
+  ],
+  "Wheel_RR": [
+   0.6092,
+   -1.203,
+   0.2733
+  ]
+ },
+ "wheel_radius": 0.273,
+ "tris": 18021,
+ "scale": 1.0,
+ "materials": [
+  "Carbadges_misc_U",
+  "HeadLight",
+  "Numberplates_Misk_U",
+  "RB1c_Tire_1k",
+  "SialiaSW68_body",
+  "TailLight",
+  "UCB_BOTTOM",
+  "UCB_Interiors_2",
+  "UCB_Lights_and_Glass",
+  "UCB_Lights_and_Glass_Transperent"
+ ]
+}
