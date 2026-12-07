@@ -202,7 +202,7 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 1. Generador del mundo (relieve, agua, zonas) → imagen de borrador del mapa.
 2. Red de carreteras (grafo, aplanado del terreno) → mapa con carreteras.
 3. Mundo en Godot (primeros 4×4 km): terreno por regiones, texturas por reglas, carreteras desde curvas, agua, Sky3D. Medir FPS y memoria.
-4. Vegetación instanciada con viento.
+4. Vegetación instanciada con viento. — Hecho: 11 plantas reales (Sketchfab CC BY) por bioma (`tools/vegetation/`, `scripts/world/vegetation.gd`): modelo completo cerca, impostor lejos, viento, troncos con colisión. Ranchos con terraza junto a caminos rurales. Pendientes de carretera limitadas por tipo (`build_roads.py`).
 5. Imagen del mapa estilo satélite (herramienta @tool): texturas reales reducidas, copas de árboles en bosques, parcelas de cultivo, relieve sombreado con luz del noroeste, agua profunda con orilla clara, ciudades grises con calles, carreteras blancas con borde oscuro (autopista gruesa, terracería delgada/punteada), nombres en blanco con contorno según importancia, mosaicos por zoom; todo con @export.
 6. Pantalla del mapa (M) y minimapa: zoom suave y arrastre, más detalle al acercarse, íconos por tipo, leyenda, filtros, tarjeta, waypoint + ruta GPS, niebla de mapa.
 7. Ampliar a 8×8 km midiendo memoria.
