@@ -2,6 +2,7 @@
 
     python3 tools/vegetation/build_library.py
 
+- Fills the colour under the transparent pixels of the leaf textures (no halos in the distance).
 - Packs the impostors (assets/models/vegetation/impostors/*.png) into one atlas (impostors/atlas.png), so all
   far plants of a chunk are one draw call. Transparent pixels get the colour of the nearest leaf, so mipmaps
   have no dark halo around the plants.
@@ -51,6 +52,13 @@ def bleed(im):
     return Image.fromarray(np.dstack([np.clip(out, 0, 255), a[..., 3]]).astype(np.uint8), 'RGBA')
 
 
+# leaf textures too: under the transparent pixels some models have white or black, which shows as a pale or dark
+# halo once the texture is mipmapped (plants a few metres away). Done in place, so it can run again.
+import glob
+for f in glob.glob(os.path.join(VEG, '*', 'textures', '*.png')):
+    im = Image.open(f)
+    if im.mode == 'RGBA' and (np.asarray(im)[..., 3] < 20).any():
+        bleed(im).save(f, optimize=True)
 names = [n for n in PLANTS if os.path.exists(os.path.join(VEG, 'impostors', n + '.png'))]
 cols = 4; rows = (len(names) + cols - 1) // cols
 W, H = cols * CELL, 1 << (rows * CELL - 1).bit_length()
