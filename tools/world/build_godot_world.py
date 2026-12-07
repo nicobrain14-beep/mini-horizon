@@ -12,7 +12,9 @@ assets/world/godot/:
   ground does not repeat.
 - meshes_a.bin + meshes_a.json: ready-made meshes in 500 m chunks: asphalt (with the marking style, the
   side position and the distance along the road in vertex colours and UVs, for the road shader), sidewalks
-  with curbs in towns (cut at crossings), the lake surface and the rivers.
+  with curbs in towns (cut at crossings and wherever they would lie on another road), the lake surface and the
+  rivers. Where roads overlap, the higher class of road lies on top: the one below is drawn a little further back there (UV2 for
+  the road shader; its ground stays put, so cars drive over smoothly) or left out where fully covered.
 Road surfaces sit 7 cm over the terrain they are sampled from, so the ground never shows through.
 """
 import json, math, os, time
@@ -167,16 +169,21 @@ def junction_dist(x, z):
 inside = lambda x, z: AREA['x0'] + 4 < x < AREA['x0'] + AREA['size'] - 6 and AREA['z0'] + 4 < z < AREA['z0'] + AREA['size'] - 6 and not in_setpiece(x, z)
 chunks = {}                                                       # (material, cx, cz) -> lists
 def chunk_of(x, z): return (int((x - AREA['x0']) // CHUNK), int((z - AREA['z0']) // CHUNK))
-def add_strip(mat, rows):
-    """rows: list of (positions [k x 3], uvs [k x 2], colors [k x 4]) across, one row per point along."""
+def add_strip(mat, rows, keep=None):
+    """rows: list of (positions [k x 3], uvs [k x 2], colors [k x 4][, uv2s [k x 2]]) across, one row per point
+    along. keep: which quads to make ([rows - 1] x [k - 1] booleans; all if None)."""
     if len(rows) < 2: return
     mid = rows[len(rows) // 2][0][len(rows[0][0]) // 2]
     key = (mat,) + chunk_of(mid[0], mid[2])
-    c = chunks.setdefault(key, dict(pos=[], uv=[], col=[], idx=[]))
+    c = chunks.setdefault(key, dict(pos=[], uv=[], col=[], uv2=[], idx=[]))
     k = len(rows[0][0]); base_i = len(c['pos'])
-    for pos, uv, col in rows: c['pos'] += list(map(tuple, pos)); c['uv'] += list(map(tuple, uv)); c['col'] += list(map(tuple, col))
+    for row in rows:
+        pos, uv, col = row[:3]
+        c['pos'] += list(map(tuple, pos)); c['uv'] += list(map(tuple, uv)); c['col'] += list(map(tuple, col))
+        c['uv2'] += list(map(tuple, row[3])) if len(row) > 3 else [(0.0, 0.0)] * len(pos)
     for i in range(len(rows) - 1):
         for j in range(k - 1):
+            if keep is not None and not keep[i][j]: continue
             a = base_i + i * k + j; b = a + 1; cc = a + k; d = cc + 1
             c['idx'] += [a, cc, b, b, cc, d]
 def runs_by_chunk(P, ok):
@@ -195,46 +202,118 @@ def runs_by_chunk(P, ok):
         ck = c
     if len(cur) > 1: out.append(cur)
     return out
-n_roads = 0
+# Where roads overlap (a crossing, a street leaving a road at a narrow angle, two streets side by side) one surface
+# wins cleanly: the higher class of road lies on top (highway and ring, road, avenue, calle, street; within a class
+# the later road). It is a few millimetres higher; the parts of the road below that lie under it are left out where
+# they are wholly under it, and the rest is drawn a little further from the camera than it is (UV2.x: how much, for
+# the road shader), so the two never flicker or cut each other into triangles, while the ground the car drives on
+# stays smooth (no steps: those stopped the cars in tight corners). The lower road's painted lines fade out before
+# it meets the road on top. Sidewalks are never laid over another road or a dirt track, nor over the sidewalk of a
+# higher road.
+PRIO = {'dirt': 0, 'street': 1, 'calle': 2, 'avenue': 3, 'road': 4, 'ring': 5, 'hwy': 5}
+TIER_LIFT = 0.003                                                 # metres higher per class of road
+SIDEWALK_W = 2.4
+RANK = np.array([PRIO.get(r['kind'], 1) * 10000 + ri for ri, r in enumerate(R['roads'])])
+_sa, _sb, _shw, _sri = [], [], [], []
+for ri, r in enumerate(R['roads']):
+    P = np.array(r['pts'], np.float64)
+    okp = np.array([inside(p[0], p[2]) for p in P]); br = np.zeros(len(P), bool); br[r['bridge']] = True
+    good = okp[:-1] & okp[1:] & ~br[:-1] & ~br[1:]                # a bridge covers nothing below it
+    _sa.append(P[:-1][good]); _sb.append(P[1:][good]); _shw.append(np.full(int(good.sum()), float(r['hw']))); _sri.append(np.full(int(good.sum()), ri))
+SA, SB, SHW, SRI = np.concatenate(_sa), np.concatenate(_sb), np.concatenate(_shw), np.concatenate(_sri).astype(int)
+SRANK = RANK[SRI]
+SKIND = np.array([R['roads'][k]['kind'] for k in SRI])
+SMESH = SKIND != 'dirt'; STOWN = np.isin(SKIND, TOWN)
+SLO = np.minimum(SA[:, [0, 2]], SB[:, [0, 2]]) - SHW[:, None] - SIDEWALK_W - 1.0
+SHI = np.maximum(SA[:, [0, 2]], SB[:, [0, 2]]) + SHW[:, None] + SIDEWALK_W + 1.0
+del _sa, _sb, _shw, _sri
+def clearance(Q, sel, extra=0.0, block=48):
+    """For each point of Q (k x 3: x, y, z), metres to the edge of the nearest road surface picked by `sel` (a mask
+    over the segments) that is within 1.5 m of its height; negative on it. `extra` widens those surfaces."""
+    Q = np.asarray(Q, np.float64); out = np.full(len(Q), 1e9)
+    for s0 in range(0, len(Q), block):
+        q = Q[s0:s0 + block]
+        lo = q[:, [0, 2]].min(0); hi = q[:, [0, 2]].max(0)
+        c = np.nonzero(sel & (SHI[:, 0] >= lo[0]) & (SLO[:, 0] <= hi[0]) & (SHI[:, 1] >= lo[1]) & (SLO[:, 1] <= hi[1]))[0]
+        if len(c) == 0: continue
+        A = SA[c]; AB = SB[c] - A
+        L2 = np.maximum(AB[:, 0] ** 2 + AB[:, 2] ** 2, 1e-9)
+        dx = q[:, None, 0] - A[None, :, 0]; dz = q[:, None, 2] - A[None, :, 2]
+        t = np.clip((dx * AB[None, :, 0] + dz * AB[None, :, 2]) / L2, 0, 1)
+        ex = dx - AB[None, :, 0] * t; ez = dz - AB[None, :, 2] * t
+        d = np.sqrt(ex * ex + ez * ez) - SHW[c][None, :] - extra
+        d[np.abs(q[:, None, 1] - (A[None, :, 1] + AB[None, :, 1] * t)) > 1.5] = 1e9
+        out[s0:s0 + block] = d.min(1)
+    return out
+def min_runs(mask, n=3):
+    """The mask without runs of True shorter than n (no scraps of sidewalk)."""
+    out = mask.copy(); i = 0
+    while i < len(mask):
+        if mask[i]:
+            j = i
+            while j < len(mask) and mask[j]: j += 1
+            if j - i < n: out[i:j] = False
+            i = j
+        else: i += 1
+    return out
+SIDEWALK_OK = {}                                                  # (road index, side) -> mask over its points
+n_roads = 0; n_dropped = 0
 for ri, r in enumerate(R['roads']):
     if r['kind'] == 'dirt': continue
     P = np.array(r['pts'], np.float64)
     ok = np.array([inside(p[0], p[2]) for p in P])
     if ok.sum() < 2: continue
     n_roads += 1
-    hw = r['hw']; style = 5 if r['id'].startswith('san_lucero_') else STYLE[r['kind']]; lift = LIFT + (ri % 7) * 0.004     # a different hair of height per road: no flicker where they cross   # style 5: San Lucero's cobbled streets
+    hw = r['hw']; style = 5 if r['id'].startswith('san_lucero_') else STYLE[r['kind']]      # style 5: San Lucero's cobbled streets
+    lift = LIFT + PRIO.get(r['kind'], 1) * TIER_LIFT
     bridge = np.zeros(len(P), bool); bridge[r['bridge']] = True
     t = np.gradient(P[:, [0, 2]], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6)
     nrm = np.stack([-t[:, 1], t[:, 0]], 1)
     along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, [0, 2]], axis=0).T))])
     jd = np.array([junction_dist(p[0], p[2]) for p in P])
+    above = SMESH & (SRANK > RANK[ri]) & (SRI != ri)              # the roads that lie on top of this one
+    ACROSS = (-1.0, 0.0, 1.0)
+    # every vertex: how deep it lies under a road on top (metres in from that road's edge)
+    V = np.array([[P[i][0] + nrm[i][0] * o * hw, P[i][1], P[i][2] + nrm[i][1] * o * hw] for i in range(len(P)) for o in ACROSS])
+    depth = (-clearance(V, above)).reshape(len(P), len(ACROSS))
+    depth[bridge] = -1e9
     fade = np.clip((jd - (hw + 6.0)) / 6.0, 0, 1)                   # markings stop short of crossings
+    fade = np.minimum(fade, np.clip((-depth[:, 1] - 2.0) / 6.0, 0, 1))      # ...and before the road on top
+    push = np.clip(depth / 1.5, 0.0, 1.0)                           # drawn further back: 0 outside, 1 from 1.5 m in
     def surface_y(x, z, i):
-        return (P[i][1] + LIFT) if bridge[i] else (terrain_h(x, z) + lift)
+        return (P[i][1] + lift) if bridge[i] else (terrain_h(x, z) + lift)
     for run in runs_by_chunk(P, ok):
         rows = []
         for i in run:
-            pos, uv, col = [], [], []
-            for o in (-1.0, 0.0, 1.0):
+            pos, uv, col, uv2 = [], [], [], []
+            for j, o in enumerate(ACROSS):
                 x, z = P[i][0] + nrm[i][0] * o * hw, P[i][2] + nrm[i][1] * o * hw
                 pos.append((x, float(surface_y(x, z, i)), z)); uv.append((o, along[i])); col.append((style / 8.0, fade[i], hw / 10.0, min(float(jd[i]) / 40.0, 1.0)))   # alpha: metres to the nearest crossing / 40
-            rows.append((pos, uv, col))
-        add_strip('asphalt', rows)
-        if r['kind'] in TOWN:                                     # sidewalks with a curb, cut at crossings
-            okw = np.zeros(len(P), bool); okw[run] = jd[run] > hw + 5.0
-            for side in (-1.0, 1.0):
-                for sub in runs_by_chunk(P, okw):
-                    rows = []
-                    for i in sub:
-                        pos, uv, col = [], [], []
-                        for o, up in ((hw, 0.0), (hw, 0.16), (hw + 2.4, 0.16)):
-                            x, z = P[i][0] + nrm[i][0] * o * side, P[i][2] + nrm[i][1] * o * side
-                            y = float(surface_y(x, z, i)) + up
-                            pos.append((x, y, z)); uv.append((o * side, along[i])); col.append((1, 1, 1, 1))
-                        if side < 0: pos, uv, col = pos[::-1], uv[::-1], col[::-1]     # keep the faces up
-                        rows.append((pos, uv, col))
-                    add_strip('sidewalk', rows)
-log('roads', n_roads)
+                uv2.append((float(push[i][j]), 0.0))
+            rows.append((pos, uv, col, uv2))
+        under = depth[run] > 0.3                                     # wholly under the road on top: left out
+        keep = ~(under[:-1, :-1] & under[:-1, 1:] & under[1:, :-1] & under[1:, 1:])
+        n_dropped += int((~keep).sum())
+        add_strip('asphalt', rows, keep)
+    if r['kind'] in TOWN:                                         # sidewalks with a curb, cut at crossings and other roads
+        others = SRI != ri; higher_town = STOWN & (SRANK > RANK[ri])
+        for side in (-1.0, 1.0):
+            Q = np.array([[P[i][0] + nrm[i][0] * o * side, P[i][1], P[i][2] + nrm[i][1] * o * side] for i in range(len(P)) for o in (hw + 0.15, hw + SIDEWALK_W * 0.5, hw + SIDEWALK_W)])
+            free = (clearance(Q, others) > 0.2).reshape(len(P), 3).all(1) & (clearance(Q, higher_town, extra=SIDEWALK_W) > 0.05).reshape(len(P), 3).all(1)
+            okw = min_runs(ok & (jd > hw + 5.0) & free & ~bridge)
+            SIDEWALK_OK[(ri, side)] = okw
+            for sub in runs_by_chunk(P, okw):
+                rows = []
+                for i in sub:
+                    pos, uv, col = [], [], []
+                    for o, up in ((hw, 0.0), (hw, 0.16), (hw + SIDEWALK_W, 0.16)):
+                        x, z = P[i][0] + nrm[i][0] * o * side, P[i][2] + nrm[i][1] * o * side
+                        y = float(surface_y(x, z, i)) + up
+                        pos.append((x, y, z)); uv.append((o * side, along[i])); col.append((1, 1, 1, 1))
+                    if side < 0: pos, uv, col = pos[::-1], uv[::-1], col[::-1]     # keep the faces up
+                    rows.append((pos, uv, col))
+                add_strip('sidewalk', rows)
+log('roads', n_roads, 'quads left out under other roads', n_dropped)
 # rivers: a water ribbon at the river's surface
 for rv in D['rivers']:
     P = np.array(rv['pts'], np.float64); ok = np.array([inside(p[0], p[2]) for p in P])
@@ -268,7 +347,9 @@ for (mat, cx, cz), c in sorted(chunks.items()):
     nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
     nrm[nrm[:, 1] < 0] *= -1
     entry = dict(material=mat, chunk=[cx, cz], vertices=len(pos), indices=len(idx))
-    for name, arr in (('pos', pos), ('nrm', nrm.astype(np.float32)), ('uv', uv), ('col', col), ('idx', idx)):
+    arrays = [('pos', pos), ('nrm', nrm.astype(np.float32)), ('uv', uv), ('col', col), ('idx', idx)]
+    if mat == 'asphalt': arrays.insert(4, ('uv2', np.array(c['uv2'], np.float32)))
+    for name, arr in arrays:
         entry[name] = [len(blob), arr.nbytes]; blob += arr.tobytes()
     index.append(entry)
 open(os.path.join(OUT, 'meshes_a.bin'), 'wb').write(blob)
@@ -537,8 +618,9 @@ for ri, r in enumerate(R['roads']):
     for side in (-1.0, 1.0):
         # the sidewalk's middle line, for people to walk on
         cur = []
+        walk_ok = SIDEWALK_OK.get((ri, side), ok & (jd > hw + 5.0))       # where the sidewalk was laid
         for i in range(len(P)):
-            if ok[i] and jd[i] > hw + 5.0:
+            if walk_ok[i]:
                 x, z = P[i][0] + nrm[i][0] * side * (hw + 1.2), P[i][2] + nrm[i][1] * side * (hw + 1.2)
                 cur.append([round(float(x), 2), round(float(terrain_h(x, z)) + LIFT + 0.17, 2), round(float(z), 2)])
             elif len(cur) > 3: walkways.append(cur[::2]); cur = []

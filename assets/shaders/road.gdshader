@@ -4,7 +4,8 @@ shader_type spatial;
 //   COLOR.r * 8 = style (0 street, 1 town street with a faint centre dash, 2 road: dashed yellow centre and
 //   white edges, 3 avenue: double yellow and lane dashes, 4 highway: double yellow, lane dashes and edges,
 //   5 cobblestone street), COLOR.g = 1 away from crossings (lines fade out near them), COLOR.b * 10 = half
-//   width, COLOR.a * 40 = metres to the nearest crossing; UV.x = -1..1 across the road, UV.y = metres along it.
+//   width, COLOR.a * 40 = metres to the nearest crossing; UV.x = -1..1 across the road, UV.y = metres along it;
+//   UV2.x = 0..1 where it runs under a road of a higher class (drawn further back there, see vertex()).
 // Town streets get zebra crossings at the corners, tyre tracks worn into the lanes, and avenues a green bike
 // lane on each side (the look of the "City Road Layout Mockup" by 99.Miles, CC BY, whose textures these are).
 
@@ -26,6 +27,7 @@ uniform float cobble_scale = 0.62;
 uniform vec3 white_paint : source_color = vec3(0.88, 0.88, 0.85);
 uniform vec3 yellow_paint : source_color = vec3(0.92, 0.7, 0.16);
 uniform float asphalt_tint = 0.9;
+uniform float under_push = 0.03;          // a road under another: drawn this fraction of the distance further back
 
 varying vec3 world_pos;
 varying vec4 data;
@@ -35,6 +37,10 @@ void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	data = COLOR;
 	road_uv = UV;
+	// where this road lies under another one (UV2.x > 0), it is drawn a little further from the camera, so the
+	// road on top always wins (no flicker, no triangles of one cut into the other); the ground the car drives on
+	// is not moved
+	VERTEX -= transpose(mat3(MODEL_MATRIX)) * (CAMERA_POSITION_WORLD - world_pos) * (UV2.x * under_push);
 }
 
 float line(float x, float centre, float half_width) {

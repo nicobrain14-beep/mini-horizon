@@ -10,6 +10,9 @@ extends Node3D
 ## Shadows: the detailed buildings do not cast them (that was most of the cost: every material of every model,
 ## again for each shadow split). Instead each chunk has one invisible mesh of boxes, one per building, that only
 ## casts shadows: one draw call per chunk and split.
+## Windows that are only holes in a model's walls (one would see the inside of the wall at the back) get glass
+## panes (assets/models/buildings/glass.json, from tools/buildings/find_windows.py): all the panes of a chunk
+## are one mesh with one glass material, so they cost one draw call per chunk.
 
 @export var view_distance: float = 500.0       ## houses fade out beyond this (fog hides the edge)
 @export var tall_view_distance: float = 1100.0  ## towers, churches and other tall buildings stay longer (the skyline)
@@ -22,9 +25,17 @@ extends Node3D
 @export var prop_chunk_size: float = 300.0     ## street props: bigger groups (they are many and small, fewer draw calls)
 @export var shadow_box_height: float = 0.92    ## shadow boxes a bit lower than the roof ridge (gabled roofs)
 @export var shadow_view_distance: float = 320.0
+@export_group("Windows")
+@export var glass_color: Color = Color(0.05, 0.065, 0.08)       ## the glass, a little brighter or darker per window
+@export var curtain_color: Color = Color(0.42, 0.37, 0.3)       ## some windows have a curtain behind the glass
+@export_range(0.0, 1.0) var curtain_chance: float = 0.3
+
+const GLASS_PATH := "res://assets/models/buildings/glass.json"
+const GLASS_SHADER := preload("res://assets/shaders/window_glass.gdshader")
 
 var _meshes: Dictionary = {}                  # model index -> Mesh
 var _shapes: Dictionary = {}                  # model index -> ConcavePolygonShape3D (the building's real shape)
+var _glass_material: ShaderMaterial
 
 
 func build(models: Array, buildings: Array, props: Array) -> void:
@@ -40,6 +51,8 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 		(groups[key] as Array).append(e)
 	var bodies: Dictionary = {}               # Vector2i chunk -> StaticBody3D
 	var boxes: Dictionary = {}                # Vector2i chunk -> Array of Vector3 (shadow boxes' corners)
+	var panes := _load_panes()                # model path -> Array of panes (4 corners each, model space)
+	var glass: Dictionary = {}                # Vector3i(chunk x, chunk z, tall) -> Array of Vector3 (4 per pane)
 	for key: Vector3i in groups:
 		var m: Dictionary = models[key.x]
 		var mesh := _mesh(key.x, m["path"])
@@ -62,12 +75,21 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 		var body: StaticBody3D = bodies[ck]
 		var mn: Array = m["min"]
 		var mx: Array = m["max"]
+		var model_panes: Array = panes.get(String(m["path"]), [])
+		var glass_key := Vector3i(ck.x, ck.y, 1 if float(mx[1]) - float(mn[1]) > tall_height else 0)
 		for i in list.size():
 			var e: Array = list[i]
 			var sc := float(e[5])
 			var basis := Basis(Vector3.UP, float(e[4]))
 			var origin := Vector3(float(e[1]), float(e[2]), float(e[3]))
 			mm.set_instance_transform(i, Transform3D(basis.scaled_local(Vector3.ONE * sc), origin))
+			if not model_panes.is_empty() and not is_prop:
+				var xf := Transform3D(basis.scaled_local(Vector3.ONE * sc), origin)
+				if not glass.has(glass_key):
+					glass[glass_key] = []
+				for pane: Array in model_panes:
+					for c: Array in pane:
+						(glass[glass_key] as Array).append(xf * Vector3(float(c[0]), float(c[1]), float(c[2])))
 			var shape := CollisionShape3D.new()
 			if kit in ["prop_clutter", "prop_pot", "prop_shrub", "prop_works", "prop_chair"]:
 				shape.free()                                    # small things: the car just drives through
@@ -116,6 +138,72 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 		add_child(mmi)
 	for ck: Vector2i in boxes:
 		add_child(_shadow_boxes(PackedVector3Array(boxes[ck]), ck))
+	for gk: Vector3i in glass:
+		add_child(_glass_panes(PackedVector3Array(glass[gk]), gk))
+
+
+func _load_panes() -> Dictionary:
+	if not FileAccess.file_exists(GLASS_PATH):
+		return {}
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(GLASS_PATH))
+	return (data as Dictionary).get("panes", {}) if data is Dictionary else {}
+
+
+## One mesh of window panes (4 corners each: bottom left, bottom right, top right, top left, seen from outside),
+## seen as far as the buildings they belong to (gk.z = 1: tall buildings).
+func _glass_panes(corners: PackedVector3Array, gk: Vector3i) -> MeshInstance3D:
+	var n := corners.size()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var sizes := PackedVector2Array()
+	var idx := PackedInt32Array()
+	normals.resize(n)
+	colors.resize(n)
+	uvs.resize(n)
+	sizes.resize(n)
+	for q in n / 4:
+		var o := q * 4
+		var nrm := (corners[o + 1] - corners[o]).cross(corners[o + 3] - corners[o]).normalized()
+		var size := Vector2(corners[o].distance_to(corners[o + 1]), corners[o].distance_to(corners[o + 3]))
+		var h := absf(sin(corners[o].dot(Vector3(12.9898, 78.233, 37.719))) * 43758.5453)
+		var r1 := h - floorf(h)
+		var r2 := fposmod(h * 7.31, 1.0)
+		var tint := glass_color * lerpf(0.7, 1.35, r1)
+		if r2 < curtain_chance:
+			tint = glass_color.lerp(curtain_color, lerpf(0.35, 0.7, r1))
+		tint.a = 1.0
+		for k in 4:
+			normals[o + k] = nrm
+			colors[o + k] = tint
+			sizes[o + k] = size
+		uvs[o] = Vector2(0, 0)
+		uvs[o + 1] = Vector2(1, 0)
+		uvs[o + 2] = Vector2(1, 1)
+		uvs[o + 3] = Vector2(0, 1)
+		idx.append_array([o, o + 2, o + 1, o, o + 3, o + 2])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = corners
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = sizes
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	if _glass_material == null:
+		_glass_material = ShaderMaterial.new()
+		_glass_material.shader = GLASS_SHADER
+	mesh.surface_set_material(0, _glass_material)
+	var mi := MeshInstance3D.new()
+	mi.name = "Windows_%d_%d%s" % [gk.x, gk.y, "_tall" if gk.z == 1 else ""]
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = tall_view_distance if gk.z == 1 else view_distance
+	mi.visibility_range_end_margin = 60.0
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	return mi
 
 
 ## One mesh of closed boxes (8 corners per building, in order: bit 0 = x, bit 1 = y, bit 2 = z) that only casts shadows.

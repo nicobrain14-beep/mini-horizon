@@ -147,6 +147,8 @@ func _build_meshes() -> void:
 		arrays[Mesh.ARRAY_NORMAL] = _vec3s(_floats(blob, e["nrm"]))
 		arrays[Mesh.ARRAY_TEX_UV] = _vec2s(_floats(blob, e["uv"]))
 		arrays[Mesh.ARRAY_COLOR] = _colors(_floats(blob, e["col"]))
+		if e.has("uv2"):                                        # asphalt: how much further back to draw it (under another road)
+			arrays[Mesh.ARRAY_TEX_UV2] = _vec2s(_floats(blob, e["uv2"]))
 		arrays[Mesh.ARRAY_INDEX] = blob.slice(e["idx"][0], e["idx"][0] + e["idx"][1]).to_int32_array()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(0, mats[kind])

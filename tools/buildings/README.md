@@ -17,3 +17,10 @@ stall, market_hall, hacienda); `tools/world/build_godot_world.py` los acomoda en
    no cambia nada. También quita los modelos que son bloques lisos sin puertas ni ventanas.
 7. `pot_textures.py`: texturas de todos los modelos a lados en potencia de 2 (64 a 1024), como pide la skill
    `3d-modeling`, para que la compresión VRAM y los mipmaps funcionen mejor en la Mac.
+8. `find_windows.py`: ventanas que en el modelo son solo un hueco en la pared (por dentro se veía la pared blanca
+   de atrás). Encuentra cada hueco del tamaño de una ventana y guarda un vidrio para él en `glass.json`; el juego
+   (`scripts/world/town_models.gd`) dibuja todos los vidrios de un pedazo como una sola malla con el shader
+   `assets/shaders/window_glass.gdshader` (marco pintado, travesaño, reflejo del cielo, algunas con cortina).
+   Los puestos del mercado, el kiosco y el mercado techado no se tocan (son estructuras abiertas).
+9. `opaque_glass.py`: el vidrio casi transparente de algunos modelos (se veía el interior vacío) pasa a ser vidrio
+   oscuro y liso, sin transparencia (además es más barato de dibujar).
