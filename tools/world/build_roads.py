@@ -13,6 +13,7 @@ height_roads.bin (float32, carved terrain).
 """
 import heapq, json, math, os, time
 import numpy as np
+from scipy.spatial import cKDTree
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W = os.path.join(ROOT, 'assets', 'world')
@@ -144,21 +145,47 @@ def add_route(rid, kind, way, name=''):
         if ej: pieces[k_][-1] = snap_to(pieces[k_][-1])
     made = []
     for k, pts in enumerate(pieces):
-        stride, passes = KIND[kind][2], KIND[kind][3]
-        sm = chaikin(np.array(pts[::stride] + ([pts[-1]] if (len(pts) - 1) % stride else [])), passes)
-        if len(sm) > 12:                                         # a moving average removes the grid zigzag
-            k_ = 9; pad = np.vstack([np.repeat(sm[:1], k_, 0), sm, np.repeat(sm[-1:], k_, 0)])
-            ker = np.ones(2 * k_ + 1) / (2 * k_ + 1)
-            sm = np.column_stack([np.convolve(pad[:, 0], ker, 'same'), np.convolve(pad[:, 1], ker, 'same')])[k_:-k_]
-            sm[0], sm[-1] = pts[0], pts[-1]
-        rs = resample(sm, 4.0)
-        if len(rs) > 30 and kind not in ('street', 'calle'):     # second pass at 4 m: irons out the small grid zigzags
-            k_ = 12 if kind in ('road', 'dirt') else 18
-            pad = np.vstack([np.repeat(rs[:1], k_, 0), rs, np.repeat(rs[-1:], k_, 0)]); ker = np.ones(2 * k_ + 1) / (2 * k_ + 1)
-            sm2 = np.column_stack([np.convolve(pad[:, 0], ker, 'same'), np.convolve(pad[:, 1], ker, 'same')])[k_:-k_]
-            sm2[0], sm2[-1] = rs[0], rs[-1]; rs = resample(sm2, 4.0)
+        rs = smooth_in_corridor(np.array(pts, float), *CORRIDOR[kind], hw=KIND[kind][0])
         r = dict(id=rid if k == 0 else f'{rid}_{k}', kind=kind, name=name, pts2=rs); roads.append(r); made.append(r)
     return made
+
+# how far (m) a smoothed route may move away from its A* path, and how much it is smoothed (iterations)
+CORRIDOR = {'hwy': (22.0, 700), 'ring': (20.0, 600), 'avenue': (12.0, 300), 'road': (11.0, 300), 'dirt': (8.0, 220)}
+def smooth_in_corridor(pts, corridor, iters, hw=5.0):
+    """Smooths a grid route without leaving a corridor around it. The A* route climbs slopes in switchbacks; a
+    plain moving average cut straight across them, so the road went straight up the hill (a wall). Here every
+    point may move at most `corridor` metres from where A* put it: zigzags of the grid go, hairpins stay.
+    - Loops that do not climb (a route that goes out to a waypoint and comes back the same way) are cut off.
+    - The two legs of each hairpin are pushed apart until there are `2 hw + 10` m between their centres (on the
+      16 m grid they could run side by side, one several metres above the other, with a wall between them)."""
+    minsep = 2 * hw + 10.0
+    def loops(p):
+        pairs = cKDTree(p).query_pairs(minsep, output_type='ndarray')
+        if not len(pairs): return pairs, pairs
+        pairs = pairs[np.abs(pairs[:, 0] - pairs[:, 1]) * 4.0 > 1.7 * minsep]          # not the turn itself
+        hp = sample(p[pairs[:, 0], 0], p[pairs[:, 0], 1], h) - sample(p[pairs[:, 1], 0], p[pairs[:, 1], 1], h)
+        climbs = np.abs(hp) > 0.04 * np.abs(pairs[:, 0] - pairs[:, 1]) * 4.0
+        return pairs[~climbs], pairs[climbs]
+    o = resample(pts, 4.0)
+    for _ in range(50):                                                                   # cut the loops that do not climb
+        flat, _ = loops(o)
+        if not len(flat): break
+        a, b = np.sort(flat[np.argmax(np.abs(flat[:, 0] - flat[:, 1]))])
+        o = resample(np.vstack([o[:a + 1], o[b:]]), 4.0)
+    p = o.copy()
+    for _ in range(iters):
+        p[1:-1] += 0.5 * (0.5 * (p[:-2] + p[2:]) - p[1:-1])
+        d = p - o; L = np.hypot(d[:, 0], d[:, 1])
+        p = o + d * np.minimum(1.0, corridor / np.maximum(L, 1e-9))[:, None]
+    for _ in range(80):                                                                   # hairpins: legs apart
+        _, pairs = loops(p)
+        if not len(pairs): break
+        a, b = pairs[:, 0], pairs[:, 1]; v = p[a] - p[b]; L = np.maximum(np.hypot(v[:, 0], v[:, 1]), 1e-6)
+        u = v / L[:, None] * ((minsep - L) * 0.3)[:, None]
+        disp = np.zeros_like(p); np.add.at(disp, a, u); np.add.at(disp, b, -u); disp[0] = disp[-1] = 0
+        p += disp
+        p[1:-1] += 0.5 * (0.5 * (p[:-2] + p[2:]) - p[1:-1])
+    return resample(p, 4.0)
 
 PL = {p['id']: (p['x'], p['z']) for p in D['places']}
 CITIES = D['cities']
@@ -492,6 +519,10 @@ for ri, r in enumerate(roads):
         if b is None or b[0] < 8.0: continue
         n_ = max(int(b[0] // 4.0), 1)
         ext = np.array([(x + (b[1] - x) * t / n_, z + (b[2] - z) * t / n_) for t in range(1, n_ + 1)])
+        # only where the straight joint can be driven: not down a cliff (it made walls) and not through water
+        hh = sample(np.r_[x, ext[:, 0]], np.r_[z, ext[:, 1]], h)
+        if abs(hh[-1] - hh[0]) > 0.14 * b[0] or np.abs(np.diff(hh)).max() > 4.0 * 0.3 or (sample(ext[:, 0], ext[:, 1], WATERF) > 0.2).any():
+            continue
         P = np.vstack([P, ext]) if end else np.vstack([ext[::-1], P])
         fixed += 1
     r['pts2'] = P
@@ -511,41 +542,144 @@ def pin_get(x, z):
     return best
 order = ['hwy', 'ring', 'avenue', 'road', 'calle', 'street', 'dirt']
 roads.sort(key=lambda r: order.index(r['kind']))
-for r in roads:
-    pts = r['pts2']; hw, grade = KIND[r['kind']][0], KIND[r['kind']][1]
-    hs = np.maximum(sample(pts[:, 0], pts[:, 1], h), 1.5)
-    pinned = np.array([pin_get(x, z) if True else None for x, z in pts], dtype=object)
-    pmask = np.array([v is not None for v in pinned]); pv = np.array([v if v is not None else 0 for v in pinned], float)
-    k = 5
-    for _ in range(30):
-        pad = np.concatenate([np.full(k, hs[0]), hs, np.full(k, hs[-1])])
-        hs = np.convolve(pad, np.ones(2 * k + 1) / (2 * k + 1), 'same')[k:-k]
-        hs[pmask] = pv[pmask]
+# The steepest grade each kind of road has on the ground. A town street may not sit in a cutting or on a bank
+# deeper than STREET_CUT (houses line it): where it would, the street ends instead of climbing the hill as a wall.
+GRADE = {'hwy': 0.06, 'ring': 0.06, 'avenue': 0.08, 'road': 0.10, 'calle': 0.14, 'street': 0.18, 'dirt': 0.16}
+# where the land itself climbs faster along the route (a road up a mountain), the road may climb up to this, so it
+# does not end up in a trench a hundred metres deep
+GRADE_MAX = {'hwy': 0.10, 'ring': 0.12, 'avenue': 0.12, 'road': 0.15, 'calle': 0.16, 'street': 0.20, 'dirt': 0.24}
+STREET_CUT = 3.5
+STREET_MIN = 40.0                                        # shorter street pieces are dropped (m)
+RIVER = (dist_r < 4).astype(np.float32)
+LAKEF = C['lake'].astype(np.float32)
+
+
+def lipschitz(v, seg, g, upper):
+    """The profile nearest v that never climbs faster than g: upper=True is the highest one under v (it cuts the
+    crests), upper=False the lowest one over v (it fills the dips). +-inf in v means no limit there."""
+    v = [float(a) for a in v]; s = [float(a) for a in np.broadcast_to(g, np.shape(seg)) * seg]    # g: per segment
+    if upper:
+        for i in range(1, len(v)): v[i] = min(v[i], v[i - 1] + s[i - 1])
+        for i in range(len(v) - 2, -1, -1): v[i] = min(v[i], v[i + 1] + s[i])
+    else:
+        for i in range(1, len(v)): v[i] = max(v[i], v[i - 1] - s[i - 1])
+        for i in range(len(v) - 2, -1, -1): v[i] = max(v[i], v[i + 1] - s[i])
+    return np.array(v)
+
+
+def soften(v, k=2):
+    pad = np.concatenate([np.full(k, v[0]), v, np.full(k, v[-1])])
+    return np.convolve(pad, np.ones(2 * k + 1) / (2 * k + 1), 'same')[k:-k]
+
+
+def profile(pts, kind):
+    """Heights along a road: as close to the ground as the grade allows, half cutting and half filling (the
+    average of the cut-only and fill-only profiles stays within the grade). Crossings with roads done before are
+    pinned to their heights, with ramps at 1.5x the grade; bridges stay 4 m over the river with ramps up to them."""
+    t = np.maximum(sample(pts[:, 0], pts[:, 1], h), 1.5)
+    ts = soften(t)                                       # bumps shorter than ~20 m are not the road's business
     seg = np.maximum(np.hypot(*np.diff(pts, axis=0).T), 0.1)
-    for _ in range(3):
-        for i in range(1, len(hs)): hs[i] = np.clip(hs[i], hs[i - 1] - grade * seg[i - 1], hs[i - 1] + grade * seg[i - 1])
-        for i in range(len(hs) - 2, -1, -1): hs[i] = np.clip(hs[i], hs[i + 1] - grade * seg[i], hs[i + 1] + grade * seg[i])
-        hs[pmask] = pv[pmask]
-    over_river = sample(pts[:, 0], pts[:, 1], (dist_r < 4).astype(np.float32)) > 0.3   # bridges: keep the deck above the water
-    hs = np.where(over_river, np.maximum(hs, sample(pts[:, 0], pts[:, 1], h) + 4.0), hs)
-    for (x, z), y in zip(pts, hs):
+    # the grade the land needs along the route (over ~160 m, widened by ~240 m), between the kind's usual and maximum
+    big = soften(t, 20) if len(t) > 45 else ts
+    need = np.abs(np.diff(big)) / seg
+    need = np.array([need[max(i - 30, 0):i + 30].max() for i in range(len(need))]) if len(need) else need
+    g = np.clip(need * 1.15, GRADE[kind], GRADE_MAX[kind])
+    prof = 0.5 * (lipschitz(ts, seg, g, True) + lipschitz(ts, seg, g, False))
+    river = sample(pts[:, 0], pts[:, 1], RIVER) > 0.3
+    wet = sample(pts[:, 0], pts[:, 1], WATERF) > 0.3
+    br = river | wet                                     # over water the road is a deck, never a dam in the water
+    if br.any():
+        lake = sample(pts[:, 0], pts[:, 1], LAKEF) > 0.3
+        deck = np.where(river, t + 4.0, np.where(lake, D['lake']['level'] + 1.2, 1.2))
+        prof = np.maximum(prof, lipschitz(np.where(br, deck, -np.inf), seg, g, False))
+    pinned = [pin_get(x, z) for x, z in pts]
+    pmask = np.array([v is not None for v in pinned])
+    lo = hi = clash = None
+    if pmask.any():
+        pv = np.array([v if v is not None else 0.0 for v in pinned])
+        g2 = np.maximum(g, 0.08) * 1.5
+        hi = lipschitz(np.where(pmask, pv, np.inf), seg, g2, True)
+        lo = lipschitz(np.where(pmask, pv, -np.inf), seg, g2, False)
+        clash = lo > hi                                  # two crossings too close for their heights: meet halfway
+        prof = np.where(clash, 0.5 * (lo + hi), np.clip(prof, lo, hi))
+    prof = soften(prof)                                  # crests and dips round off over ~20 m
+    if pmask.any():
+        prof = np.where(clash, prof, np.clip(prof, lo, hi))
+    return prof, t, br
+
+
+def finish(r, prof, br):
+    pts = r['pts2']
+    for (x, z), y in zip(pts, prof):
         PIN.setdefault(pin_key(x, z), []).append((x, z, float(y)))
-    r['pts'] = np.round(np.column_stack([pts[:, 0], hs, pts[:, 1]]), 2)
-    r['hw'] = hw; r['bridge'] = over_river
-log('profiles')
+    r['pts'] = np.round(np.column_stack([pts[:, 0], prof, pts[:, 1]]), 2)
+    r['hw'] = KIND[r['kind']][0]; r['bridge'] = br
+    done.append(r)
+
+
+done = []; cut_streets = 0; dropped_m = 0.0; deep = []
+for r in roads:
+    pts = r['pts2']
+    if len(pts) < 2: continue
+    prof, t, br = profile(pts, r['kind'])
+    if r['kind'] in ('street', 'calle'):
+        bad = np.abs(prof - t) > STREET_CUT
+        if bad.any():
+            cut_streets += 1; dropped_m += 4.0 * float(bad.sum())
+            runs, cur = [], []
+            for i, b in enumerate(bad):
+                if not b: cur.append(i)
+                elif cur: runs.append(cur); cur = []
+            if cur: runs.append(cur)
+            n = 0
+            for run in runs:
+                if len(run) * 4.0 < STREET_MIN: continue
+                piece = dict(r, id=r['id'] if n == 0 else f"{r['id']}s{n}", pts2=pts[run])
+                pp, _, pb = profile(piece['pts2'], r['kind'])
+                finish(piece, pp, pb); n += 1
+            continue
+    if r['kind'] not in ('street', 'calle') and np.abs(prof - t)[~br].max(initial=0) > 25.0:
+        deep.append((r['id'], round(float(np.abs(prof - t)[~br].max()), 1)))
+    finish(r, prof, br)
+roads[:] = done
+if deep: log('roads with cuttings or banks over 25 m:', deep)
+# where a road passes over another one (or over itself, in a climbing loop) with no junction there, the upper one is
+# a bridge: its deck keeps its height and the ground is cut for the lower one only (before, the two heights fought
+# over the same ground and made a wall across both roads)
+_pt = np.vstack([np.column_stack([r['pts'][:, [0, 2]], np.full(len(r['pts']), k), np.arange(len(r['pts']))]) for k, r in enumerate(roads)])
+_pairs = cKDTree(_pt[:, :2]).query_pairs(2 * max(v[0] for v in KIND.values()) + 2.0, output_type='ndarray')
+over = 0
+for a, b in _pairs:
+    ra, ia, rb, ib = int(_pt[a, 2]), int(_pt[a, 3]), int(_pt[b, 2]), int(_pt[b, 3])
+    if ra == rb and abs(ia - ib) * 4.0 < 60.0: continue
+    A_, B_ = roads[ra], roads[rb]
+    if math.hypot(*(_pt[a, :2] - _pt[b, :2])) > A_['hw'] + B_['hw'] + 2.0: continue
+    dy = A_['pts'][ia][1] - B_['pts'][ib][1]
+    if abs(dy) < 4.0: continue
+    up, iu = (A_, ia) if dy > 0 else (B_, ib)
+    up['bridge'][max(iu - 3, 0):iu + 4] = True; over += 1
+log('overpasses (upper road made a bridge):', over, 'points')
+log('profiles; streets cut where they would climb as a wall:', cut_streets, 'streets, %.1f km dropped' % (dropped_m / 1000))
+# the ground follows the roads: cuttings and embankments as wide as they are deep (about 32 degrees), so a road
+# that runs through a hill has sloped sides instead of walls, and a road on a bank has a slope down to the field
 best_d = np.full(h.shape, 1e9, np.float32); best_h = np.zeros_like(h)
 for r in roads:
-    hw = r['hw']; R = hw + 18
-    for (x, y, z), br in zip(r['pts'][::2], r['bridge'][::2]):
-        if br: continue
-        i0, i1 = max(int((z - R + SIZE / 2) / CELL), 0), min(int((z + R + SIZE / 2) / CELL) + 1, N - 1)
-        j0, j1 = max(int((x - R + SIZE / 2) / CELL), 0), min(int((x + R + SIZE / 2) / CELL) + 1, N - 1)
+    hw = r['hw']; R = hw + 46; P = r['pts']; B = r['bridge']
+    for i in range(len(P) - 1):
+        if B[i] and B[i + 1]: continue
+        (x0, y0, z0), (x1, y1, z1) = P[i], P[i + 1]
+        i0, i1 = max(int((min(z0, z1) - R + SIZE / 2) / CELL), 0), min(int((max(z0, z1) + R + SIZE / 2) / CELL) + 1, N - 1)
+        j0, j1 = max(int((min(x0, x1) - R + SIZE / 2) / CELL), 0), min(int((max(x0, x1) + R + SIZE / 2) / CELL) + 1, N - 1)
         if i0 > i1 or j0 > j1: continue
-        sub = (slice(i0, i1 + 1), slice(j0, j1 + 1)); d = np.hypot(X[sub] - x, Z[sub] - z) - hw
-        b = d < best_d[sub]; best_d[sub] = np.where(b, d, best_d[sub]); best_h[sub] = np.where(b, y, best_h[sub])
-w = 1 - np.clip((best_d - 1.0) / 16.0, 0, 1) ** 2 * (3 - 2 * np.clip((best_d - 1.0) / 16.0, 0, 1))
-w = np.where(best_d > 17, 0, w)
-h2 = h + (best_h - 0.15 - h) * w * (~water)
+        sub = (slice(i0, i1 + 1), slice(j0, j1 + 1)); vx, vz = x1 - x0, z1 - z0; L2 = max(vx * vx + vz * vz, 1e-6)
+        tt = np.clip(((X[sub] - x0) * vx + (Z[sub] - z0) * vz) / L2, 0, 1)
+        d = np.hypot(X[sub] - (x0 + tt * vx), Z[sub] - (z0 + tt * vz)) - hw
+        b = d < best_d[sub]; best_d[sub] = np.where(b, d, best_d[sub]); best_h[sub] = np.where(b, y0 + tt * (y1 - y0), best_h[sub])
+delta = best_h - 0.15 - h
+band = np.clip(5.0 + 1.6 * np.abs(delta), 8.0, 45.0)
+x_ = np.clip((best_d - 1.0) / band, 0, 1)
+w = 1 - x_ ** 2 * (3 - 2 * x_)
+h2 = h + delta * w * (~water | (best_d < 1.5))         # under the road itself even at the water's edge
 h2.astype('<f4').tofile(os.path.join(W, 'height_roads.bin'))
 log('carved')
 

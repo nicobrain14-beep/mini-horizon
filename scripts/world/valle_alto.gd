@@ -48,6 +48,7 @@ func _ready() -> void:
 	_build_terrain()
 	_build_meshes()
 	_build_town()
+	_build_vegetation()
 	_build_setpieces()
 	_build_sea()
 	_spawn_player()
@@ -256,6 +257,18 @@ func _build_town() -> void:
 	town.name = "Town"
 	add_child(town)
 	town.build(info.get("models", []), info.get("buildings", []), info.get("props", []))
+
+
+## Trees, palms, cacti, magueys and bushes by biome (WorldVegetation: full models near, impostors far, wind).
+func _build_vegetation() -> void:
+	var v: Dictionary = info.get("vegetation", {})
+	if v.is_empty() or not FileAccess.file_exists(DIR + String(v["file"])):
+		return
+	var veg := WorldVegetation.new()
+	veg.name = "Vegetation"
+	veg.target_path = NodePath("../Car")
+	add_child(veg)
+	veg.build(String(v["library"]), DIR + String(v["file"]))
 
 
 ## Whole city blocks placed as they are (tools/world/setpieces.json); the ground under them is already flat.

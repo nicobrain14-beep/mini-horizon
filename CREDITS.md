@@ -167,3 +167,18 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "modern tower office apartment house home" por ziguratarchitecturestudio — https://sketchfab.com/3d-models/efbb749fb03e4fb39354c6a3895d89d7
 - "residental tower office  apartment building" por ziguratarchitecturestudio — https://sketchfab.com/3d-models/1fc97eaa61664237b20b7b32dbb3a059
 <!-- /buildings -->
+
+## Árboles y plantas (Sketchfab, CC BY 4.0)
+Preparados con tools/vegetation/prep_plant.py (escala real, menos triángulos, texturas más chicas, imagen lejana);
+algunos recoloreados en el juego (maguey, abeto). Licencia: https://creativecommons.org/licenses/by/4.0/
+- "Pine Tree [Game-ready]" de Oskar "K1TT3N" Adamczyk — https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478 (en el juego: pine)
+- "Low-Poly Game-Ready Spruce Tree" de Dark_Knife15 — https://sketchfab.com/3d-models/low-poly-game-ready-spruce-tree-ef06bbc949b64e81a5016e18d3263416 (en el juego: spruce)
+- "Realistic Tree" de PropShop (syedabbas0815) — https://sketchfab.com/3d-models/realistic-tree-07844825706d4d86bd36302ece765ee8 (en el juego: broadleaf)
+- "Realistic HD Common fig tree (21/30)" de PlantCatalog — https://sketchfab.com/3d-models/realistic-hd-common-fig-tree-2130-06e6138cbbf145479399c100f448890f (en el juego: fig)
+- "Realistic Palm Tree 4 Free" de Next Spring — https://sketchfab.com/3d-models/realistic-palm-tree-4-free-917c18d6b2d04d33950dea6e20bc074f (en el juego: palm_coco)
+- "Mexican Palm Tree" de OONiel — https://sketchfab.com/3d-models/mexican-palm-tree-ce5808b73d6740e59c3fbe5422193c18 (en el juego: palm_fan)
+- "MAGUEY" de manuelgutierrezabreu — https://sketchfab.com/3d-models/maguey-399736e6a96b4129ac3c40c9155e1154 (en el juego: maguey)
+- "Realistic HD Joshua tree (16/30)" de PlantCatalog — https://sketchfab.com/3d-models/realistic-hd-joshua-tree-1630-dfc4e44979254dc8853f06e06bc8f24a (en el juego: yucca_tall)
+- "Realistic HD Beaked yucca (26/30)" de PlantCatalog — https://sketchfab.com/3d-models/realistic-hd-beaked-yucca-2630-091ee06326c24326acc65344ad4dd4cf (en el juego: yucca)
+- "Realistic HD Saguaro cactus (16/30)" de PlantCatalog — https://sketchfab.com/3d-models/realistic-hd-saguaro-cactus-1630-5b3c008df0bb4410b1596b5483605a8b (en el juego: cactus_column)
+- "Bush" de KarlDufresne — https://sketchfab.com/3d-models/bush-7948b8511df14cf393c081bb24eac833 (en el juego: bush)

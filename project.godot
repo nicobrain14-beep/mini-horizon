@@ -46,3 +46,14 @@ textures/vram_compression/import_etc2_astc=true
 textures/default_filters/anisotropic_filtering_level=3
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+
+[shader_globals]
+
+veg_camera={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+veg_wind={
+"type": "vec4",
+"value": Vector4(1, 0.4, 1, 1)
+}

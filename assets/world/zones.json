@@ -206,9 +206,9 @@
    "id": "ciudad_0",
    "name": "Centro",
    "kind": "colonia",
-   "x": 1832.0,
+   "x": 1793.0,
    "z": 277.3,
-   "area_km2": 0.14,
+   "area_km2": 0.18,
    "parent": "Ciudad Alta"
   },
   {
@@ -216,9 +216,9 @@
    "id": "ciudad_1",
    "name": "El Malecón",
    "kind": "colonia",
-   "x": 1121.1,
-   "z": 402.3,
-   "area_km2": 0.17,
+   "x": 1496.1,
+   "z": -144.5,
+   "area_km2": 0.13,
    "parent": "Ciudad Alta"
   },
   {
@@ -226,9 +226,9 @@
    "id": "ciudad_2",
    "name": "La Aduana",
    "kind": "colonia",
-   "x": 1589.8,
-   "z": 589.8,
-   "area_km2": 0.16,
+   "x": 1847.7,
+   "z": 1418.0,
+   "area_km2": 0.12,
    "parent": "Ciudad Alta"
   },
   {
@@ -236,9 +236,9 @@
    "id": "ciudad_3",
    "name": "Las Gaviotas",
    "kind": "colonia",
-   "x": 2636.7,
-   "z": -386.7,
-   "area_km2": 0.16,
+   "x": 2933.6,
+   "z": -347.7,
+   "area_km2": 0.18,
    "parent": "Ciudad Alta"
   },
   {
@@ -246,9 +246,9 @@
    "id": "ciudad_4",
    "name": "Colonia del Faro",
    "kind": "colonia",
-   "x": 1644.5,
-   "z": -464.8,
-   "area_km2": 0.15,
+   "x": 1113.3,
+   "z": 785.2,
+   "area_km2": 0.17,
    "parent": "Ciudad Alta"
   },
   {
@@ -256,9 +256,9 @@
    "id": "ciudad_5",
    "name": "Lomas Altas",
    "kind": "colonia",
-   "x": 1652.3,
-   "z": 1160.2,
-   "area_km2": 0.14,
+   "x": 2863.3,
+   "z": -675.8,
+   "area_km2": 0.16,
    "parent": "Ciudad Alta"
   },
   {
@@ -266,9 +266,9 @@
    "id": "ciudad_6",
    "name": "San Telmo",
    "kind": "colonia",
-   "x": 894.5,
-   "z": 160.2,
-   "area_km2": 0.11,
+   "x": 2097.7,
+   "z": 1191.4,
+   "area_km2": 0.15,
    "parent": "Ciudad Alta"
   },
   {
@@ -276,9 +276,9 @@
    "id": "ciudad_7",
    "name": "Los Arcos",
    "kind": "colonia",
-   "x": 2332.0,
-   "z": -160.2,
-   "area_km2": 0.14,
+   "x": 1597.7,
+   "z": 746.1,
+   "area_km2": 0.17,
    "parent": "Ciudad Alta"
   },
   {
@@ -286,9 +286,9 @@
    "id": "ciudad_8",
    "name": "Jardines del Mar",
    "kind": "colonia",
-   "x": 1464.8,
-   "z": 902.3,
-   "area_km2": 0.11,
+   "x": 2574.2,
+   "z": 1371.1,
+   "area_km2": 0.13,
    "parent": "Ciudad Alta"
   },
   {
@@ -296,9 +296,9 @@
    "id": "ciudad_9",
    "name": "La Estación",
    "kind": "colonia",
-   "x": 1371.1,
-   "z": -449.2,
-   "area_km2": 0.08,
+   "x": 964.8,
+   "z": -144.5,
+   "area_km2": 0.1,
    "parent": "Ciudad Alta"
   },
   {
@@ -306,9 +306,9 @@
    "id": "ciudad_10",
    "name": "Santa Clara",
    "kind": "colonia",
-   "x": 2191.4,
-   "z": -574.2,
-   "area_km2": 0.2,
+   "x": 839.8,
+   "z": 503.9,
+   "area_km2": 0.12,
    "parent": "Ciudad Alta"
   },
   {
@@ -316,9 +316,9 @@
    "id": "ciudad_11",
    "name": "Las Brisas",
    "kind": "colonia",
-   "x": 1722.7,
-   "z": 1418.0,
-   "area_km2": 0.07,
+   "x": 1316.4,
+   "z": 74.2,
+   "area_km2": 0.17,
    "parent": "Ciudad Alta"
   },
   {
@@ -326,9 +326,9 @@
    "id": "ciudad_12",
    "name": "Bellavista",
    "kind": "colonia",
-   "x": 1269.5,
-   "z": 1175.8,
-   "area_km2": 0.1,
+   "x": 1418.0,
+   "z": 480.5,
+   "area_km2": 0.12,
    "parent": "Ciudad Alta"
   },
   {
@@ -336,8 +336,8 @@
    "id": "ciudad_13",
    "name": "Nuevo Horizonte",
    "kind": "colonia",
-   "x": 1902.3,
-   "z": -347.7,
+   "x": 1761.7,
+   "z": 1082.0,
    "area_km2": 0.13,
    "parent": "Ciudad Alta"
   },
@@ -346,9 +346,9 @@
    "id": "ciudad_14",
    "name": "Las Torres",
    "kind": "colonia",
-   "x": 2597.7,
-   "z": 1371.1,
-   "area_km2": 0.12,
+   "x": 1128.9,
+   "z": 371.1,
+   "area_km2": 0.1,
    "parent": "Ciudad Alta"
   },
   {
@@ -356,8 +356,8 @@
    "id": "ciudad_15",
    "name": "Colonia Obrera",
    "kind": "colonia",
-   "x": 1605.5,
-   "z": -58.6,
+   "x": 1675.8,
+   "z": -496.1,
    "area_km2": 0.13,
    "parent": "Ciudad Alta"
   },
@@ -366,9 +366,9 @@
    "id": "ciudad_16",
    "name": "El Mirador",
    "kind": "colonia",
-   "x": 1402.3,
-   "z": 191.4,
-   "area_km2": 0.16,
+   "x": 925.8,
+   "z": 128.9,
+   "area_km2": 0.07,
    "parent": "Ciudad Alta"
   },
   {
@@ -376,9 +376,9 @@
    "id": "ciudad_17",
    "name": "San Isidro",
    "kind": "colonia",
-   "x": 1902.3,
-   "z": 988.3,
-   "area_km2": 0.09,
+   "x": 2324.2,
+   "z": -144.5,
+   "area_km2": 0.13,
    "parent": "Ciudad Alta"
   },
   {
@@ -386,9 +386,9 @@
    "id": "ciudad_18",
    "name": "Los Laureles",
    "kind": "colonia",
-   "x": 1097.7,
-   "z": -168.0,
-   "area_km2": 0.16,
+   "x": 1324.2,
+   "z": -425.8,
+   "area_km2": 0.1,
    "parent": "Ciudad Alta"
   },
   {
@@ -396,9 +396,9 @@
    "id": "ciudad_19",
    "name": "La Florida",
    "kind": "colonia",
-   "x": 2933.6,
-   "z": -675.8,
-   "area_km2": 0.12,
+   "x": 2550.8,
+   "z": -371.1,
+   "area_km2": 0.13,
    "parent": "Ciudad Alta"
   },
   {
@@ -406,9 +406,9 @@
    "id": "ciudad_20",
    "name": "Rinconada",
    "kind": "colonia",
-   "x": 2980.5,
-   "z": -347.7,
-   "area_km2": 0.14,
+   "x": 2175.8,
+   "z": -574.2,
+   "area_km2": 0.19,
    "parent": "Ciudad Alta"
   },
   {
@@ -416,9 +416,9 @@
    "id": "ciudad_21",
    "name": "Tres Ríos",
    "kind": "colonia",
-   "x": 2496.1,
-   "z": -800.8,
-   "area_km2": 0.13,
+   "x": 1230.5,
+   "z": 1097.7,
+   "area_km2": 0.1,
    "parent": "Ciudad Alta"
   },
   {
@@ -426,9 +426,9 @@
    "id": "ciudad_22",
    "name": "Las Huertas",
    "kind": "colonia",
-   "x": 2035.2,
-   "z": -3.9,
-   "area_km2": 0.13,
+   "x": 1480.5,
+   "z": 1222.7,
+   "area_km2": 0.1,
    "parent": "Ciudad Alta"
   },
   {
@@ -436,9 +436,9 @@
    "id": "ciudad_23",
    "name": "Villa Marina",
    "kind": "colonia",
-   "x": 2105.5,
-   "z": 1324.2,
-   "area_km2": 0.17,
+   "x": 1894.5,
+   "z": -339.8,
+   "area_km2": 0.13,
    "parent": "Ciudad Alta"
   },
   {
@@ -446,8 +446,8 @@
    "id": "ciudad_24",
    "name": "El Astillero",
    "kind": "colonia",
-   "x": 863.3,
-   "z": 652.3,
+   "x": 2464.8,
+   "z": -808.6,
    "area_km2": 0.11,
    "parent": "Ciudad Alta"
   },
@@ -456,9 +456,9 @@
    "id": "ciudad_25",
    "name": "Colonia Volcán",
    "kind": "colonia",
-   "x": 1144.5,
-   "z": 824.2,
-   "area_km2": 0.13,
+   "x": 2019.5,
+   "z": -3.9,
+   "area_km2": 0.14,
    "parent": "Ciudad Alta"
   },
   {
@@ -466,9 +466,9 @@
    "id": "san_lucero_0",
    "name": "Plaza Mayor",
    "kind": "colonia",
-   "x": -1683.6,
-   "z": 1378.9,
-   "area_km2": 0.16,
+   "x": -1644.5,
+   "z": 1355.5,
+   "area_km2": 0.09,
    "parent": "San Lucero"
   },
   {
@@ -476,9 +476,9 @@
    "id": "san_lucero_1",
    "name": "San Juan",
    "kind": "colonia",
-   "x": -2105.5,
-   "z": 1621.1,
-   "area_km2": 0.36,
+   "x": -2230.5,
+   "z": 1425.8,
+   "area_km2": 0.15,
    "parent": "San Lucero"
   },
   {
@@ -486,8 +486,8 @@
    "id": "san_lucero_2",
    "name": "El Carmen",
    "kind": "colonia",
-   "x": -2168.0,
-   "z": 1050.8,
+   "x": -2175.8,
+   "z": 1074.2,
    "area_km2": 0.1,
    "parent": "San Lucero"
   },
@@ -496,9 +496,9 @@
    "id": "san_lucero_3",
    "name": "La Soledad",
    "kind": "colonia",
-   "x": -1714.8,
-   "z": 925.8,
-   "area_km2": 0.07,
+   "x": -2183.6,
+   "z": 1793.0,
+   "area_km2": 0.08,
    "parent": "San Lucero"
   },
   {
@@ -506,9 +506,9 @@
    "id": "san_lucero_4",
    "name": "Santa Ana",
    "kind": "colonia",
-   "x": -1418.0,
-   "z": 996.1,
-   "area_km2": 0.1,
+   "x": -1691.4,
+   "z": 1816.4,
+   "area_km2": 0.13,
    "parent": "San Lucero"
   },
   {
@@ -516,9 +516,9 @@
    "id": "san_lucero_5",
    "name": "San Miguelito",
    "kind": "colonia",
-   "x": -1543.0,
-   "z": 1777.3,
-   "area_km2": 0.12,
+   "x": -1316.4,
+   "z": 1480.5,
+   "area_km2": 0.21,
    "parent": "San Lucero"
   },
   {
@@ -526,9 +526,9 @@
    "id": "san_lucero_6",
    "name": "El Calvario",
    "kind": "colonia",
-   "x": -1363.3,
-   "z": 1441.4,
-   "area_km2": 0.15,
+   "x": -1902.3,
+   "z": 1621.1,
+   "area_km2": 0.13,
    "parent": "San Lucero"
   },
   {
@@ -536,9 +536,9 @@
    "id": "san_lucero_7",
    "name": "La Cruz",
    "kind": "colonia",
-   "x": -1136.7,
-   "z": 1183.6,
-   "area_km2": 0.11,
+   "x": -1878.9,
+   "z": 1121.1,
+   "area_km2": 0.17,
    "parent": "San Lucero"
   },
   {
@@ -546,9 +546,9 @@
    "id": "san_lucero_8",
    "name": "Los Lavaderos",
    "kind": "colonia",
-   "x": -1933.6,
-   "z": 1152.3,
-   "area_km2": 0.13,
+   "x": -1394.5,
+   "z": 1050.8,
+   "area_km2": 0.25,
    "parent": "San Lucero"
   },
   {

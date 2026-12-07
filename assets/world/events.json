@@ -18,9 +18,9 @@
    "type": "historia",
    "name": "El Primer Día",
    "pos": [
-    -771.3,
-    145.2,
-    949.6
+    -737.9,
+    156.0,
+    956.2
    ],
    "idea": 51,
    "desc": "Tutorial de manejo: acelera, frena para girar y aprende a derrapar.",
@@ -36,9 +36,9 @@
    "type": "historia",
    "name": "Entrega Urgente",
    "pos": [
-    -1608.5,
-    66.1,
-    1719.8
+    -1624.0,
+    65.9,
+    1730.8
    ],
    "idea": 52,
    "goal": "Lleva el paquete de San Lucero a Ciudad Alta sin dañarlo",
@@ -49,16 +49,16 @@
    "letter": "C",
    "status": "locked",
    "requires": "Completa «El Mecánico»",
-   "zone": "San Miguelito, San Lucero"
+   "zone": "Santa Ana, San Lucero"
   },
   {
    "id": "taxi",
    "type": "historia",
    "name": "Taxi de Ciudad Alta",
    "pos": [
-    1752.3,
+    1753.0,
     23.9,
-    466.6
+    461.8
    ],
    "idea": 53,
    "desc": "Lleva pasajeros por Ciudad Alta sin chocar: cada golpe baja la propina.",
@@ -68,16 +68,16 @@
    "letter": "C",
    "status": "locked",
    "requires": "Completa «Entrega Urgente»",
-   "zone": "La Aduana, Ciudad Alta"
+   "zone": "Centro, Ciudad Alta"
   },
   {
    "id": "llega_tiempo",
    "type": "historia",
    "name": "Llega a Tiempo",
    "pos": [
-    -1189.9,
-    39.1,
-    -523.7
+    -1182.3,
+    39.4,
+    -523.0
    ],
    "idea": 58,
    "goal": "Llega de Tlacotal a la boda en Puerto Chico antes de que empiece",
@@ -95,9 +95,9 @@
    "type": "historia",
    "name": "El Mecánico",
    "pos": [
-    867.1,
-    64.7,
-    -1362.2
+    866.5,
+    64.4,
+    -1363.2
    ],
    "idea": 54,
    "desc": "Lupe necesita piezas para su taller. Búscalas por todo el estado.",
@@ -114,16 +114,16 @@
    "type": "asfalto",
    "name": "Sprint de la Sierra",
    "pos": [
-    -363.9,
-    222.4,
-    -1882.2
+    -361.1,
+    429.4,
+    -1873.3
    ],
    "idea": 2,
    "route": "mirador",
    "desc": "De la base de la sierra hasta el mirador, subiendo curva tras curva.",
    "difficulty": 2,
    "reward": 9000,
-   "length": 2132,
+   "length": 2345,
    "status": "available",
    "zone": "Valle de Ánimas"
   },
@@ -132,9 +132,9 @@
    "type": "asfalto",
    "name": "Bajada del Mirador",
    "pos": [
-    -387.5,
-    219.5,
-    -1860.7
+    -385.8,
+    425.2,
+    -1860.2
    ],
    "idea": 3,
    "route": "mirador",
@@ -142,7 +142,7 @@
    "desc": "El mismo camino del mirador, cuesta abajo y con curvas cerradas.",
    "difficulty": 3,
    "reward": 11000,
-   "length": 2132,
+   "length": 2345,
    "status": "available",
    "zone": "Valle de Ánimas"
   },
@@ -151,16 +151,16 @@
    "type": "asfalto",
    "name": "Autopista a Fondo",
    "pos": [
-    1669.4,
-    29.9,
-    -685.3
+    1699.3,
+    35.1,
+    -716.0
    ],
    "idea": 4,
    "route": "autopista_norte",
    "desc": "Una recta larga en la autopista: gana el que llegue más rápido.",
    "difficulty": 1,
    "reward": 7000,
-   "length": 5913,
+   "length": 6018,
    "status": "available",
    "zone": "Llano de los Magueyes"
   },
@@ -171,50 +171,50 @@
    "pos": [
     -1622.1,
     80.0,
-    997.9
+    997.6
    ],
    "idea": 1,
    "desc": "Tres vueltas por las calles empedradas de San Lucero, entre casas de colores.",
    "difficulty": 2,
    "reward": 9000,
    "status": "available",
-   "zone": "La Soledad, San Lucero"
+   "zone": "Los Lavaderos, San Lucero"
   },
   {
    "id": "periferico",
    "type": "asfalto",
    "name": "Vuelta al Periférico",
    "pos": [
-    2260.1,
-    29.6,
-    1269.1
+    2259.4,
+    30.3,
+    1269.7
    ],
    "idea": 8,
    "route": "periferico",
    "desc": "Una vuelta completa al Periférico de Ciudad Alta.",
    "difficulty": 2,
    "reward": 10000,
-   "length": 10340,
+   "length": 11585,
    "status": "available",
-   "zone": "Villa Marina, Ciudad Alta"
+   "zone": "San Telmo, Ciudad Alta"
   },
   {
    "id": "costera",
    "type": "asfalto",
    "name": "Sprint de la Costa",
    "pos": [
-    -335.9,
-    80.7,
-    2517.3
+    -275.9,
+    58.8,
+    2515.7
    ],
    "idea": 47,
    "route": "costera_sur",
    "desc": "La costera del sur, entre playas y acantilados.",
    "difficulty": 2,
    "reward": 9000,
-   "length": 9718,
+   "length": 11616,
    "status": "available",
-   "zone": "Costa del Sur"
+   "zone": ""
   },
   {
    "id": "rally_bosque",
@@ -222,7 +222,7 @@
    "name": "Rally del Bosque",
    "pos": [
     -1500.0,
-    618.5,
+    736.8,
     -3150.0
    ],
    "idea": 13,
@@ -230,7 +230,7 @@
    "desc": "Tierra suelta entre pinos, con saltos y curvas ciegas.",
    "difficulty": 2,
    "reward": 9000,
-   "length": 2142,
+   "length": 2506,
    "status": "available",
    "zone": "Sierra del Norte"
   },
@@ -239,16 +239,16 @@
    "type": "tierra",
    "name": "Brecha del Río",
    "pos": [
-    951.1,
-    19.2,
-    -315.9
+    885.6,
+    39.1,
+    -270.8
    ],
    "idea": 14,
    "route": "rio",
    "desc": "Una brecha que cruza el río varias veces.",
    "difficulty": 2,
    "reward": 9000,
-   "length": 1093,
+   "length": 1206,
    "status": "available",
    "zone": "Vega del Río"
   },
@@ -257,16 +257,16 @@
    "type": "tierra",
    "name": "Subida a la Antena",
    "pos": [
-    689.2,
-    322.9,
-    -3359.2
+    686.5,
+    320.9,
+    -3361.4
    ],
    "idea": 18,
    "route": "antena",
    "desc": "Terracería empinada hasta la antena, en la cima de la meseta.",
    "difficulty": 3,
    "reward": 11000,
-   "length": 278,
+   "length": 276,
    "status": "available",
    "zone": "Meseta Seca"
   },
@@ -275,16 +275,16 @@
    "type": "tierra",
    "name": "Escape del Volcán",
    "pos": [
-    -229.3,
-    300.3,
-    2266.7
+    -225.1,
+    339.8,
+    2258.6
    ],
    "idea": 41,
    "route": "ceniza",
    "desc": "Baja del volcán por la ruta de la ceniza.",
    "difficulty": 3,
    "reward": 12000,
-   "length": 2085,
+   "length": 2248,
    "status": "available",
    "zone": "Costa del Sur"
   },
@@ -293,16 +293,16 @@
    "type": "tierra",
    "name": "Carrera de la Playa",
    "pos": [
-    -2709.7,
-    58.1,
-    2113.7
+    -2709.9,
+    24.7,
+    2113.1
    ],
    "idea": 78,
    "route": "playa_oeste",
    "desc": "Carrera sobre la arena de las playas del poniente.",
    "difficulty": 2,
    "reward": 9000,
-   "length": 2495,
+   "length": 2501,
    "status": "available",
    "zone": "Puerto Chico"
   },
@@ -311,16 +311,16 @@
    "type": "tierra",
    "name": "Ruta de los Magueyes",
    "pos": [
-    -300.0,
-    519.9,
-    -3300.0
+    -1211.3,
+    125.4,
+    591.5
    ],
    "idea": 75,
    "desc": "Tierra entre campos de maguey y ranchos.",
    "difficulty": 1,
    "reward": 7000,
    "status": "available",
-   "zone": "Meseta Seca"
+   "zone": "Cerros del Lucero"
   },
   {
    "id": "barranca",
@@ -328,7 +328,7 @@
    "name": "La Barranca",
    "pos": [
     1309.3,
-    281.0,
+    279.7,
     -1801.3
    ],
    "idea": 76,
@@ -336,7 +336,7 @@
    "desc": "Un camino de tierra junto al precipicio de la barranca.",
    "difficulty": 3,
    "reward": 12000,
-   "length": 8266,
+   "length": 8833,
    "status": "available",
    "zone": "Los Magueyes"
   },
@@ -345,27 +345,27 @@
    "type": "desafio",
    "name": "Escalera al Cielo",
    "pos": [
-    -1235.1,
-    81.8,
-    1484.0
+    -1200.0,
+    82.6,
+    1500.0
    ],
    "idea": 31,
    "route": "volcan",
    "desc": "Sube el volcán en menos de tres minutos.",
    "difficulty": 3,
    "reward": 8000,
-   "length": 4080,
+   "length": 4945,
    "status": "available",
-   "zone": "El Calvario, San Lucero"
+   "zone": "San Miguelito, San Lucero"
   },
   {
    "id": "radar0",
    "type": "desafio",
    "name": "Radar de Velocidad",
    "pos": [
-    -294.1,
-    96.4,
-    241.6
+    -96.7,
+    77.2,
+    175.6
    ],
    "idea": 23,
    "desc": "Pasa por el radar a la mayor velocidad posible.",
@@ -379,9 +379,9 @@
    "type": "desafio",
    "name": "Radar de Velocidad",
    "pos": [
-    1649.8,
-    28.7,
-    -671.4
+    1799.2,
+    73.0,
+    -1157.2
    ],
    "idea": 23,
    "desc": "Pasa por el radar a la mayor velocidad posible.",
@@ -395,9 +395,9 @@
    "type": "desafio",
    "name": "Radar de Velocidad",
    "pos": [
-    704.3,
-    132.8,
-    2663.7
+    711.9,
+    161.9,
+    2664.3
    ],
    "idea": 23,
    "desc": "Pasa por el radar a la mayor velocidad posible.",
@@ -411,41 +411,41 @@
    "type": "desafio",
    "name": "Zona de Derrape",
    "pos": [
-    -535.1,
-    256.2,
-    -2075.8
+    -342.4,
+    441.4,
+    -1901.2
    ],
    "idea": 26,
    "desc": "Encadena derrapes en las curvas para sumar puntos.",
    "difficulty": 2,
    "reward": 4000,
    "status": "available",
-   "zone": "Monte Oscuro"
+   "zone": "Valle de Ánimas"
   },
   {
    "id": "derrape1",
    "type": "desafio",
    "name": "Zona de Derrape",
    "pos": [
-    -1174.9,
-    80.4,
-    1468.8
+    -1081.7,
+    85.6,
+    1052.5
    ],
    "idea": 26,
    "desc": "Encadena derrapes en las curvas para sumar puntos.",
    "difficulty": 2,
    "reward": 4000,
    "status": "available",
-   "zone": "El Calvario, San Lucero"
+   "zone": "Los Lavaderos, San Lucero"
   },
   {
    "id": "derrape2",
    "type": "desafio",
    "name": "Zona de Derrape",
    "pos": [
-    -377.8,
-    399.8,
-    -2417.3
+    -480.2,
+    721.4,
+    -2553.1
    ],
    "idea": 26,
    "desc": "Encadena derrapes en las curvas para sumar puntos.",
@@ -459,25 +459,25 @@
    "type": "desafio",
    "name": "Zona de Velocidad",
    "pos": [
-    -2234.3,
-    64.0,
-    1659.5
+    -2233.9,
+    63.6,
+    1664.1
    ],
    "idea": 24,
    "desc": "Mantén la mayor velocidad promedio en todo el tramo.",
    "difficulty": 2,
    "reward": 4000,
    "status": "available",
-   "zone": "San Juan, San Lucero"
+   "zone": "La Soledad, San Lucero"
   },
   {
    "id": "zona_vel1",
    "type": "desafio",
    "name": "Zona de Velocidad",
    "pos": [
-    -1349.3,
-    29.2,
-    -755.0
+    -1351.2,
+    28.9,
+    -754.6
    ],
    "idea": 24,
    "desc": "Mantén la mayor velocidad promedio en todo el tramo.",
@@ -491,9 +491,9 @@
    "type": "desafio",
    "name": "Salto Largo",
    "pos": [
-    324.0,
-    384.9,
-    1781.0
+    346.6,
+    888.1,
+    1892.3
    ],
    "idea": 25,
    "desc": "Salta lo más lejos que puedas.",
@@ -507,9 +507,9 @@
    "type": "desafio",
    "name": "Salto Largo",
    "pos": [
-    -2529.2,
-    63.0,
-    2016.2
+    -2532.6,
+    48.1,
+    2018.3
    ],
    "idea": 25,
    "desc": "Salta lo más lejos que puedas.",
@@ -524,7 +524,7 @@
    "name": "El Cometa",
    "pos": [
     2950.0,
-    102.7,
+    67.5,
     3350.0
    ],
    "idea": 38,
@@ -540,9 +540,9 @@
    "type": "especial",
    "name": "Carrera de Leyenda",
    "pos": [
-    -2533.5,
-    99.6,
-    611.6
+    -2484.7,
+    63.5,
+    662.5
    ],
    "idea": 40,
    "desc": "Un rival famoso y muy rápido te reta en la ribera del lago.",
@@ -621,169 +621,57 @@
    "type": "exploracion",
    "name": "Letrero de Bonus",
    "pos": [
-    -1964.3,
-    69.3,
-    1211.8
+    1172.4,
+    381.8,
+    -3129.6
    ],
    "idea": 44,
    "desc": "Rompe el letrero para ganar puntos de experiencia.",
    "difficulty": 1,
    "reward": 1000,
    "status": "available",
-   "zone": "Los Lavaderos, San Lucero"
+   "zone": "Meseta Seca"
   },
   {
    "id": "letrero1",
    "type": "exploracion",
    "name": "Letrero de Bonus",
    "pos": [
-    398.2,
-    326.1,
-    -3497.5
+    -2787.2,
+    21.7,
+    475.6
    ],
    "idea": 44,
    "desc": "Rompe el letrero para ganar puntos de experiencia.",
    "difficulty": 1,
    "reward": 1000,
    "status": "available",
-   "zone": "Meseta Seca"
+   "zone": "Playas del Poniente"
   },
   {
    "id": "letrero2",
    "type": "exploracion",
    "name": "Letrero de Bonus",
    "pos": [
-    1047.6,
-    463.2,
-    1311.4
+    2648.1,
+    75.9,
+    -1940.9
    ],
    "idea": 44,
    "desc": "Rompe el letrero para ganar puntos de experiencia.",
    "difficulty": 1,
    "reward": 1000,
    "status": "available",
-   "zone": "Cerro Chico"
+   "zone": "La Barranca"
   },
   {
    "id": "letrero3",
    "type": "exploracion",
    "name": "Letrero de Bonus",
    "pos": [
-    -332.1,
-    295.1,
-    1972.5
-   ],
-   "idea": 44,
-   "desc": "Rompe el letrero para ganar puntos de experiencia.",
-   "difficulty": 1,
-   "reward": 1000,
-   "status": "available",
-   "zone": "Costa del Sur"
-  },
-  {
-   "id": "letrero4",
-   "type": "exploracion",
-   "name": "Letrero de Bonus",
-   "pos": [
-    -43.6,
-    590.6,
-    -2536.1
-   ],
-   "idea": 44,
-   "desc": "Rompe el letrero para ganar puntos de experiencia.",
-   "difficulty": 1,
-   "reward": 1000,
-   "status": "available",
-   "zone": "Meseta Seca"
-  },
-  {
-   "id": "letrero5",
-   "type": "exploracion",
-   "name": "Letrero de Bonus",
-   "pos": [
-    151.2,
-    385.9,
-    -2844.9
-   ],
-   "idea": 44,
-   "desc": "Rompe el letrero para ganar puntos de experiencia.",
-   "difficulty": 1,
-   "reward": 1000,
-   "status": "available",
-   "zone": "Meseta Seca"
-  },
-  {
-   "id": "letrero6",
-   "type": "exploracion",
-   "name": "Letrero de Bonus",
-   "pos": [
-    -1061.6,
-    345.3,
-    -1551.9
-   ],
-   "idea": 44,
-   "desc": "Rompe el letrero para ganar puntos de experiencia.",
-   "difficulty": 1,
-   "reward": 1000,
-   "status": "available",
-   "zone": "Monte Oscuro"
-  },
-  {
-   "id": "letrero7",
-   "type": "exploracion",
-   "name": "Letrero de Bonus",
-   "pos": [
-    375.5,
-    336.4,
-    2098.8
-   ],
-   "idea": 44,
-   "desc": "Rompe el letrero para ganar puntos de experiencia.",
-   "difficulty": 1,
-   "reward": 1000,
-   "status": "available",
-   "zone": "Cumbres del Tizón"
-  },
-  {
-   "id": "letrero8",
-   "type": "exploracion",
-   "name": "Letrero de Bonus",
-   "pos": [
-    -626.2,
-    126.0,
-    -806.3
-   ],
-   "idea": 44,
-   "desc": "Rompe el letrero para ganar puntos de experiencia.",
-   "difficulty": 1,
-   "reward": 1000,
-   "status": "available",
-   "zone": "Valle de Ánimas"
-  },
-  {
-   "id": "letrero9",
-   "type": "exploracion",
-   "name": "Letrero de Bonus",
-   "pos": [
-    -534.0,
-    126.6,
-    -680.9
-   ],
-   "idea": 44,
-   "desc": "Rompe el letrero para ganar puntos de experiencia.",
-   "difficulty": 1,
-   "reward": 1000,
-   "status": "available",
-   "zone": "Valle de Ánimas"
-  },
-  {
-   "id": "letrero10",
-   "type": "exploracion",
-   "name": "Letrero de Bonus",
-   "pos": [
-    -1122.0,
-    687.0,
-    -3430.7
+    -1248.8,
+    796.8,
+    -3079.2
    ],
    "idea": 44,
    "desc": "Rompe el letrero para ganar puntos de experiencia.",
@@ -793,44 +681,140 @@
    "zone": "Sierra del Norte"
   },
   {
-   "id": "letrero11",
+   "id": "letrero4",
    "type": "exploracion",
    "name": "Letrero de Bonus",
    "pos": [
-    -2367.3,
-    62.9,
-    1374.6
+    -828.4,
+    118.7,
+    457.2
    ],
    "idea": 44,
    "desc": "Rompe el letrero para ganar puntos de experiencia.",
    "difficulty": 1,
    "reward": 1000,
    "status": "available",
-   "zone": "San Juan, San Lucero"
+   "zone": "Llano del Festival"
+  },
+  {
+   "id": "letrero5",
+   "type": "exploracion",
+   "name": "Letrero de Bonus",
+   "pos": [
+    -1974.2,
+    73.6,
+    1112.6
+   ],
+   "idea": 44,
+   "desc": "Rompe el letrero para ganar puntos de experiencia.",
+   "difficulty": 1,
+   "reward": 1000,
+   "status": "available",
+   "zone": "La Cruz, San Lucero"
+  },
+  {
+   "id": "letrero6",
+   "type": "exploracion",
+   "name": "Letrero de Bonus",
+   "pos": [
+    3557.3,
+    15.9,
+    1949.1
+   ],
+   "idea": 44,
+   "desc": "Rompe el letrero para ganar puntos de experiencia.",
+   "difficulty": 1,
+   "reward": 1000,
+   "status": "available",
+   "zone": "Punta Azul"
+  },
+  {
+   "id": "letrero7",
+   "type": "exploracion",
+   "name": "Letrero de Bonus",
+   "pos": [
+    1498.5,
+    26.9,
+    304.3
+   ],
+   "idea": 44,
+   "desc": "Rompe el letrero para ganar puntos de experiencia.",
+   "difficulty": 1,
+   "reward": 1000,
+   "status": "available",
+   "zone": "Bellavista, Ciudad Alta"
+  },
+  {
+   "id": "letrero8",
+   "type": "exploracion",
+   "name": "Letrero de Bonus",
+   "pos": [
+    2926.9,
+    302.6,
+    -2333.7
+   ],
+   "idea": 44,
+   "desc": "Rompe el letrero para ganar puntos de experiencia.",
+   "difficulty": 1,
+   "reward": 1000,
+   "status": "available",
+   "zone": "La Barranca"
+  },
+  {
+   "id": "letrero9",
+   "type": "exploracion",
+   "name": "Letrero de Bonus",
+   "pos": [
+    -384.9,
+    400.1,
+    1529.2
+   ],
+   "idea": 44,
+   "desc": "Rompe el letrero para ganar puntos de experiencia.",
+   "difficulty": 1,
+   "reward": 1000,
+   "status": "available",
+   "zone": "Bosque de Ocotes"
+  },
+  {
+   "id": "letrero10",
+   "type": "exploracion",
+   "name": "Letrero de Bonus",
+   "pos": [
+    392.9,
+    461.8,
+    2356.2
+   ],
+   "idea": 44,
+   "desc": "Rompe el letrero para ganar puntos de experiencia.",
+   "difficulty": 1,
+   "reward": 1000,
+   "status": "available",
+   "zone": "Cumbres del Tizón"
+  },
+  {
+   "id": "letrero11",
+   "type": "exploracion",
+   "name": "Letrero de Bonus",
+   "pos": [
+    532.7,
+    948.8,
+    1530.2
+   ],
+   "idea": 44,
+   "desc": "Rompe el letrero para ganar puntos de experiencia.",
+   "difficulty": 1,
+   "reward": 1000,
+   "status": "available",
+   "zone": "Cumbres del Tizón"
   },
   {
    "id": "granero0",
    "type": "exploracion",
    "name": "Granero Olvidado",
    "pos": [
-    1917.0,
-    288.6,
-    1985.5
-   ],
-   "idea": 43,
-   "desc": "Un carro abandonado espera dentro del granero.",
-   "difficulty": 1,
-   "reward": 5000,
-   "status": "available",
-   "zone": "Bahía Escondida"
-  },
-  {
-   "id": "granero1",
-   "type": "exploracion",
-   "name": "Granero Olvidado",
-   "pos": [
     2950.0,
-    102.7,
+    67.5,
     3350.0
    ],
    "idea": 43,
@@ -841,20 +825,36 @@
    "zone": "Punta Azul"
   },
   {
-   "id": "granero2",
+   "id": "granero1",
    "type": "exploracion",
    "name": "Granero Olvidado",
    "pos": [
-    -22.5,
-    142.2,
-    -137.5
+    278.5,
+    733.8,
+    1446.8
    ],
    "idea": 43,
    "desc": "Un carro abandonado espera dentro del granero.",
    "difficulty": 1,
    "reward": 5000,
    "status": "available",
-   "zone": "Llano del Festival"
+   "zone": "Cumbres del Tizón"
+  },
+  {
+   "id": "granero2",
+   "type": "exploracion",
+   "name": "Granero Olvidado",
+   "pos": [
+    -227.0,
+    597.5,
+    -2585.0
+   ],
+   "idea": 43,
+   "desc": "Un carro abandonado espera dentro del granero.",
+   "difficulty": 1,
+   "reward": 5000,
+   "status": "available",
+   "zone": "Meseta Seca"
   }
  ]
 }

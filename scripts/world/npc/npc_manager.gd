@@ -9,10 +9,12 @@ extends Node3D
 
 @export var car_path: NodePath
 @export_group("Crowd")
-@export var max_people: int = 18
-@export var spawn_min: float = 40.0
-@export var spawn_max: float = 110.0
-@export var despawn_distance: float = 140.0
+@export var max_people: int = 20                                  ## the Mac's limit (CLAUDE.md: 10-20 near the player)
+@export var spawn_min: float = 25.0
+@export var spawn_max: float = 95.0
+@export var despawn_distance: float = 120.0
+@export var spawn_per_check: int = 3
+@export var spread_tries: int = 6                                  ## candidates compared: the one farthest from other people wins
 @export var check_seconds: float = 0.5
 @export_group("Events")
 @export var event_seconds: Vector2 = Vector2(2.5, 6.0)            ## time between random events
@@ -143,14 +145,31 @@ func _spawn_near(car_pos: Vector3) -> void:
 					candidates.append(wp)
 	if candidates.is_empty():
 		return
-	for k in mini(2, _pool.size()):                                   # a couple per check: no crowds popping in
-		var wp: Vector2i = candidates[_rng.randi() % candidates.size()]
+	for k in mini(spawn_per_check, _pool.size()):                     # a few per check: no crowds popping in
+		var wp := _spread_pick(candidates)
 		var npc: Npc = _pool.pop_back()
 		npc.visible = true
 		npc.walk_on(walkways[wp.x], wp.x, wp.y, 1 if _rng.randf() < 0.5 else -1)
 		_active.append(npc)
 		if _rng.randf() < 0.25:                                       # some arrive already doing something
 			npc.do_clip(_pick("stand"), _rng.randf_range(4.0, 12.0))
+
+
+## Of a few random sidewalk points, the one farthest from the people already out: they spread along the
+## streets instead of bunching up in one block.
+func _spread_pick(candidates: Array[Vector2i]) -> Vector2i:
+	var best: Vector2i = candidates[_rng.randi() % candidates.size()]
+	var best_d := -1.0
+	for t in spread_tries:
+		var wp: Vector2i = candidates[_rng.randi() % candidates.size()]
+		var p: Vector3 = walkways[wp.x][wp.y]
+		var near := INF
+		for other in _active:
+			near = minf(near, other.global_position.distance_squared_to(p))
+		if near > best_d:
+			best_d = near
+			best = wp
+	return best
 
 
 func _despawn_far(car_pos: Vector3) -> void:

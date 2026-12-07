@@ -1,0 +1,368 @@
+{
+ "atlas": "res://assets/models/vegetation/impostors/atlas.png",
+ "plants": [
+  {
+   "name": "pine",
+   "path": "res://assets/models/vegetation/pine/pine.gltf",
+   "height": 14.0,
+   "width": 10.89,
+   "tris": 1650,
+   "trunk": 0.35,
+   "near": 130,
+   "far": 2200,
+   "wind": 0.5,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.0263671875,
+     0.0,
+     0.197265625,
+     0.25
+    ],
+    "size": [
+     11.268,
+     14.28
+    ]
+   },
+   "title": "Pine Tree [Game-ready]",
+   "author": "Oskar \"K1TT3N\" Adamczyk",
+   "url": "https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "spruce",
+   "path": "res://assets/models/vegetation/spruce/spruce.gltf",
+   "height": 13.0,
+   "width": 9.63,
+   "tris": 3640,
+   "trunk": 0.35,
+   "near": 110,
+   "far": 2200,
+   "wind": 0.4,
+   "tint": [
+    0.36,
+    0.5,
+    0.3,
+    0.5
+   ],
+   "impostor": {
+    "rect": [
+     0.25,
+     0.041015625,
+     0.25,
+     0.208984375
+    ],
+    "size": [
+     15.743,
+     13.16
+    ]
+   },
+   "title": "Low-Poly Game-Ready Spruce Tree",
+   "author": "Dark_Knife15",
+   "url": "https://sketchfab.com/3d-models/low-poly-game-ready-spruce-tree-ef06bbc949b64e81a5016e18d3263416",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "broadleaf",
+   "path": "res://assets/models/vegetation/broadleaf/broadleaf.gltf",
+   "height": 8.5,
+   "width": 7.51,
+   "tris": 14799,
+   "trunk": 0.3,
+   "near": 70,
+   "far": 2000,
+   "wind": 0.7,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.5048828125,
+     0.0,
+     0.240234375,
+     0.25
+    ],
+    "size": [
+     8.331,
+     8.67
+    ]
+   },
+   "title": "Realistic Tree",
+   "author": "PropShop (syedabbas0815)",
+   "url": "https://sketchfab.com/3d-models/realistic-tree-07844825706d4d86bd36302ece765ee8",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "fig",
+   "path": "res://assets/models/vegetation/fig/fig.gltf",
+   "height": 5.0,
+   "width": 3.35,
+   "tris": 14291,
+   "trunk": 0.15,
+   "near": 50,
+   "far": 1200,
+   "wind": 0.8,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.7802734375,
+     0.0,
+     0.189453125,
+     0.25
+    ],
+    "size": [
+     3.865,
+     5.1
+    ]
+   },
+   "title": "Realistic HD Common fig tree (21/30)",
+   "author": "PlantCatalog",
+   "url": "https://sketchfab.com/3d-models/realistic-hd-common-fig-tree-2130-06e6138cbbf145479399c100f448890f",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "palm_coco",
+   "path": "res://assets/models/vegetation/palm_coco/palm_coco.gltf",
+   "height": 13.0,
+   "width": 5.78,
+   "tris": 8096,
+   "trunk": 0.25,
+   "near": 90,
+   "far": 1800,
+   "wind": 0.9,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.068359375,
+     0.25,
+     0.11328125,
+     0.25
+    ],
+    "size": [
+     6.008,
+     13.26
+    ]
+   },
+   "title": "Realistic Palm Tree 4 Free",
+   "author": "Next Spring",
+   "url": "https://sketchfab.com/3d-models/realistic-palm-tree-4-free-917c18d6b2d04d33950dea6e20bc074f",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "palm_fan",
+   "path": "res://assets/models/vegetation/palm_fan/palm_fan.gltf",
+   "height": 11.0,
+   "width": 6.49,
+   "tris": 3024,
+   "trunk": 0.35,
+   "near": 110,
+   "far": 1800,
+   "wind": 0.7,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.2919921875,
+     0.25,
+     0.166015625,
+     0.25
+    ],
+    "size": [
+     7.451,
+     11.22
+    ]
+   },
+   "title": "Mexican Palm Tree",
+   "author": "OONiel",
+   "url": "https://sketchfab.com/3d-models/mexican-palm-tree-ce5808b73d6740e59c3fbe5422193c18",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "maguey",
+   "path": "res://assets/models/vegetation/maguey/maguey.gltf",
+   "height": 1.44,
+   "width": 2.21,
+   "tris": 1025,
+   "trunk": 0.0,
+   "near": 45,
+   "far": 700,
+   "wind": 0.1,
+   "tint": [
+    0.42,
+    0.56,
+    0.52,
+    0.6
+   ],
+   "impostor": {
+    "rect": [
+     0.5,
+     0.3671875,
+     0.25,
+     0.1328125
+    ],
+    "size": [
+     2.736,
+     1.454
+    ]
+   },
+   "title": "MAGUEY",
+   "author": "manuelgutierrezabreu",
+   "url": "https://sketchfab.com/3d-models/maguey-399736e6a96b4129ac3c40c9155e1154",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "yucca_tall",
+   "path": "res://assets/models/vegetation/yucca_tall/yucca_tall.gltf",
+   "height": 2.4,
+   "width": 1.93,
+   "tris": 5124,
+   "trunk": 0.3,
+   "near": 50,
+   "far": 900,
+   "wind": 0.3,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.7578125,
+     0.25,
+     0.234375,
+     0.25
+    ],
+    "size": [
+     2.295,
+     2.448
+    ]
+   },
+   "title": "Realistic HD Joshua tree (16/30)",
+   "author": "PlantCatalog",
+   "url": "https://sketchfab.com/3d-models/realistic-hd-joshua-tree-1630-dfc4e44979254dc8853f06e06bc8f24a",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "yucca",
+   "path": "res://assets/models/vegetation/yucca/yucca.gltf",
+   "height": 1.1,
+   "width": 1.76,
+   "tris": 12342,
+   "trunk": 0.0,
+   "near": 30,
+   "far": 400,
+   "wind": 0.2,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.0,
+     0.59765625,
+     0.25,
+     0.15234375
+    ],
+    "size": [
+     1.833,
+     1.117
+    ]
+   },
+   "title": "Realistic HD Beaked yucca (26/30)",
+   "author": "PlantCatalog",
+   "url": "https://sketchfab.com/3d-models/realistic-hd-beaked-yucca-2630-091ee06326c24326acc65344ad4dd4cf",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "cactus_column",
+   "path": "res://assets/models/vegetation/cactus_column/cactus_column.gltf",
+   "height": 3.6,
+   "width": 0.81,
+   "tris": 5700,
+   "trunk": 0.25,
+   "near": 50,
+   "far": 900,
+   "wind": 0.0,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.3466796875,
+     0.5,
+     0.056640625,
+     0.25
+    ],
+    "size": [
+     0.832,
+     3.672
+    ]
+   },
+   "title": "Realistic HD Saguaro cactus (16/30)",
+   "author": "PlantCatalog",
+   "url": "https://sketchfab.com/3d-models/realistic-hd-saguaro-cactus-1630-5b3c008df0bb4410b1596b5483605a8b",
+   "license": "CC BY 4.0"
+  },
+  {
+   "name": "bush",
+   "path": "res://assets/models/vegetation/bush/bush.gltf",
+   "height": 1.8,
+   "width": 1.68,
+   "tris": 10360,
+   "trunk": 0.0,
+   "near": 35,
+   "far": 600,
+   "wind": 0.5,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.5,
+     0.505859375,
+     0.25,
+     0.244140625
+    ],
+    "size": [
+     1.875,
+     1.831
+    ]
+   },
+   "title": "Bush",
+   "author": "KarlDufresne",
+   "url": "https://sketchfab.com/3d-models/bush-7948b8511df14cf393c081bb24eac833",
+   "license": "CC BY 4.0"
+  }
+ ]
+}

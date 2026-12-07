@@ -444,9 +444,10 @@ def near_highway(x, z):
     return 0 <= i < NA and 0 <= j < NA and hwy_px[i, j]
 town_m = np.clip(C['metro'].astype(np.float32) + C['colonial'].astype(np.float32) + C['mini'].astype(np.float32), 0, 1)
 buildings = []; props = []; walkways = []
-def try_place(mi, x0_, z0_, t_i, n_i, side, hw, back=0.0):
+def try_place(mi, x0_, z0_, t_i, n_i, side, hw, back=0.0, max_dh=3.5, pad=False):
     """Puts model `mi` on the block beside the street point, front to the street (`back` metres behind the
-    sidewalk for the second row of a block). Returns its width or 0."""
+    sidewalk for the second row of a block). Returns its width or 0. With pad=True (houses in the country) the
+    ground under it is levelled into a terrace that blends into the hillside, so it may stand on steeper land."""
     path_, kit, mn, mx = MODELS[mi]
     sc = rng.uniform(0.96, 1.04)
     w = (mx[0] - mn[0]) * sc; d = (mx[2] - mn[2]) * sc
@@ -459,8 +460,10 @@ def try_place(mi, x0_, z0_, t_i, n_i, side, hw, back=0.0):
     ci, cj, _ = footprint_cells(cx, cz, w, d, ang)
     corners = [(cx + math.sin(ang) * a * w / 2 + math.cos(ang) * b * d / 2, cz + math.cos(ang) * a * w / 2 - math.sin(ang) * b * d / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     hs = [float(terrain_h(*c)) for c in corners]
-    if max(hs) - min(hs) > 3.5: return 0.0
+    if max(hs) - min(hs) > max_dh: return 0.0
     occ[ci, cj] = 200
+    if pad:
+        hs = [flatten_pad(cx, cz, w, d, ang, float(np.median(hs)))] * 4
     # the model's own centre may be off its origin: shift so the footprint is where we measured it
     mcx, mcz = (mn[0] + mx[0]) / 2 * sc, (mn[2] + mx[2]) / 2 * sc
     cy, sy = math.cos(yaw), math.sin(yaw)
@@ -664,6 +667,169 @@ for r in R['roads']:
             s += (placed + rng.uniform(0.5, 2.0)) if placed else 4.0
 log('second-row buildings', len(buildings) - n_front)
 log('props', {k: sum(1 for p_ in props if MODELS[p_[0]][1] == 'prop_' + k) for k in PROPS})
+# ---------------------------------------------------------------- the countryside: farms and houses along the roads
+# Every few hundred metres along the roads and dirt tracks outside the towns, now and then a ranch: a house (or the
+# hacienda) back from the road, a second building beside it, a pickup or two and some clutter by the door. More of
+# them by the fields, fewer up in the woods. On a hillside the house stands on a terrace cut into the slope.
+n_b0, n_p0 = len(buildings), len(props)
+from scipy.ndimage import distance_transform_edt
+ROAD_D = (distance_transform_edt(~carve) * AREA['spacing']).astype(np.float32)   # metres to the nearest road mesh
+PAD = np.zeros((NA, NA), bool)
+def flatten_pad(cx, cz, w, d, ang, y):
+    """Levels the ground to y under a w x d footprint (2 m yard around it) and blends it back into the slope
+    over 10 m: a terrace cut into the hill. Never touches the roads (the blend fades out 3-8 m from them)."""
+    rr = max(w, d) / 2 + 14.0
+    j0, j1 = max(int((cx - rr - AREA['x0']) / AREA['spacing']), 0), min(int((cx + rr - AREA['x0']) / AREA['spacing']) + 1, NA - 1)
+    i0, i1 = max(int((cz - rr - AREA['z0']) / AREA['spacing']), 0), min(int((cz + rr - AREA['z0']) / AREA['spacing']) + 1, NA - 1)
+    sub = (slice(i0, i1 + 1), slice(j0, j1 + 1))
+    X_, Z_ = XA[sub] - cx, ZA[sub] - cz; sa, ca = math.sin(ang), math.cos(ang)
+    U = np.abs(X_ * sa + Z_ * ca) - w / 2 - 2.0; V = np.abs(X_ * ca - Z_ * sa) - d / 2 - 2.0
+    e = np.hypot(np.maximum(U, 0), np.maximum(V, 0))
+    x_ = np.clip(e / 10.0, 0, 1); wgt = (1 - x_ * x_ * (3 - 2 * x_)) * np.clip((ROAD_D[sub] - 3.0) / 5.0, 0, 1)
+    HA[sub] += (y - HA[sub]) * wgt
+    PAD[sub] |= (e <= 0) & (wgt > 0.99)
+    return y
+RURAL_MIX = {'house': 0.75, 'hacienda': 0.25}
+farm_m = np.clip(C['farmland'].astype(np.float32) + C['farm'].astype(np.float32), 0, 1)
+forest_f = C['forest'].astype(np.float32)
+n_farms = 0
+for r in R['roads']:
+    if r['kind'] not in ('road', 'dirt'): continue
+    P = np.array(r['pts'], np.float64)
+    ok = np.array([inside(p[0], p[2]) for p in P])
+    if ok.sum() < 10: continue
+    hw = r['hw']
+    t = np.gradient(P[:, [0, 2]], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6); nrm = np.stack([-t[:, 1], t[:, 0]], 1)
+    along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, [0, 2]], axis=0).T))])
+    jd = np.array([junction_dist(p[0], p[2]) for p in P])
+    s = rng.uniform(60, 300)
+    while s < along[-1] - 30:
+        i = min(int(np.searchsorted(along, s)), len(P) - 1)
+        x0_, z0_ = P[i][0], P[i][2]
+        if not ok[i] or jd[i] < hw + 25 or float(bilinear(town_m, x0_, z0_)) > 0.15:
+            s += 40.0; continue
+        fm = float(bilinear(farm_m, x0_, z0_)); fo = float(bilinear(forest_f, x0_, z0_))
+        if rng.random() > 0.85 + 0.15 * fm - 0.25 * fo:             # more ranches by the fields, fewer in the woods
+            s += rng.uniform(200, 400); continue
+        placed = 0.0
+        for attempt in range(8):                                    # both sides, near and farther back
+            side = 1.0 if (attempt + n_farms) % 2 else -1.0
+            back = rng.uniform(5.0, 9.0) if attempt < 4 else rng.uniform(10.0, 18.0)
+            mi = pick_model(pick_kind(RURAL_MIX), x0_, z0_)
+            placed = try_place(mi, x0_, z0_, t[i], nrm[i], side, hw - 2.0, back=back, max_dh=7.0, pad=True)
+            if placed: USE[mi] = USE.get(mi, 0) + 1; break
+        if placed:
+            n_farms += 1
+            # a second building beside the first (a shed, the family's other house), a pickup, crates by the door
+            j = min(int(np.searchsorted(along, s + placed / 2 + rng.uniform(8, 14))), len(P) - 1)
+            if ok[j] and rng.random() < 0.7:
+                for attempt in range(4):
+                    mi2 = pick_model('house', P[j][0], P[j][2])
+                    if try_place(mi2, P[j][0], P[j][2], t[j], nrm[j], side, hw - 2.0, back=back + rng.uniform(2, 8), max_dh=7.0, pad=True): break
+            face_ = math.atan2(t[i][0], t[i][1])
+            o = hw + 1.0 + back * 0.5
+            x, z = x0_ + nrm[i][0] * side * o - t[i][0] * (placed / 2 + 3), z0_ + nrm[i][1] * side * o - t[i][1] * (placed / 2 + 3)
+            ci, cj = int((z - AREA['z0']) / OCC_RES), int((x - AREA['x0']) / OCC_RES)
+            if 0 <= ci < NO and 0 <= cj < NO and not occ[max(ci - 2, 0):ci + 3, max(cj - 2, 0):cj + 3].any():
+                prop('car', x, z, face_ + rng.uniform(-0.4, 0.4), 1.0, 0.0); occ[max(ci - 3, 0):ci + 4, max(cj - 3, 0):cj + 4] = 150
+            for q in range(int(rng.integers(1, 4))):
+                x, z = x0_ + nrm[i][0] * side * (o + rng.uniform(-2, 2)) + t[i][0] * rng.uniform(-6, 6), z0_ + nrm[i][1] * side * (o + rng.uniform(-2, 2)) + t[i][1] * rng.uniform(-6, 6)
+                ci, cj = int((z - AREA['z0']) / OCC_RES), int((x - AREA['x0']) / OCC_RES)
+                if 0 <= ci < NO and 0 <= cj < NO and not occ[ci, cj]:
+                    prop(['clutter', 'pot', 'chair'][q % 3], x, z, rng.uniform(0, 6.283), 1.0, 0.0)
+            s += placed + rng.uniform(280, 650)
+        else:
+            s += 25.0
+log('ranches along the country roads', n_farms, 'buildings', len(buildings) - n_b0, 'props', len(props) - n_p0)
+# the terraces into the heightmap and the yards painted as packed earth
+(HA - CARVE * carve).astype('<f4').tofile(os.path.join(OUT, 'height_a.bin'))
+ctrl[PAD] = (np.uint32(TID['dry']) << 27) | (np.uint32(TID['dry']) << 22)
+ctrl.astype('<u4').tofile(os.path.join(OUT, 'control_a.bin'))
+log('ranch terraces', int(PAD.sum() * AREA['spacing'] ** 2), 'm2')
+
+# ---------------------------------------------------------------- vegetation by biome
+# Real plants from Sketchfab (CC BY, assets/models/vegetation/library.json), placed by the same masks that paint
+# the ground and the map: pine and fir woods up the volcano and the hills (oaks and broadleaf trees mixed in
+# lower down), groves and lone trees in the open land with dry scrub (yuccas, columnar cacti, wild magueys),
+# magueys in rows in some of the fields, willows by the lake, palms by the sea, fig trees and palms in the town
+# yards. Never on roads, shoulders, sidewalks, buildings, plazas or water (the occupancy map, 3 m clear), never
+# on cliffs or snow. Written to veg_a.bin: float32 records (plant, x, y, z, yaw, scale).
+from scipy.ndimage import maximum_filter, gaussian_filter, distance_transform_edt
+VEG = json.load(open(os.path.join(ROOT, 'assets', 'models', 'vegetation', 'library.json')))
+VNAMES = [p['name'] for p in VEG['plants']]; VID = {n: i for i, n in enumerate(VNAMES)}
+vrng = np.random.default_rng(77)
+free = ~maximum_filter(occ > 0, size=7)                                  # 3 m clear of everything taken
+GS = 5.0
+NV = int(AREA['size'] / GS)
+VX, VZ = np.meshgrid(AREA['x0'] + (np.arange(NV) + 0.5) * GS, AREA['z0'] + (np.arange(NV) + 0.5) * GS)
+VX = VX + vrng.uniform(-2.3, 2.3, VX.shape); VZ = VZ + vrng.uniform(-2.3, 2.3, VZ.shape)
+ia = np.clip(((VZ - AREA['z0']) / AREA['spacing']).astype(int), 0, NA - 1); ja = np.clip(((VX - AREA['x0']) / AREA['spacing']).astype(int), 0, NA - 1)
+oi = np.clip(((VZ - AREA['z0']) / OCC_RES).astype(int), 0, NO - 1); oj = np.clip(((VX - AREA['x0']) / OCC_RES).astype(int), 0, NO - 1)
+clump = gaussian_filter(vrng.random(VX.shape), 6.0); clump = (clump.argsort(axis=None).argsort().reshape(clump.shape) / clump.size).astype(np.float32)   # groves ~60 m across
+fine = gaussian_filter(vrng.random(VX.shape), 1.5); fine = (fine.argsort(axis=None).argsort().reshape(fine.shape) / fine.size).astype(np.float32)
+hh = HA[ia, ja]; sl = slope[ia, ja]
+fo = m['forest'][ia, ja]; fa = np.clip(m['farmland'][ia, ja] + np.clip(bilinear(C['farm'].astype(np.float32), VX, VZ), 0, 1), 0, 1)
+ash = m['ash'][ia, ja]; snow = m['snow'][ia, ja]; wet = m['water'][ia, ja]
+twn = bilinear(town_m, VX, VZ)
+lake = C['lake'] > 0.5; sea = C['water'] & ~lake
+d_sea = bilinear((distance_transform_edt(~sea) * CELL).astype(np.float32), VX, VZ)
+d_lake = bilinear((distance_transform_edt(~lake) * CELL).astype(np.float32), VX, VZ)
+ok = free[oi, oj] & (sl < np.where(fo > 0.35, 42, 33)) & (hh > 1.2) & (wet < 0.08) & (snow < 0.3)   # pines grow on steep hillsides too
+dens = np.zeros_like(fo); species = np.full(VX.shape, -1, np.int32)
+pick = vrng.random(VX.shape)
+def choose(mask, weights):
+    names = [n for n in weights if n in VID]; w = np.cumsum([weights[n] for n in names]); w /= w[-1]
+    idx = np.searchsorted(w, pick[mask]); species[mask] = np.array([VID[n] for n in names])[np.minimum(idx, len(names) - 1)]
+woods = (fo > 0.35) & (twn < 0.3) & (ash < 0.5)
+dens[woods] = (fo * (0.07 + 0.62 * clump ** 2))[woods]
+high, mid_, low = woods & (hh > 380), woods & (hh > 150) & (hh <= 380), woods & (hh <= 150)
+choose(high, {'pine': 0.6, 'spruce': 0.34, 'bush': 0.06})
+choose(mid_, {'pine': 0.45, 'broadleaf': 0.28, 'spruce': 0.1, 'bush': 0.14, 'fig': 0.03})
+choose(low, {'broadleaf': 0.42, 'pine': 0.2, 'fig': 0.1, 'bush': 0.24, 'palm_fan': 0.04})
+openl = ~woods & (fa < 0.35) & (twn < 0.3) & (ash < 0.5)
+dens[openl] = (0.01 + 0.13 * clump ** 3)[openl]
+choose(openl, {'broadleaf': 0.3, 'bush': 0.3, 'fig': 0.08, 'yucca': 0.1, 'yucca_tall': 0.06, 'cactus_column': 0.07, 'maguey': 0.09})
+fields = ~woods & (fa >= 0.35) & (twn < 0.3)
+dens[fields] = 0.004 + 0.03 * (fine[fields] > 0.93)                    # lone trees and a few bushes by the field edges
+choose(fields, {'broadleaf': 0.55, 'bush': 0.3, 'fig': 0.15})
+yards = (twn >= 0.3)
+dens[yards] = 0.035
+choose(yards, {'fig': 0.3, 'broadleaf': 0.28, 'palm_fan': 0.22, 'bush': 0.15, 'palm_coco': 0.05})
+shore = (d_lake < 50) & (hh < LAKE + 10) & ~yards
+dens[shore] = np.maximum(dens[shore], 0.08); choose(shore, {'broadleaf': 0.7, 'bush': 0.3})
+coast = (d_sea < 140) & (hh < 25) & ~woods
+dens[coast] = np.maximum(dens[coast], 0.05 * (1 - d_sea[coast] / 140) + 0.01)
+choose(coast, {'palm_coco': 0.6, 'palm_fan': 0.25, 'bush': 0.15})
+volcano = (ash >= 0.5) & (ash < 0.8)
+dens[volcano] = 0.01; choose(volcano, {'spruce': 0.7, 'yucca': 0.3})
+keep = ok & (species >= 0) & (vrng.random(VX.shape) < dens)
+# magueys in rows: some fields are agave fields, rows 3.4 m apart, plants 2.6 m apart, each field its own direction
+PARCEL = 120.0
+mag = []
+for pz in np.arange(AREA['z0'], AREA['z0'] + AREA['size'], PARCEL):
+    for px in np.arange(AREA['x0'], AREA['x0'] + AREA['size'], PARCEL):
+        cx, cz = px + PARCEL / 2, pz + PARCEL / 2
+        if float(bilinear(farm_m, cx, cz)) < 0.5 or float(bilinear(town_m, cx, cz)) > 0.2 or vrng.random() > 0.4: continue
+        a = vrng.uniform(0, math.pi); ca, sa = math.cos(a), math.sin(a)
+        u, v = np.meshgrid(np.arange(-PARCEL / 2, PARCEL / 2, 3.4), np.arange(-PARCEL / 2, PARCEL / 2, 2.6))
+        x = cx + u * ca - v * sa + vrng.uniform(-0.25, 0.25, u.shape); z = cz + u * sa + v * ca + vrng.uniform(-0.25, 0.25, u.shape)
+        inn = (x > AREA['x0'] + 2) & (x < AREA['x0'] + AREA['size'] - 2) & (z > AREA['z0'] + 2) & (z < AREA['z0'] + AREA['size'] - 2)
+        x, z = x[inn], z[inn]
+        o_i = ((z - AREA['z0']) / OCC_RES).astype(int); o_j = ((x - AREA['x0']) / OCC_RES).astype(int)
+        good = free[o_i, o_j] & (bilinear(farm_m, x, z) > 0.4) & (slope[((z - AREA['z0']) / AREA['spacing']).astype(int), ((x - AREA['x0']) / AREA['spacing']).astype(int)] < 15)
+        mag += [(x_, z_) for x_, z_ in zip(x[good], z[good])]
+mag = np.array(mag) if mag else np.zeros((0, 2))
+rec = [np.column_stack([species[keep], VX[keep], VZ[keep]])]
+if len(mag): rec.append(np.column_stack([np.full(len(mag), VID['maguey']), mag[:, 0], mag[:, 1]]))
+rec = np.vstack(rec).astype(np.float64)
+ys = terrain_h(rec[:, 1], rec[:, 2]) - 0.08
+yaw = vrng.uniform(0, 2 * math.pi, len(rec))
+big = np.isin(rec[:, 0], [VID[n] for n in ('pine', 'spruce', 'broadleaf', 'palm_coco', 'palm_fan') if n in VID])
+scl = np.where(big, vrng.uniform(0.72, 1.3, len(rec)), vrng.uniform(0.8, 1.2, len(rec)))
+veg = np.column_stack([rec[:, 0], rec[:, 1], ys, rec[:, 2], yaw, scl]).astype('<f4')
+veg = veg[np.lexsort((veg[:, 1], veg[:, 3]))]                           # rows of the area together: Godot reads it chunk by chunk
+veg.tofile(os.path.join(OUT, 'veg_a.bin'))
+log('vegetation', len(veg), {n: int((veg[:, 0] == i).sum()) for i, n in enumerate(VNAMES)}, 'agave rows', len(mag))
 # traffic lights at the busier town crossings
 for ni, (x, z) in enumerate(NODES):
     if DEG[ni] >= 4 and inside(x, z) and float(bilinear(town_m, x, z)) > 0.5 and rng.random() < 0.35:
@@ -678,5 +844,6 @@ json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk
                ground_chunks=[[cx, cz, round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].min()), 2), round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].max()), 2)]
                               for cz in range(int(math.ceil((NA - 1) / 128))) for cx in range(int(math.ceil((NA - 1) / 128)))],
                spawn=SPAWN,
+               vegetation=dict(library='res://assets/models/vegetation/library.json', file='veg_a.bin', count=int(len(veg)), stride=6),
                meshes=index), open(os.path.join(OUT, 'area_a.json'), 'w'), indent=1)
 log('meshes', len(index), 'blocks', round(len(blob) / 1e6, 1), 'MB')
