@@ -355,7 +355,8 @@ func _append(lane: int, from_point: int) -> void:
 			if j == steps / 2:
 				mid_s = cum[cum.size() - 1]
 		var same := net.lane_road[lane] == net.lane_road[_last_lane]
-		markers.append({"s": mid_s, "s0": s0, "node": net.lane_to[_last_lane], "rank": net.rank(_last_lane),
+		if int(net.node_degree.get(net.lane_to[_last_lane], 0)) >= 3:   # a real junction (2: the road just goes on)
+			markers.append({"s": mid_s, "s0": s0, "node": net.lane_to[_last_lane], "rank": net.rank(_last_lane),
 				"road": net.lane_road[lane] if same else -1, "lane": _last_lane})
 	for j in range(k, pts.size()):
 		_add(pts[j], lim, left - maxf(-sw[j], 0.0), right - maxf(sw[j], 0.0), sw[j])

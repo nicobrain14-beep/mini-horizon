@@ -1086,6 +1086,54 @@ h2 = h + delta * w * (~water | (best_d < 1.5))         # under the road itself e
 h2.astype('<f4').tofile(os.path.join(W, 'height_roads.bin'))
 log('carved')
 
+# ---------------------------------------------------------------- main roads inside the towns are town streets
+# The roads between the towns start at each town's centre, and they and the dirt tracks crossed the towns' blocks as
+# country roads: no sidewalks, no houses along them, a gravel strip between the facades, triangles of grass where
+# they cut the street grid at a slant. Inside a town (its mask) they are town streets now: a road becomes a calle
+# (sidewalks, facades, lamps; cobbles in San Lucero), a dirt track a street. Only the kind changes, after the heights
+# and the carving: the line, the heights and the junctions stay as they were (the races and the GPS keep their roads).
+# A road is split where it enters and leaves a town; runs shorter than TOWN_RUN keep the kind around them; the
+# longest piece keeps the road's id (the races and the events name roads by id).
+TOWN_IN = 0.5                      # town mask (metro, colonial, pueblo) over this: inside a town
+TOWN_RUN = 60.0                    # metres
+TOWN_KIND = {'road': 'calle', 'dirt': 'street'}
+TOWN_KEEP = {'rio', 'playa_oeste', 'rally_bosque', 'antena', 'ceniza', 'brecha0', 'crater', 'barranca_borde'}   # dirt event routes stay as they are
+ROAD_ORIG = {}                     # road id -> (kind, points) before the towns took their pieces: events keep their places
+def town_streets():
+    town = np.clip(urban, 0, 1); out = []; n_conv = 0; m_conv = 0.0; ids = {r['id'] for r in roads}
+    for r in roads:
+        ROAD_ORIG[r['id']] = (r['kind'], r['pts'].copy())
+        if r['kind'] not in TOWN_KIND or r['id'] in TOWN_KEEP: out.append(r); continue
+        P = r['pts']; n = len(P)
+        inn = sample(P[:, 0], P[:, 2], town) > TOWN_IN
+        seg = np.r_[0.0, np.cumsum(np.hypot(*np.diff(P[:, [0, 2]], axis=0).T))]
+        while True:                                     # the shortest run under TOWN_RUN takes its neighbours' kind
+            cuts = [0] + [i for i in range(1, n) if inn[i] != inn[i - 1]] + [n]
+            runs = [(a, b) for a, b in zip(cuts[:-1], cuts[1:])]
+            short = [(seg[min(b, n - 1)] - seg[a], a, b) for a, b in runs if seg[min(b, n - 1)] - seg[a] < TOWN_RUN]
+            if len(runs) == 1 or not short: break
+            _, a, b = min(short); inn[a:b] = ~inn[a:b]
+        if not inn.any(): out.append(r); continue
+        if inn.all():
+            r['kind'] = TOWN_KIND[r['kind']]; out.append(r); n_conv += 1; m_conv += seg[-1]; continue
+        out_runs = [k for k in range(len(runs)) if not inn[runs[k][0]]] or list(range(len(runs)))
+        longest = max(out_runs, key=lambda k: seg[min(runs[k][1], n - 1)] - seg[runs[k][0]])
+        for k, (a, b) in enumerate(runs):
+            b = min(b + 1, n)                           # the pieces share the point where the kind changes
+            piece = {key: (val[a:b] if isinstance(val, np.ndarray) and len(val) == n else val) for key, val in r.items()}
+            if k == longest: piece['id'] = r['id']
+            else:
+                q = k
+                while f"{r['id']}_town{q}" in ids: q += 1
+                piece['id'] = f"{r['id']}_town{q}"; ids.add(piece['id'])
+            if inn[a]:
+                piece['kind'] = TOWN_KIND[r['kind']]; n_conv += 1; m_conv += seg[b - 1] - seg[a]
+            out.append(piece)
+    roads[:] = out
+    return n_conv, m_conv
+_n, _m = town_streets()
+log('roads and dirt tracks inside the towns made town streets: %d pieces, %.1f km' % (_n, _m / 1000))
+
 # ---------------------------------------------------------------- graph: junctions and edges
 HJ = {}
 for ri, r in enumerate(roads):
@@ -1144,7 +1192,9 @@ for ri, end, rj, pj, d in connectors:
 log('graph', len(nodes), 'nodes', len(edges), 'edges', len(connectors), 'connectors')
 
 # ---------------------------------------------------------------- events spread over the state
-def road_by(rid): return next((r for r in roads if r['id'] == rid), None)
+def road_by(rid):
+    if rid in ROAD_ORIG: return dict(id=rid, kind=ROAD_ORIG[rid][0], pts=ROAD_ORIG[rid][1])
+    return next((r for r in roads if r['id'] == rid), None)
 def at(rid, t):
     if road_by(rid) is None and rid in GONE:                    # a stub that ran along other roads (dedupe_corridors)
         P = GONE[rid]; i = int(np.clip(t, 0, 1) * (len(P) - 1))
@@ -1200,7 +1250,7 @@ ev('cometa', 'especial', 'El Cometa', at('punta_azul', 1.0), idea=38)
 ev('leyenda', 'especial', 'Carrera de Leyenda', at('ribera_sur', 0.5), idea=40)
 hi = [('mirador_sierra', (-2650, -3500)), ('mirador_volcan', (560, 1520)), ('mirador_antena', (450, -3500)), ('mirador_punta', (2950, 3350))]
 for eid, p in hi: ev(eid, 'exploracion', 'Mirador', [p[0], round(float(sample(*p, h)), 1), p[1]], idea=45)
-dirt = [r for r in roads if r['kind'] == 'dirt']
+dirt = [dict(id=k, pts=v[1]) for k, v in ROAD_ORIG.items() if v[0] == 'dirt']
 for i in range(12):
     r = dirt[rng.integers(len(dirt))]; P = r['pts'][rng.integers(len(r['pts']))]
     ev(f'letrero{i}', 'exploracion', 'Letrero de Bonus', [round(float(P[0]), 1), round(float(P[1]), 1), round(float(P[2]), 1)], idea=44)

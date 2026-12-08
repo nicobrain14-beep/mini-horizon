@@ -17,7 +17,7 @@ assets/world/godot/:
   the road shader; its ground stays put, so cars drive over smoothly) or left out where fully covered.
 Road surfaces sit 7 cm over the terrain they are sampled from, so the ground never shows through.
 """
-import json, math, os, time
+import json, math, os, re, time
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -259,6 +259,18 @@ def min_runs(mask, n=3):
             i = j
         else: i += 1
     return out
+_CITY = {}
+def city_of(r):
+    """The town a street belongs to: by its id (san_lucero_12), else (a road or a dirt track that became a town
+    street where it crosses a town, build_roads.py town_streets) the town it runs through."""
+    if r['id'] in _CITY: return _CITY[r['id']]
+    base = re.sub(r'_?\d+$', '', r['id']); base = 'ciudad' if base == 'avenida' else base
+    if base not in D['cities']:
+        P = r['pts']; mx, mz = P[len(P) // 2][0], P[len(P) // 2][2]
+        near = min(D['cities'].items(), key=lambda kv: math.hypot(kv[1]['x'] - mx, kv[1]['z'] - mz))
+        if math.hypot(near[1]['x'] - mx, near[1]['z'] - mz) < near[1]['r'] * 1.8: base = near[0]
+    _CITY[r['id']] = base
+    return base
 SIDEWALK_OK = {}                                                  # (road index, side) -> mask over its points
 n_roads = 0; n_dropped = 0
 for ri, r in enumerate(R['roads']):
@@ -267,7 +279,7 @@ for ri, r in enumerate(R['roads']):
     ok = np.array([inside(p[0], p[2]) for p in P])
     if ok.sum() < 2: continue
     n_roads += 1
-    hw = r['hw']; style = 5 if r['id'].startswith('san_lucero_') else STYLE[r['kind']]      # style 5: San Lucero's cobbled streets
+    hw = r['hw']; style = 5 if r['id'].startswith('san_lucero_') or (r['kind'] == 'street' and city_of(r) == 'san_lucero') else STYLE[r['kind']]      # style 5: San Lucero's cobbled streets
     lift = LIFT + PRIO.get(r['kind'], 1) * TIER_LIFT
     bridge = np.zeros(len(P), bool); bridge[r['bridge']] = True
     t = np.gradient(P[:, [0, 2]], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6)
@@ -585,22 +597,33 @@ log('building library', {k: len(v) for k, v in POOL.items()})
 # kinds by place: (weights, gap between buildings in m)
 MIX = {
     'ciudad_main': ({'centro': 0.55, 'modern': 0.45}, (0.0, 0.6)),
-    'ciudad_side': ({'centro': 0.6, 'house': 0.4}, (0.0, 1.0)),
+    'ciudad_side': ({'centro': 0.6, 'house': 0.4}, (0.0, 0.5)),
     'ciudad_hwy': ({'modern': 1.0}, (6.0, 14.0)),
     'ref_tower': ({'modern': 1.0}, (0.0, 3.0)),                 # the city world: by the reference's heights
     'ref_mid': ({'modern': 0.55, 'centro': 0.45}, (0.0, 1.5)),
     'ref_low': ({'centro': 0.85, 'house': 0.15}, (0.0, 1.0)),
     'ref_house': ({'house': 0.55, 'centro': 0.45}, (0.0, 2.5)),
     'colonial_centre': ({'colonial': 0.55, 'centro': 0.35, 'palace': 0.1}, (0.0, 0.0)),
-    'colonial_out': ({'colonial': 0.45, 'centro': 0.25, 'house': 0.3}, (0.0, 1.2)),
-    'pueblo': ({'house': 0.55, 'colonial': 0.45}, (0.3, 2.2)),
+    'colonial_out': ({'colonial': 0.45, 'centro': 0.25, 'house': 0.3}, (0.0, 0.5)),
+    'pueblo': ({'house': 0.55, 'colonial': 0.45}, (0.0, 0.7)),
 }
+EDGE_GAP = 3.0                     # extra metres between houses where the town thins out (town mask 0.55 -> 0)
+CORNER_CLEAR = 3.0                 # metres past the street's half width from a junction where buildings may start
+REAR_SHARE = 0.85                  # share of the front buildings in the busier blocks with one more behind them
+REAR_TOWN = 0.45                   # town mask from which blocks get that back row
+REAR_THIRD = 0.75                  # town mask from which a block may get a third row behind the second
+PALACE_MAX = 3                     # palaces per town, on the streets around the plaza
+PALACE_NEAR = 160.0                # metres from the town's centre
+PALACES = {}
+STREET_TREE_STEP = (10.0, 13.0)    # metres between street trees (one spacing per street side)
+STREET_TREES = []                  # (plant, x, z, scale): rows of trees along the sidewalks, into the vegetation
+def narrow_model(kind, x, z, k):
+    """The k-th narrowest model of the neighbourhood's palette of this kind (to fill a short stretch)."""
+    pool = sorted(palette(kind, x, z), key=lambda m: MODELS[m][3][0] - MODELS[m][2][0])
+    return pool[min(k, len(pool) - 1)] if pool else None
 LANDMARK = {'ciudad': [], 'san_lucero': ['church', 'church', 'kiosk', 'market_hall'], 'tlacotal': ['church'], 'puerto_chico': ['church'], 'los_magueyes': ['church']}
 def pick_kind(mix):
     ks = [k for k in mix if POOL.get(k)]; w = np.array([mix[k] for k in ks]); return ks[rng.choice(len(ks), p=w / w.sum())]
-def city_of(road_id):
-    base = re.sub(r'_?\d+$', '', road_id)
-    return 'ciudad' if base == 'avenida' else base
 rng = np.random.default_rng(21)
 OCC_RES = 1.0
 NO = int(AREA['size'] / OCC_RES)
@@ -663,12 +686,14 @@ def near_highway(x, z):
     return 0 <= i < NA and 0 <= j < NA and hwy_px[i, j]
 town_m = np.clip(C['metro'].astype(np.float32) + C['colonial'].astype(np.float32) + C['mini'].astype(np.float32), 0, 1)
 buildings = []; props = []; walkways = []
-def try_place(mi, x0_, z0_, t_i, n_i, side, hw, back=0.0, max_dh=3.5, pad=False):
-    """Puts model `mi` on the block beside the street point, front to the street (`back` metres behind the
-    sidewalk for the second row of a block). Returns its width or 0. With pad=True (houses in the country) the
-    ground under it is levelled into a terrace that blends into the hillside, so it may stand on steeper land."""
+LAST_D = [0.0]                                                 # depth of the last building placed (m)
+def try_place(mi, x0_, z0_, t_i, n_i, side, hw, back=0.0, max_dh=3.5, pad=False, sc=None):
+    """Puts model `mi` on the block beside the street point (the middle of its front), front to the street (`back`
+    metres behind the sidewalk for the back row of a block). Returns its width or 0. With pad=True (houses in the
+    country) the ground under it is levelled into a terrace that blends into the hillside, so it may stand on
+    steeper land."""
     path_, kit, mn, mx = MODELS[mi]
-    sc = rng.uniform(0.96, 1.04)
+    if sc is None: sc = rng.uniform(0.96, 1.04)
     w = (mx[0] - mn[0]) * sc; d = (mx[2] - mn[2]) * sc
     ang = math.atan2(t_i[0], t_i[1])                           # the street's heading
     yaw = ang + (math.pi / 2 if side > 0 else -math.pi / 2)    # the model's front (+Z) points to the road
@@ -688,6 +713,7 @@ def try_place(mi, x0_, z0_, t_i, n_i, side, hw, back=0.0, max_dh=3.5, pad=False)
     cy, sy = math.cos(yaw), math.sin(yaw)
     px = cx - (mcx * cy + mcz * sy); pz = cz - (-mcx * sy + mcz * cy)
     buildings.append([mi, round(px, 2), round(min(hs) - 0.25, 2), round(pz, 2), round(yaw, 4), round(sc, 3)])
+    LAST_D[0] = d
     return w
 # landmarks first: the church (and the kiosk, the market hall) on the streets closest to each town's centre
 for city, kinds in LANDMARK.items():
@@ -696,7 +722,7 @@ for city, kinds in LANDMARK.items():
     if not inside(*cxy): continue
     spots = []
     for r in R['roads']:
-        if r['kind'] not in TOWN or city_of(r['id']) != city: continue
+        if r['kind'] not in TOWN or city_of(r) != city: continue
         P = np.array(r['pts'], np.float64)
         t = np.gradient(P[:, [0, 2]], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6); nrm = np.stack([-t[:, 1], t[:, 0]], 1)
         for i in range(0, len(P), 2):
@@ -716,7 +742,7 @@ for ri, r in enumerate(R['roads']):
     ok = np.array([inside(p[0], p[2]) for p in P])
     if ok.sum() < 3: continue
     hw = r['hw']
-    city = city_of(r['id'])
+    city = city_of(r)
     cxy = (D['cities'][city]['x'], D['cities'][city]['z']) if city in D['cities'] else (1e9, 1e9)
     t = np.gradient(P[:, [0, 2]], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6); nrm = np.stack([-t[:, 1], t[:, 0]], 1)
     jd = np.array([junction_dist(p[0], p[2]) for p in P])
@@ -736,14 +762,15 @@ for ri, r in enumerate(R['roads']):
         # residential streets, hydrants near the corners, now and then a utility box; cars parked at the curb
         face = lambda i: math.atan2(-nrm[i][0] * side, -nrm[i][1] * side)      # towards the road
         along_yaw = lambda i: math.atan2(t[i][0], t[i][1])
-        cd = math.hypot(P[0][0] - (D['cities'].get(city_of(r['id']), {'x': 1e9})['x']), P[0][2] - (D['cities'].get(city_of(r['id']), {'z': 1e9})['z']))
-        leafy = r['kind'] == 'street' and city_of(r['id']) not in ('san_lucero',)
+        cd = math.hypot(P[0][0] - (D['cities'].get(city_of(r), {'x': 1e9})['x']), P[0][2] - (D['cities'].get(city_of(r), {'z': 1e9})['z']))
+        taken_s = []                                                   # where lamps and benches stand on this side
         s = rng.uniform(0, 20) + (0 if side > 0 else 16)
         while s < along[-1]:
             i = min(int(np.searchsorted(along, s)), len(P) - 1)
             if ok[i] and jd[i] > hw + 6:
+                taken_s += [s, s + 5.0]
                 o = hw + 0.45
-                modern = r['kind'] == 'avenue' or city_of(r['id']) == 'ciudad'      # tall modern lamps; classic ones in the towns
+                modern = r['kind'] == 'avenue' or city_of(r) == 'ciudad'      # tall modern lamps; classic ones in the towns
                 prop('lamp_city' if modern and 'lamp_city' in PROPS else 'lamp', P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o, face(i))
                 # a bench (with its bin) a few metres on, against the facades, in the busier streets
                 if float(bilinear(town_m, P[i][0], P[i][2])) > 0.5 and rng.random() < 0.4:
@@ -778,22 +805,40 @@ for ri, r in enumerate(R['roads']):
             if ok[i] and jd[i] > hw + 8:
                 roll = rng.random(); o = hw + 1.6
                 x, z = P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o
-                if leafy and roll < 0.5: prop('tree', x, z, rng.uniform(0, 6.283), rng.uniform(0.85, 1.15))
-                elif 0.5 <= roll < 0.54: prop('utility', P[i][0] + nrm[i][0] * side * (hw + 2.1), P[i][2] + nrm[i][1] * side * (hw + 2.1), face(i) + math.pi)
+                if 0.5 <= roll < 0.54: prop('utility', P[i][0] + nrm[i][0] * side * (hw + 2.1), P[i][2] + nrm[i][1] * side * (hw + 2.1), face(i) + math.pi)
                 elif 0.54 <= roll < 0.8 and r['kind'] != 'avenue':
                     oc = hw - 1.25                                             # parked at the curb, along the street
                     prop('car', P[i][0] + nrm[i][0] * side * oc, P[i][2] + nrm[i][1] * side * oc, along_yaw(i) + (0 if side > 0 else math.pi), 1.0, 0.0)
             s += rng.uniform(14, 24)
+        # street trees: one row along the curb, evenly spaced, in the residential streets of the pueblos and the
+        # outer barrios of San Lucero (its colonial centre has none, like the real ones); not at the corners, by a
+        # lamp or a bench. They are plants of the vegetation (impostors far away, wind, trunks the car hits).
+        if r['kind'] in ('street', 'calle') and city != 'ciudad':
+            step = rng.uniform(*STREET_TREE_STEP); kind_t = 'fig' if rng.random() < 0.6 else 'broadleaf'
+            s = rng.uniform(3.0, step)
+            while s < along[-1]:
+                i = min(int(np.searchsorted(along, s)), len(P) - 1)
+                cd_ = math.hypot(P[i][0] - cxy[0], P[i][2] - cxy[1])
+                if ok[i] and jd[i] > hw + 9 and not (city == 'san_lucero' and cd_ < 240) and float(bilinear(town_m, P[i][0], P[i][2])) > 0.2 \
+                        and all(abs(s - q) > 3.5 for q in taken_s):
+                    o = hw + 0.75; x, z = P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o
+                    if not on_other_road(x, z):
+                        STREET_TREES.append((kind_t, x, z, rng.uniform(0.85, 1.1) if kind_t == 'fig' else rng.uniform(0.55, 0.68)))
+                s += step
         for end_i in (0, len(P) - 1):                                     # a hydrant near each corner
             j = int(np.searchsorted(along, along[end_i] + (12 if end_i == 0 else -12))); j = min(max(j, 0), len(P) - 1)
             if ok[j] and rng.random() < 0.35 and jd[j] > hw + 5:
                 o = hw + 0.6
                 prop('hydrant', P[j][0] + nrm[j][0] * side * o, P[j][2] + nrm[j][1] * side * o, face(j))
-        # buildings, front on the sidewalk; never the same model twice in a row
-        s = rng.uniform(0, 6); last = -1
+        # buildings, front on the sidewalk, one beside the other like a real street: each stands on its own stretch
+        # of the street (the middle of its front there), so the fronts follow the sidewalk line with no overlaps and
+        # no random gaps; never the same model twice in a row. Where a model does not fit (the ground, a corner),
+        # narrower ones are tried before the stretch is left empty. In the busier blocks some get a building right
+        # behind them, parallel, so the block fills in rows instead of houses scattered at random angles.
+        s = rng.uniform(0, 2); last = -1
         while s < along[-1]:
             i = min(int(np.searchsorted(along, s)), len(P) - 1)
-            if not ok[i] or jd[i] < hw + 7.0: s += 3.0; continue
+            if not ok[i] or jd[i] < hw + CORNER_CLEAR: s += 1.5; continue
             x0_, z0_ = P[i][0], P[i][2]
             townness = float(bilinear(town_m, x0_, z0_))
             if townness < 0.3 and rng.random() < 0.35: s += 8.0; continue
@@ -813,28 +858,55 @@ for ri, r in enumerate(R['roads']):
             else:
                 place = 'pueblo'
             mix, gap = MIX[place]
-            placed = 0.0
-            for attempt in range(7):                          # a model that does not fit: try another one
-                mi = pick_model(pick_kind(mix), x0_, z0_, target_h)
-                if mi == last: continue
-                placed = try_place(mi, x0_, z0_, t[i], nrm[i], side, hw)
-                if placed: USE[mi] = USE.get(mi, 0) + 1; break
+            placed = 0.0; c = i
+            for attempt in range(10):                         # a model that does not fit: another, then narrower ones
+                kind_pick = pick_kind(mix)
+                if kind_pick == 'palace' and (centre_d > PALACE_NEAR or PALACES.get(city, 0) >= PALACE_MAX): kind_pick = 'colonial'
+                if kind_pick == 'palace' and attempt >= 6: continue
+                mi = pick_model(kind_pick, x0_, z0_, target_h) if attempt < 6 else narrow_model(kind_pick, x0_, z0_, attempt - 6)
+                if mi is None or mi == last: continue
+                sc = rng.uniform(0.96, 1.04); w_ = (MODELS[mi][3][0] - MODELS[mi][2][0]) * sc
+                if s + w_ > along[-1]: continue
+                c = min(int(np.searchsorted(along, s + w_ / 2)), len(P) - 1)
+                if not ok[c]: continue
+                placed = try_place(mi, P[c][0], P[c][2], t[c], nrm[c], side, hw, sc=sc)
+                if placed:
+                    USE[mi] = USE.get(mi, 0) + 1
+                    if MODELS[mi][1] == 'palace': PALACES[city] = PALACES.get(city, 0) + 1
+                    break
             if not placed: s += 1.0; continue
+            front_d = LAST_D[0]
+            x0_, z0_ = P[c][0], P[c][2]
             # now and then something in front of the door: a planter, a potted plant, bags or crates by a shop
             kind_ = MODELS[mi][1]
-            front_ = math.atan2(-nrm[i][0] * side, -nrm[i][1] * side)            # facing the road
-            at_ = lambda o, a: (x0_ + nrm[i][0] * side * o + t[i][0] * a, z0_ + nrm[i][1] * side * o + t[i][1] * a)
+            front_ = math.atan2(-nrm[c][0] * side, -nrm[c][1] * side)            # facing the road
+            at_ = lambda o, a: (x0_ + nrm[c][0] * side * o + t[c][0] * a, z0_ + nrm[c][1] * side * o + t[c][1] * a)
             life = rng.random()
             if kind_ in ('centro', 'colonial', 'palace') and centre_d < 260 and life < 0.16 and 'cafe' in PROPS and placed > 6:
                 for q in range(int(rng.integers(1, 3))):                       # a cafe's tables along the facade
-                    prop('cafe', *at_(hw + 2.15, (q - 0.5) * 2.3 + rng.uniform(-0.3, 0.3)), math.atan2(t[i][0], t[i][1]) + rng.uniform(-0.15, 0.15))
+                    prop('cafe', *at_(hw + 2.15, (q - 0.5) * 2.3 + rng.uniform(-0.3, 0.3)), math.atan2(t[c][0], t[c][1]) + rng.uniform(-0.15, 0.15))
             elif kind_ in ('house', 'colonial') and place in ('pueblo', 'colonial_out') and life < 0.14 and 'chair' in PROPS:
                 for q in range(int(rng.integers(1, 3))):                       # plastic chairs by the door, to sit and watch the street
                     prop('chair', *at_(hw + 2.3, rng.uniform(-0.3, 0.3) * placed + q * 0.8), front_ + rng.uniform(-0.5, 0.5))
             elif kind_ in ('centro', 'colonial', 'house') and life < 0.42:
                 prop(['planter', 'pot', 'clutter'][rng.choice(3, p=[0.4, 0.35, 0.25])], *at_(hw + 2.45, rng.uniform(-0.35, 0.35) * placed), front_ + rng.uniform(-0.4, 0.4))
+            # the back rows: buildings right behind this one, parallel to it, no wider than it by much (a third row
+            # only in the densest blocks), so the block fills in rows instead of houses scattered at random angles
+            depth, prev = front_d, mi
+            rear_mix = {k: v for k, v in mix.items() if k != 'palace'}
+            for row in range(2 if townness >= REAR_THIRD else 1):
+                if townness < REAR_TOWN or rng.random() >= REAR_SHARE: break
+                put = False
+                for attempt in range(5):
+                    mi2 = pick_model(pick_kind(rear_mix), x0_, z0_) if attempt < 3 else narrow_model(pick_kind(rear_mix), x0_, z0_, attempt - 3)
+                    if mi2 is None or mi2 == prev: continue
+                    sc2 = rng.uniform(0.96, 1.04)
+                    if (MODELS[mi2][3][0] - MODELS[mi2][2][0]) * sc2 > placed + 1.5: continue
+                    if try_place(mi2, x0_, z0_, t[c], nrm[c], side, hw, back=depth + rng.uniform(0.5, 1.5), sc=sc2):
+                        USE[mi2] = USE.get(mi2, 0) + 1; depth += LAST_D[0] + 1.0; prev = mi2; put = True; break
+                if not put: break
             last = mi
-            s += placed + rng.uniform(*gap)
+            s += placed + rng.uniform(*gap) + max(0.0, 0.55 - townness) * EDGE_GAP
 CUR_ROAD = -1
 # the plazas: jacarandas and benches (each with a bin) around each town's centre, where the ground is free
 for k, c in D['cities'].items():
@@ -861,33 +933,8 @@ for k, c in D['cities'].items():
         occ[max(ci - 3, 0):ci + 4, max(cj - 3, 0):cj + 4] = 150
         role = 'cart' if q % 2 == 0 else 'picnic'
         if role in PROPS: prop(role, x, z, math.atan2(c['x'] - x, c['z'] - z) + (0.0 if role == 'cart' else rng.uniform(0, 3.14)), 1.0, 0.0)
-# the second row of each block in the busier parts of the towns: buildings behind the street fronts, seen in the
-# gaps between them and from the hills (the blocks are full, like a real town, not one row of facades)
 n_front = len(buildings)
-for r in R['roads']:
-    if r['kind'] not in TOWN: continue
-    P = np.array(r['pts'], np.float64)
-    if sum(1 for p in P if inside(p[0], p[2])) < 3: continue
-    hw = r['hw']; city = city_of(r['id'])
-    cxy = (D['cities'][city]['x'], D['cities'][city]['z']) if city in D['cities'] else (1e9, 1e9)
-    t = np.gradient(P[:, [0, 2]], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6); nrm = np.stack([-t[:, 1], t[:, 0]], 1)
-    along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, [0, 2]], axis=0).T))])
-    for side in (-1.0, 1.0):
-        s = rng.uniform(0, 10)
-        while s < along[-1]:
-            i = min(int(np.searchsorted(along, s)), len(P) - 1)
-            x0_, z0_ = P[i][0], P[i][2]
-            if not inside(x0_, z0_) or float(bilinear(town_m, x0_, z0_)) < 0.6 or rng.random() < 0.35: s += 10.0; continue
-            if city == 'ciudad': mix = MIX['ciudad_side'][0]
-            elif city == 'san_lucero': mix = MIX['colonial_centre' if math.hypot(x0_ - cxy[0], z0_ - cxy[1]) < 240 else 'colonial_out'][0]
-            else: mix = MIX['pueblo'][0]
-            placed = 0.0
-            for attempt in range(4):
-                mi = pick_model(pick_kind(mix), x0_, z0_)
-                placed = try_place(mi, x0_, z0_, t[i], nrm[i], side, hw, back=rng.uniform(13.0, 19.0))
-                if placed: USE[mi] = USE.get(mi, 0) + 1; break
-            s += (placed + rng.uniform(0.5, 2.0)) if placed else 4.0
-log('second-row buildings', len(buildings) - n_front)
+log('town buildings (front and back rows)', n_front)
 log('props', {k: sum(1 for p_ in props if MODELS[p_[0]][1] == 'prop_' + k) for k in PROPS})
 # ---------------------------------------------------------------- the countryside: farms and houses along the roads
 # Every few hundred metres along the roads and dirt tracks outside the towns, now and then a ranch: a house (or the
@@ -912,6 +959,8 @@ def flatten_pad(cx, cz, w, d, ang, y):
     PAD[sub] |= (e <= 0) & (wgt > 0.99)
     return y
 RURAL_MIX = {'house': 0.75, 'hacienda': 0.25}
+RANCH_STEP = (170.0, 420.0)        # metres along a country road from one ranch to the next (before: 280-650)
+RANCH_SKIP = (120.0, 260.0)        # and past a stretch left empty (before: 200-400)
 farm_m = np.clip(C['farmland'].astype(np.float32) + C['farm'].astype(np.float32), 0, 1)
 forest_f = C['forest'].astype(np.float32)
 n_farms = 0
@@ -932,7 +981,7 @@ for r in R['roads']:
             s += 40.0; continue
         fm = float(bilinear(farm_m, x0_, z0_)); fo = float(bilinear(forest_f, x0_, z0_))
         if rng.random() > 0.85 + 0.15 * fm - 0.25 * fo:             # more ranches by the fields, fewer in the woods
-            s += rng.uniform(200, 400); continue
+            s += rng.uniform(RANCH_SKIP[0], RANCH_SKIP[1]); continue
         placed = 0.0
         for attempt in range(8):                                    # both sides, near and farther back
             side = 1.0 if (attempt + n_farms) % 2 else -1.0
@@ -959,7 +1008,7 @@ for r in R['roads']:
                 ci, cj = int((z - AREA['z0']) / OCC_RES), int((x - AREA['x0']) / OCC_RES)
                 if 0 <= ci < NO and 0 <= cj < NO and not occ[ci, cj]:
                     prop(['clutter', 'pot', 'chair'][q % 3], x, z, rng.uniform(0, 6.283), 1.0, 0.0)
-            s += placed + rng.uniform(280, 650)
+            s += placed + rng.uniform(RANCH_STEP[0], RANCH_STEP[1])
         else:
             s += 25.0
 log('ranches along the country roads', n_farms, 'buildings', len(buildings) - n_b0, 'props', len(props) - n_p0)
@@ -977,6 +1026,9 @@ log('ranch terraces', int(PAD.sum() * AREA['spacing'] ** 2), 'm2')
 # yards. Never on roads, shoulders, sidewalks, buildings, plazas or water (the occupancy map, 3 m clear), never
 # on cliffs or snow. Written to veg_a.bin: float32 records (plant, x, y, z, yaw, scale).
 from scipy.ndimage import maximum_filter, gaussian_filter, distance_transform_edt
+WOODS_MORE = 1.2                   # tree density x this in the woods (before: 1)
+OPEN_MORE = 1.4                    # and in the open land and by the fields
+YARD_DENS = (0.06, 0.13)           # plants per 5 m cell in the town yards: near a street, deep in a block (before: 0.035)
 VEG = json.load(open(os.path.join(ROOT, 'assets', 'models', 'vegetation', 'library.json')))
 VNAMES = [p['name'] for p in VEG['plants']]; VID = {n: i for i, n in enumerate(VNAMES)}
 vrng = np.random.default_rng(77)
@@ -1003,19 +1055,21 @@ def choose(mask, weights):
     names = [n for n in weights if n in VID]; w = np.cumsum([weights[n] for n in names]); w /= w[-1]
     idx = np.searchsorted(w, pick[mask]); species[mask] = np.array([VID[n] for n in names])[np.minimum(idx, len(names) - 1)]
 woods = (fo > 0.35) & (twn < 0.3) & (ash < 0.5)
-dens[woods] = (fo * (0.07 + 0.62 * clump ** 2))[woods]
+dens[woods] = np.minimum(fo * (0.07 + 0.62 * clump ** 2) * WOODS_MORE, 0.95)[woods]
 high, mid_, low = woods & (hh > 380), woods & (hh > 150) & (hh <= 380), woods & (hh <= 150)
 choose(high, {'pine': 0.6, 'spruce': 0.34, 'bush': 0.06})
 choose(mid_, {'pine': 0.45, 'broadleaf': 0.28, 'spruce': 0.1, 'bush': 0.14, 'fig': 0.03})
 choose(low, {'broadleaf': 0.42, 'pine': 0.2, 'fig': 0.1, 'bush': 0.24, 'palm_fan': 0.04})
 openl = ~woods & (fa < 0.35) & (twn < 0.3) & (ash < 0.5)
-dens[openl] = (0.01 + 0.13 * clump ** 3)[openl]
+dens[openl] = ((0.01 + 0.13 * clump ** 3) * OPEN_MORE)[openl]
 choose(openl, {'broadleaf': 0.3, 'bush': 0.3, 'fig': 0.08, 'yucca': 0.1, 'yucca_tall': 0.06, 'cactus_column': 0.07, 'maguey': 0.09})
 fields = ~woods & (fa >= 0.35) & (twn < 0.3)
-dens[fields] = 0.004 + 0.03 * (fine[fields] > 0.93)                    # lone trees and a few bushes by the field edges
+dens[fields] = (0.004 + 0.03 * (fine[fields] > 0.93)) * OPEN_MORE      # lone trees and a few bushes by the field edges
 choose(fields, {'broadleaf': 0.55, 'bush': 0.3, 'fig': 0.15})
 yards = (twn >= 0.3)
-dens[yards] = 0.035
+# the yards and patios inside the blocks: deep in a block (far from the streets) more trees, as in the real towns
+deep_ = ROAD_D[ia, ja] > 14.0
+dens[yards] = np.where(deep_[yards], YARD_DENS[1], YARD_DENS[0])
 choose(yards, {'fig': 0.3, 'broadleaf': 0.28, 'palm_fan': 0.22, 'bush': 0.15, 'palm_coco': 0.05})
 shore = (d_lake < 50) & (hh < LAKE + 10) & ~yards
 dens[shore] = np.maximum(dens[shore], 0.08); choose(shore, {'broadleaf': 0.7, 'bush': 0.3})
@@ -1049,6 +1103,11 @@ yaw = vrng.uniform(0, 2 * math.pi, len(rec))
 big = np.isin(rec[:, 0], [VID[n] for n in ('pine', 'spruce', 'broadleaf', 'palm_coco', 'palm_fan') if n in VID])
 scl = np.where(big, vrng.uniform(0.72, 1.3, len(rec)), vrng.uniform(0.8, 1.2, len(rec)))
 veg = np.column_stack([rec[:, 0], rec[:, 1], ys, rec[:, 2], yaw, scl]).astype('<f4')
+if STREET_TREES:
+    st = np.array([(VID[n], x, z, sc_) for n, x, z, sc_ in STREET_TREES if n in VID], np.float64)
+    st_y = terrain_h(st[:, 1], st[:, 2]) + LIFT + 0.1                     # on the sidewalk
+    veg = np.vstack([veg, np.column_stack([st[:, 0], st[:, 1], st_y, st[:, 2], vrng.uniform(0, 2 * math.pi, len(st)), st[:, 3]]).astype('<f4')])
+    log('street trees', len(st))
 veg = veg[np.lexsort((veg[:, 1], veg[:, 3]))]                           # rows of the area together: Godot reads it chunk by chunk
 veg.tofile(os.path.join(OUT, 'veg_a.bin'))
 log('vegetation', len(veg), {n: int((veg[:, 0] == i).sum()) for i, n in enumerate(VNAMES)}, 'agave rows', len(mag))

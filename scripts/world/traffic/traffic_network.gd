@@ -47,6 +47,7 @@ var lane_next: Array[PackedInt32Array] = []
 var lane_alive := PackedByteArray()
 var lane_length := PackedFloat32Array()
 var alive_count: int = 0
+var node_degree: Dictionary = {}       ## node -> roads with traffic that meet there (2: a road just goes on)
 
 var _roads: Array = []
 var _i0 := PackedInt32Array()          # per edge: first and last road point
@@ -92,6 +93,10 @@ func load_json(path: String, models: Array = [], props: Array = [], obstacle_kit
 	_one_way_streets()
 	_drop_dead_ends()
 	_build_spawn_cells()
+	for e in lane_road.size() / 2:
+		if lane_alive[2 * e] or lane_alive[2 * e + 1]:
+			for n in [lane_from[2 * e], lane_to[2 * e]]:
+				node_degree[n] = int(node_degree.get(n, 0)) + 1
 	return true
 
 
