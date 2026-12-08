@@ -17,7 +17,7 @@ assets/world/godot/:
   the road shader; its ground stays put, so cars drive over smoothly) or left out where fully covered.
 Road surfaces sit 7 cm over the terrain they are sampled from, so the ground never shows through.
 """
-import json, math, os, re, time
+import collections, json, math, os, re, time
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -532,21 +532,75 @@ TLIGHT = models_of('roads', 'traffic-light.glb')[0]
 PROP_SCALE = {LIGHT: 10.0, POLE: 15.0, TLIGHT: 11.0}
 # street props (Poly Haven, CC0; assets/models/props/library.json): role -> model indices
 PROPS = {}
+MODEL_EXTRA = {}                                               # model index -> collide / radius / view / shadow
 _pl = os.path.join(ROOT, 'assets', 'models', 'props', 'library.json')
 if os.path.exists(_pl):
     for e in json.load(open(_pl))['models']:
         mn, mx = glb_bounds(os.path.join(ROOT, e['path'][len('res://'):]))
         MODELS.append([e['path'], 'prop_' + e['role'], mn, mx]); PROPS.setdefault(e['role'], []).append(len(MODELS) - 1)
-def prop(role, x, z, yaw, scale=1.0, lift=0.16):
+        if 'collide' in e:                                     # how the game treats it (scripts/world/town_models.gd)
+            MODEL_EXTRA[len(MODELS) - 1] = {k: e[k] for k in ('collide', 'radius', 'view', 'shadow') if k in e}
+# ---------------------------------------------------------------- life in the towns (doorsteps, corners, yards)
+LIFE_SHOP = 0.55                   # share of shop fronts near the centre with goods out on the sidewalk
+LIFE_HOME = 0.75                   # share of house fronts with something by the door
+SHOP_NEAR = 300.0                  # metres from a town's centre where the ground floors are shops
+# doorstep scenes: (weight, [(role, along the facade as a share of its width, metres off the wall, turn, aligned)])
+# turn: 0 faces the street, 1 along the facade; off: 0.35 m is against the wall, 2.3 m is at the curb
+SHOP_SCENES = [
+    (3, [('shop', -0.25, 0.45, 1, True), ('yard', 0.05, 0.5, 0, False), ('shop', 0.3, 0.45, 0, False)]),     # shelves, crates, a basket
+    (2, [('shop', 0.0, 0.5, 0, False), ('pot', 0.35, 0.4, 0, False)]),                                      # chalkboard or rack and a pot
+    (2, [('table', 0.0, 0.9, 0, False), ('chair', -0.18, 0.9, 0, False), ('chair', 0.18, 0.9, 2, False)]),  # a table with two plastic chairs
+    (1, [('barrel', -0.3, 0.45, 0, False), ('yard', 0.25, 0.45, 0, False)]),
+    (1, [('moto', 0.0, 2.15, 1, True)]),                                                                    # a scooter at the curb
+]
+HOME_SCENES = [
+    (4, [('pot', -0.3, 0.4, 0, False), ('pot', 0.3, 0.4, 0, False)]),                                        # pots each side of the door
+    (3, [('seat', -0.2, 0.55, 0, False), ('pot', 0.3, 0.4, 0, False)]),                                     # a chair to watch the street
+    (2, [('chair', -0.15, 0.6, 0, False), ('chair', 0.12, 0.6, 0, False)]),
+    (2, [('barrel', -0.35, 0.4, 0, False), ('yard', -0.2, 0.4, 0, False)]),                                 # the water drum and a bucket
+    (2, [('bike', 0.1, 0.4, 1, True)]),                                                                     # a bike against the wall
+    (2, [('moto', 0.0, 2.15, 1, True)]),
+    (1, [('yard', 0.3, 0.4, 0, False), ('pot', -0.3, 0.4, 0, False), ('planter', 0.0, 0.35, 0, False)]),     # gas tank or crates and plants
+    (1, [('clutter', 0.25, 0.4, 0, False), ('clutter', 0.32, 0.5, 0, False)]),                              # bags out for the truck
+]
+def pick_scene(scenes):
+    w = np.array([s_[0] for s_ in scenes], float); return scenes[rng.choice(len(scenes), p=w / w.sum())][1]
+def doorstep(scenes, at_, hw, width, front_, t_c):
+    """One small scene in front of a building: `at_(off, along)` gives a point `off` metres from the street's
+    middle and `along` metres along it."""
+    heading = math.atan2(t_c[0], t_c[1])
+    for role, a, off, turn, al in pick_scene(scenes):
+        if role not in PROPS: continue
+        yaw = front_ if turn == 0 else (heading if turn == 1 else front_ + rng.uniform(0.5, 1.2))
+        x_, z_ = at_(hw + 2.8 - off, a * width + rng.uniform(-0.15, 0.15))
+        prop(role, x_, z_, yaw + (0 if al else rng.uniform(-0.3, 0.3)), 1.0, 0.16, align=al)
+LONG_ROLES = ('bike', 'moto', 'vendor', 'yard_big', 'busstop', 'dumpster', 'bench', 'table', 'shop')
+PROP_GAP = 0.45                    # metres kept between a new prop and any other (nothing stands inside a lamp post)
+_prop_cells = {}; _prop_seen = [0]
+def prop_clear(x, z, r):
+    """No prop yet within r metres of x, z (props put by any step so far)."""
+    for k in range(_prop_seen[0], len(props)):
+        p_ = props[k]; _prop_cells.setdefault((int(p_[1] // 2), int(p_[3] // 2)), []).append((p_[1], p_[3]))
+    _prop_seen[0] = len(props)
+    ci, cj = int(x // 2), int(z // 2)
+    return not any((px_ - x) ** 2 + (pz_ - z) ** 2 < r * r for i in (ci - 1, ci, ci + 1) for j in (cj - 1, cj, cj + 1) for px_, pz_ in _prop_cells.get((i, j), ()))
+def prop(role, x, z, yaw, scale=1.0, lift=0.16, align=False):
     """A street prop standing on the sidewalk (or the ground) at x, z. Never on the lanes of another road than
-    the street it belongs to (CUR_ROAD), e.g. where a street runs into the highway at a shallow angle."""
-    if role not in PROPS: return
+    the street it belongs to (CUR_ROAD), e.g. where a street runs into the highway at a shallow angle. With
+    align=True the model's long side lies along `yaw` (a bike against a wall, a cart along the curb). Returns
+    the model index, or None when nothing was put."""
+    if role not in PROPS: return None
     mi = PROPS[role][rng.integers(len(PROPS[role]))]
-    half = 2.5 if role == 'car' else 0.0                       # a parked car: its two ends too
+    mn_, mx_ = MODELS[mi][2], MODELS[mi][3]
+    if align and (mx_[0] - mn_[0]) > (mx_[2] - mn_[2]): yaw += math.pi / 2
+    half = 2.5 if role == 'car' else max(mx_[0] - mn_[0], mx_[2] - mn_[2]) * scale * 0.5 if role in LONG_ROLES else 0.0
     spots = [(x + math.sin(yaw) * k, z + math.cos(yaw) * k) for k in ((-half, 0.0, half) if half else (0.0,))]
-    if any(on_other_road(*p_) for p_ in spots): return
-    if role in ('car', 'works', 'barrier') and any(on_race_route(*p_) for p_ in spots): return
+    if any(on_other_road(*p_) for p_ in spots): return None
+    if role in ('car', 'works', 'barrier', 'vendor', 'busstop', 'dumpster') and any(on_race_route(*p_) for p_ in spots): return None
+    gap = PROP_GAP * (0.55 if role == 'clutter' else 1.0)
+    if not all(prop_clear(*p_, gap) for p_ in spots): return None
     props.append([mi, round(float(x), 2), round(float(terrain_h(x, z)) + LIFT + lift, 2), round(float(z), 2), round(float(yaw), 3), round(float(scale), 3)])
+    return mi
 LIB = json.load(open(os.path.join(LIB_DIR, 'library.json')))
 POOL = {}                                                      # kind -> model indices
 MATS = {}                                                      # model index -> materials (draw calls per copy group)
@@ -694,12 +748,19 @@ def try_place(mi, x0_, z0_, t_i, n_i, side, hw, back=0.0, max_dh=3.5, pad=False,
     steeper land."""
     path_, kit, mn, mx = MODELS[mi]
     if sc is None: sc = rng.uniform(0.96, 1.04)
-    w = (mx[0] - mn[0]) * sc; d = (mx[2] - mn[2]) * sc
+    d = (mx[2] - mn[2]) * sc
     ang = math.atan2(t_i[0], t_i[1])                           # the street's heading
-    yaw = ang + (math.pi / 2 if side > 0 else -math.pi / 2)    # the model's front (+Z) points to the road
     off = hw + 2.8 + 0.3 + back + d / 2
     cx, cz = x0_ + n_i[0] * side * off, z0_ + n_i[1] * side * off
-    ci, cj, inside_all = footprint_cells(cx, cz, max(w - 1.2, 1.0), max(d - 1.2, 1.0), ang)
+    return place_building(mi, cx, cz, ang, side, sc, max_dh, pad)
+def place_building(mi, cx, cz, ang, side, sc, max_dh=3.5, pad=False, margin=0.0):
+    """Puts model `mi` with its footprint centred at cx, cz, its sides along the heading `ang` and its front
+    (+Z) towards the street on `side`. `margin` metres around it must be free too (a yard between houses).
+    Returns its width or 0."""
+    path_, kit, mn, mx = MODELS[mi]
+    w = (mx[0] - mn[0]) * sc; d = (mx[2] - mn[2]) * sc
+    yaw = ang + (math.pi / 2 if side > 0 else -math.pi / 2)    # the model's front (+Z) points to the road
+    ci, cj, inside_all = footprint_cells(cx, cz, max(w - 1.2 + 2 * margin, 1.0), max(d - 1.2 + 2 * margin, 1.0), ang)
     if not inside_all or occ[ci, cj].any(): return 0.0
     ci, cj, _ = footprint_cells(cx, cz, w, d, ang)
     corners = [(cx + math.sin(ang) * a * w / 2 + math.cos(ang) * b * d / 2, cz + math.cos(ang) * a * w / 2 - math.sin(ang) * b * d / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -888,8 +949,10 @@ for ri, r in enumerate(R['roads']):
             elif kind_ in ('house', 'colonial') and place in ('pueblo', 'colonial_out') and life < 0.14 and 'chair' in PROPS:
                 for q in range(int(rng.integers(1, 3))):                       # plastic chairs by the door, to sit and watch the street
                     prop('chair', *at_(hw + 2.3, rng.uniform(-0.3, 0.3) * placed + q * 0.8), front_ + rng.uniform(-0.5, 0.5))
-            elif kind_ in ('centro', 'colonial', 'house') and life < 0.42:
-                prop(['planter', 'pot', 'clutter'][rng.choice(3, p=[0.4, 0.35, 0.25])], *at_(hw + 2.45, rng.uniform(-0.35, 0.35) * placed), front_ + rng.uniform(-0.4, 0.4))
+            elif kind_ in ('centro', 'colonial', 'palace') and (centre_d < SHOP_NEAR or city == 'ciudad') and life < LIFE_SHOP and placed > 4:
+                doorstep(SHOP_SCENES, at_, hw, placed, front_, t[c])
+            elif kind_ in ('centro', 'colonial', 'house') and life < LIFE_HOME:
+                doorstep(HOME_SCENES, at_, hw, placed, front_, t[c])
             # the back rows: buildings right behind this one, parallel to it, no wider than it by much (a third row
             # only in the densest blocks), so the block fills in rows instead of houses scattered at random angles
             depth, prev = front_d, mi
@@ -936,6 +999,188 @@ for k, c in D['cities'].items():
 n_front = len(buildings)
 log('town buildings (front and back rows)', n_front)
 log('props', {k: sum(1 for p_ in props if MODELS[p_[0]][1] == 'prop_' + k) for k in PROPS})
+# ---------------------------------------------------------------- life in the towns: corners, empty lots, yards
+# The street corners get a small scene on the sidewalk (a bench with its bin, a food cart under an umbrella with
+# plastic chairs, a phone, pots, an ALTO sign); the empty lots of the blocks get houses, front to the nearest
+# street like their neighbours; the yards behind the houses get what people keep there (water drums, a table
+# with chairs, a wheelbarrow and cinder blocks, a tinaco, pots, a bike, a car). Everything lines up with the
+# nearest street, so the blocks stay tidy.
+from scipy.ndimage import distance_transform_edt
+from scipy.spatial import cKDTree
+CORNER_SHARE = 0.75                # share of the town corners with a scene
+LOT_R = 4.5                        # metres of free ground all around (a disc) where a house may go
+LOT_MARGIN = 0.8                   # metres kept free around a new house (its yard)
+LOT_SHARE = 0.85                   # share of the empty lots that get a house
+PLAZA_KEEP = 75.0                  # metres around each town's centre kept open (the plaza)
+YARD_STEP = 6.5                    # metres between yard scenes (a jittered grid)
+YARD_SHARE = 0.75                  # share of the yard spots with a scene (times the town mask)
+YARD_NEAR = 9.0                    # a yard is at most this far from a house
+SIGNAL_TOWN = 0.5                  # town mask above which a crossing of four or more streets may get traffic lights
+SIGNAL_SHARE = 0.35                # share of those crossings with traffic lights
+CORNER_SCENES = [                  # (weight, [(role, across, back from the corner, turn)]); turn 0 faces the crossing
+    (4, [('bench', 0.0, 0.3, 0), ('bin', 1.4, 0.3, 0), ('planter', -1.5, 0.4, 0)]),
+    (3, [('vendor', 0.0, 0.9, 1), ('umbrella', 2.2, 1.0, 0), ('chair', 1.7, 2.3, 2), ('chair', 2.8, 2.1, 2)]),
+    (2, [('phone', 0.0, 0.2, 0), ('bin', 1.1, 0.2, 0), ('pot', -1.0, 0.5, 0)]),
+    (2, [('pot', -0.7, 0.3, 0), ('pot', 0.7, 0.3, 0), ('bench', 0.0, 1.3, 0)]),
+    (1, [('dumpster', 0.0, 1.1, 1)]),
+    (1, [('busstop', 0.0, 1.0, 0)]),
+]
+YARD_SCENES = [                    # (weight, minimum free radius, [(role, across, along)]) in the frame of the nearest street
+    (3, 1.2, [('barrel', 0.0, 0.0), ('barrel', 0.0, 0.75), ('yard', 0.7, 0.3)]),
+    (3, 1.8, [('table', 0.0, 0.0), ('seat', -0.85, 0.0), ('seat', 0.85, 0.1), ('chair', 0.0, 0.9)]),
+    (2, 1.8, [('yard_big', 0.0, 0.0), ('yard', 1.3, 0.2), ('yard', 1.4, -0.6), ('yard', -1.2, 0.5)]),
+    (2, 1.2, [('tinaco', 0.0, 0.0)]),
+    (2, 1.2, [('pot', 0.0, 0.0), ('pot', 0.6, 0.15), ('pot', -0.55, 0.25), ('planter', 0.0, 0.9)]),
+    (1, 1.5, [('yard', 0.0, 0.0), ('yard', 0.6, 0.3), ('clutter', -0.5, 0.2), ('clutter', 0.2, 0.8)]),
+    (1, 2.8, [('car', 0.0, 0.0)]),
+    (1, 1.0, [('bike', 0.0, 0.0)]),
+    (1, 1.5, [('moto', 0.0, 0.0), ('yard', 0.9, 0.3)]),
+]
+def free_cell(x, z, r=0):
+    i = int((z - AREA['z0']) / OCC_RES); j = int((x - AREA['x0']) / OCC_RES)
+    if not (r <= i < NO - r and r <= j < NO - r): return False
+    return not occ[i - r:i + r + 1, j - r:j + r + 1].any()
+def take_cell(x, z, r=1, v=120):
+    i = int((z - AREA['z0']) / OCC_RES); j = int((x - AREA['x0']) / OCC_RES)
+    occ[max(i - r, 0):i + r + 1, max(j - r, 0):j + r + 1] = np.maximum(occ[max(i - r, 0):i + r + 1, max(j - r, 0):j + r + 1], v)
+def near_centre(x, z):
+    return min(math.hypot(x - c['x'], z - c['z']) for c in D['cities'].values()) < PLAZA_KEEP
+n_b, n_p = len(buildings), len(props)
+# the streets of the towns: nearest point, heading and half width for any place in a block
+_rp, _rt, _rh, _rc = [], [], [], []
+for r in R['roads']:
+    if r['kind'] not in TOWN: continue
+    P = np.array(r['pts'], np.float64)[:, [0, 2]]
+    if len(P) < 2: continue
+    t_ = np.gradient(P, axis=0); t_ /= np.maximum(np.linalg.norm(t_, axis=1, keepdims=True), 1e-6)
+    _rp.append(P); _rt.append(t_); _rh.append(np.full(len(P), r['hw'])); _rc += [city_of(r)] * len(P)
+RP = np.vstack(_rp); RT = np.vstack(_rt); RH = np.concatenate(_rh); RTREE = cKDTree(RP)
+def street_frame(x, z):
+    """(heading, side, distance to the street's middle, half width, city) of the nearest town street."""
+    d_, k = RTREE.query([x, z]); t_ = RT[k]; n_ = (-t_[1], t_[0])
+    side = 1.0 if (x - RP[k][0]) * n_[0] + (z - RP[k][1]) * n_[1] >= 0 else -1.0
+    return math.atan2(t_[0], t_[1]), side, float(d_), float(RH[k]), _rc[k]
+# corners (and the traffic lights of the busier crossings: on two opposite corners, at the curb)
+CUR_ROAD = -1
+n_corner = 0; n_lights = 0; CSTAT = collections.Counter()
+def taken(px, pz):                                         # a house, a plaza or another scene (the sidewalk is fine)
+    i_, j_ = int((pz - AREA['z0']) / OCC_RES), int((px - AREA['x0']) / OCC_RES)
+    return not (0 <= i_ < NO and 0 <= j_ < NO) or occ[i_, j_] in (200, 150, 120)
+for ni, (x, z) in enumerate(NODES):
+    if DEG[ni] < 3 or not inside(x, z): continue
+    town_ = float(bilinear(town_m, x, z))
+    if town_ < 0.3: continue
+    signal = DEG[ni] >= 4 and town_ > SIGNAL_TOWN and rng.random() < SIGNAL_SHARE
+    scenes = rng.random() <= CORNER_SHARE
+    if not (signal or scenes): continue
+    arms = []
+    for e in R['graph']['edges']:
+        if ni not in (e[0], e[1]): continue
+        r = R['roads'][e[2]]
+        if r['kind'] not in TOWN: continue
+        P = r['pts']; i0, i1 = (e[3], e[4]) if e[0] == ni else (e[4], e[3])
+        k = i0 + (4 if i1 > i0 else -4); k = min(max(k, 0), len(P) - 1)
+        dx, dz = P[k][0] - P[i0][0], P[k][2] - P[i0][2]; L = math.hypot(dx, dz)
+        if L > 1.0: arms.append((math.atan2(dz, dx), dx / L, dz / L, r['hw']))
+    CSTAT['crossings'] += 1
+    if len(arms) < 2: CSTAT['no arms'] += 1; continue
+    arms.sort()
+    corners = []                                               # (spot x, z, bisector x, z, distance, first arm)
+    for q in range(len(arms)):
+        a1, a2 = arms[q], arms[(q + 1) % len(arms)]
+        th = (a2[0] - a1[0]) % (2 * math.pi)
+        if not (math.radians(40) < th < math.radians(170)): CSTAT['angle'] += 1; continue
+        bx, bz = a1[1] + a2[1], a1[2] + a2[2]; bl = math.hypot(bx, bz); bx, bz = bx / bl, bz / bl
+        base_d = (max(a1[3], a2[3]) + 1.9) / max(math.sin(th / 2), 0.35)
+        for dist in (base_d, base_d + 1.2, base_d + 2.4):      # the first spot on the sidewalk, off every road
+            dist = min(max(dist, 5.0), 24.0); ox, oz = x + bx * dist, z + bz * dist
+            if inside(ox, oz) and not on_other_road(ox, oz): break
+        else: CSTAT['on a road'] += 1; continue
+        corners.append((ox, oz, bx, bz, dist, a1))
+    if signal and len(corners) >= 2:
+        far = max(((c1, c2) for i, c1 in enumerate(corners) for c2 in corners[i + 1:]), key=lambda cc: math.hypot(cc[0][0] - cc[1][0], cc[0][1] - cc[1][1]))
+        for ox, oz, bx, bz, dist, a1 in far:
+            lx, lz = x + bx * (dist - 1.1), z + bz * (dist - 1.1)
+            if on_other_road(lx, lz) or taken(lx, lz): continue
+            a = math.atan2(lz - z, lx - x)
+            props.append([TLIGHT, round(lx, 2), round(float(terrain_h(lx, lz)) + LIFT + 0.16, 2), round(lz, 2), round(a + math.pi, 3), PROP_SCALE[TLIGHT]])
+            take_cell(lx, lz, 1); n_lights += 1
+    if not scenes: continue
+    for ox, oz, bx, bz, dist, a1 in corners:
+        rx, rz = -bz, bx                                       # across the corner
+        face = math.atan2(-bx, -bz)                            # towards the crossing
+        spots = [(role, ox + rx * u + bx * v, oz + rz * u + bz * v, turn) for role, u, v, turn in pick_scene(CORNER_SCENES) if role in PROPS]
+        spots = [sp for sp in spots if not taken(sp[1], sp[2])]
+        put = []
+        for role, px, pz, turn in spots:
+            yaw = face if turn == 0 else (math.atan2(rx, rz) if turn == 1 else face + rng.uniform(-1.2, 1.2))
+            if prop(role, px, pz, yaw, 1.0, 0.16, align=(turn == 1)) is not None: put.append((px, pz))
+        for px, pz in put: take_cell(px, pz, 1)
+        if 'sign' in PROPS and not signal and rng.random() < 0.5:  # an ALTO sign at the curb of the smaller street
+            sx, sz = x + bx * (dist - 1.6), z + bz * (dist - 1.6)
+            if not on_other_road(sx, sz) and not taken(sx, sz): prop('sign', sx, sz, math.atan2(a1[1], a1[2]), 1.0, 0.16)
+        n_corner += len(put) > 0; CSTAT['with a scene' if put else 'nothing fit'] += 1
+log('traffic lights', n_lights)
+log('town corners with a scene', n_corner, dict(CSTAT))
+# empty lots: houses, front to the nearest street
+def free_radius():
+    b2 = occ.reshape(NO // 2, 2, NO // 2, 2).max(axis=(1, 3)) > 0
+    return distance_transform_edt(~b2).astype(np.float32) * 2.0
+FR = free_radius()
+ii, jj = np.nonzero(FR >= LOT_R)
+cx_all = AREA['x0'] + (jj + 0.5) * 2.0; cz_all = AREA['z0'] + (ii + 0.5) * 2.0
+twn_all = bilinear(town_m, cx_all, cz_all)
+sel = twn_all > 0.35
+cx_all, cz_all, fr_all = cx_all[sel], cz_all[sel], FR[ii[sel], jj[sel]]
+order = rng.permutation(len(cx_all))
+seen = set(); n_lot = 0
+for k in order:
+    x, z = float(cx_all[k]), float(cz_all[k])
+    key = (int(x // 6), int(z // 6))
+    if key in seen: continue
+    seen.add(key)
+    if not inside(x, z) or near_centre(x, z) or rng.random() > LOT_SHARE: continue
+    ang, side, dd, hw_, city = street_frame(x, z)
+    if city == 'ciudad': continue                              # the city blocks follow the reference city's layout
+    cd = min(math.hypot(x - c['x'], z - c['z']) for c in D['cities'].values())
+    place = 'colonial_out' if city == 'san_lucero' else 'pueblo'
+    mix = {k_: v_ for k_, v_ in MIX[place][0].items() if k_ != 'palace'}
+    for attempt in range(6):
+        kind_pick = pick_kind(mix)
+        mi = pick_model(kind_pick, x, z) if attempt < 3 else narrow_model(kind_pick, x, z, attempt - 3)
+        if mi is None: continue
+        if place_building(mi, x, z, ang, side, rng.uniform(0.96, 1.04), 3.0, False, LOT_MARGIN):
+            USE[mi] = USE.get(mi, 0) + 1; n_lot += 1; break
+log('houses on empty lots', n_lot)
+# yards: small scenes behind and beside the houses
+FR = free_radius()
+bocc = (occ.reshape(NO // 2, 2, NO // 2, 2) == 200).any(axis=(1, 3))
+BD = distance_transform_edt(~bocc).astype(np.float32) * 2.0        # metres to the nearest house
+n_yard = 0
+for gz in np.arange(AREA['z0'] + 3, AREA['z0'] + AREA['size'] - 3, YARD_STEP):
+    for gx in np.arange(AREA['x0'] + 3, AREA['x0'] + AREA['size'] - 3, YARD_STEP):
+        x, z = gx + rng.uniform(-2.2, 2.2), gz + rng.uniform(-2.2, 2.2)
+        i2, j2 = int((z - AREA['z0']) / 2.0), int((x - AREA['x0']) / 2.0)
+        if not (0 <= i2 < NO // 2 and 0 <= j2 < NO // 2) or FR[i2, j2] < 1.0 or BD[i2, j2] > YARD_NEAR: continue
+        tw = float(bilinear(town_m, x, z))
+        if tw < 0.3 or rng.random() > YARD_SHARE * min(1.0, tw + 0.2) or not inside(x, z) or near_centre(x, z): continue
+        w_ = np.array([s_[0] for s_ in YARD_SCENES], float)
+        _, need, items = YARD_SCENES[rng.choice(len(YARD_SCENES), p=w_ / w_.sum())]
+        if FR[i2, j2] < need: continue
+        ang, side, dd, hw_, city = street_frame(x, z)
+        if dd < hw_ + 3.5: continue                                       # not on the sidewalk
+        ux, uz = math.cos(ang), -math.sin(ang)                            # across the street's heading
+        tx_, tz_ = math.sin(ang), math.cos(ang)                           # along it
+        spots = [(role, x + ux * u + tx_ * v, z + uz * u + tz_ * v) for role, u, v in items if role in PROPS]
+        spots = [sp for sp in spots if free_cell(sp[1], sp[2])]          # checked before any of them takes its ground
+        put = []
+        for role, px, pz in spots:
+            yaw = ang + rng.choice([0.0, math.pi / 2, math.pi, -math.pi / 2]) + rng.uniform(-0.15, 0.15)
+            if prop(role, px, pz, yaw, 1.0, 0.02) is not None: put.append((role, px, pz))
+        for role, px, pz in put: take_cell(px, pz, 2 if role in ('car', 'tinaco', 'yard_big', 'table') else 1)
+        n_yard += len(put) > 0
+log('yard scenes', n_yard)
+log('life in the towns: buildings', len(buildings) - n_b, 'props', len(props) - n_p)
 # ---------------------------------------------------------------- the countryside: farms and houses along the roads
 # Every few hundred metres along the roads and dirt tracks outside the towns, now and then a ranch: a house (or the
 # hacienda) back from the road, a second building beside it, a pickup or two and some clutter by the door. More of
@@ -1111,17 +1356,8 @@ if STREET_TREES:
 veg = veg[np.lexsort((veg[:, 1], veg[:, 3]))]                           # rows of the area together: Godot reads it chunk by chunk
 veg.tofile(os.path.join(OUT, 'veg_a.bin'))
 log('vegetation', len(veg), {n: int((veg[:, 0] == i).sum()) for i, n in enumerate(VNAMES)}, 'agave rows', len(mag))
-# traffic lights at the busier town crossings
-for ni, (x, z) in enumerate(NODES):
-    if DEG[ni] >= 4 and inside(x, z) and float(bilinear(town_m, x, z)) > 0.5 and rng.random() < 0.35:
-        for k in range(2):
-            for _try in range(8):                              # beside the crossing, never on a road's lanes
-                a = rng.uniform(0, 2 * math.pi); px, pz = x + math.cos(a) * 9, z + math.sin(a) * 9
-                if not on_other_road(px, pz): break
-            else: continue
-            props.append([TLIGHT, round(px, 2), round(float(terrain_h(px, pz)) + LIFT + 0.16, 2), round(pz, 2), round(a + math.pi, 3), PROP_SCALE[TLIGHT]])
 log('buildings', len(buildings), 'props', len(props), 'walkways', len(walkways))
-models_out = [dict(path=m[0], kit=m[1], min=[round(v, 3) for v in m[2]], max=[round(v, 3) for v in m[3]]) for m in MODELS]
+models_out = [dict(path=m[0], kit=m[1], min=[round(v, 3) for v in m[2]], max=[round(v, 3) for v in m[3]], **MODEL_EXTRA.get(k, {})) for k, m in enumerate(MODELS)]
 json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK, models=models_out, buildings=buildings, props=props, walkways=walkways,
                setpieces=[dict(name=e['name'], path=e['path'], x=e['x'], y=e['y'], z=e['z'], yaw=e['yaw']) for e in SETPIECES],
                ground_chunks=[[cx, cz, round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].min()), 2), round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].max()), 2)]

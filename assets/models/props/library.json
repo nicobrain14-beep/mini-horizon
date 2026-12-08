@@ -644,7 +644,1097 @@
    "author": "Poly Haven",
    "url": "https://polyhaven.com/a/concrete_road_barrier_02",
    "license": "CC0"
+  },
+  {
+   "id": "senal_alto_d2de37",
+   "role": "sign",
+   "path": "res://assets/models/props/sign/senal_alto_d2de37.gltf",
+   "size": [
+    0.727,
+    2.746,
+    0.041
+   ],
+   "tris": 1344,
+   "title": "Señal Alto",
+   "author": "VictorGram",
+   "url": "https://sketchfab.com/3d-models/d2de3788e5f24c3e8189001d2a1f6e92",
+   "license": "CC BY 4.0",
+   "collide": "post",
+   "view": 160,
+   "shadow": false,
+   "radius": 0.05
+  },
+  {
+   "id": "overhead_water_tank_1745c9",
+   "role": "tinaco",
+   "path": "res://assets/models/props/tinaco/overhead_water_tank_1745c9.gltf",
+   "size": [
+    3.453,
+    1.293,
+    1.144
+   ],
+   "tris": 508,
+   "title": "Overhead Water tank",
+   "author": "ar.jethin",
+   "url": "https://sketchfab.com/3d-models/1745c92e50b441c6bf6588e11cdba538",
+   "license": "CC BY 4.0",
+   "collide": "box",
+   "view": 160,
+   "shadow": false
+  },
+  {
+   "id": "painted_wooden_stool",
+   "role": "seat",
+   "path": "res://assets/models/props/seat/painted_wooden_stool.gltf",
+   "size": [
+    0.385,
+    0.579,
+    0.406
+   ],
+   "tris": 676,
+   "title": "Painted Wooden Stool",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/painted_wooden_stool",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "folding_wooden_stool",
+   "role": "seat",
+   "path": "res://assets/models/props/seat/folding_wooden_stool.gltf",
+   "size": [
+    0.526,
+    0.441,
+    0.546
+   ],
+   "tris": 1199,
+   "title": "Folding Wooden Stool",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/folding_wooden_stool",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "wooden_stool_01",
+   "role": "seat",
+   "path": "res://assets/models/props/seat/wooden_stool_01.gltf",
+   "size": [
+    0.425,
+    0.438,
+    0.442
+   ],
+   "tris": 1200,
+   "title": "Wooden Stool 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_stool_01",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "Rockingchair_01",
+   "role": "seat",
+   "path": "res://assets/models/props/seat/rockingchair_01.gltf",
+   "size": [
+    0.71,
+    0.996,
+    0.837
+   ],
+   "tris": 2000,
+   "title": "Rockingchair 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/Rockingchair_01",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "painted_wooden_sofa",
+   "role": "seat",
+   "path": "res://assets/models/props/seat/painted_wooden_sofa.gltf",
+   "size": [
+    2.452,
+    1.281,
+    0.787
+   ],
+   "tris": 1999,
+   "title": "Painted Wooden Sofa",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/painted_wooden_sofa",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "painted_wooden_chair_02",
+   "role": "seat",
+   "path": "res://assets/models/props/seat/painted_wooden_chair_02.gltf",
+   "size": [
+    0.639,
+    1.264,
+    0.662
+   ],
+   "tris": 1246,
+   "title": "Painted Wooden Chair 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/painted_wooden_chair_02",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "painted_wooden_chair_01",
+   "role": "seat",
+   "path": "res://assets/models/props/seat/painted_wooden_chair_01.gltf",
+   "size": [
+    0.432,
+    0.956,
+    0.54
+   ],
+   "tris": 724,
+   "title": "Painted Wooden Chair 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/painted_wooden_chair_01",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "metal_stool_02",
+   "role": "seat",
+   "path": "res://assets/models/props/seat/metal_stool_02.gltf",
+   "size": [
+    0.448,
+    0.458,
+    0.472
+   ],
+   "tris": 1200,
+   "title": "Metal Stool 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/metal_stool_02",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "vintage_pink_retro_scooter_classic_faa545",
+   "role": "moto",
+   "path": "res://assets/models/props/moto/vintage_pink_retro_scooter_classic_faa545.gltf",
+   "size": [
+    1.327,
+    1.15,
+    0.839
+   ],
+   "tris": 2499,
+   "title": "Vintage Pink Retro Scooter – Classic 3D Model",
+   "author": "mah.in",
+   "url": "https://sketchfab.com/3d-models/faa545431ea14e9eaac98802e06271e6",
+   "license": "CC BY 4.0",
+   "collide": "none",
+   "view": 140,
+   "shadow": false
+  },
+  {
+   "id": "low_poly_motorcycle_001_38a3b1",
+   "role": "moto",
+   "path": "res://assets/models/props/moto/low_poly_motorcycle_001_38a3b1.gltf",
+   "size": [
+    2.078,
+    1.15,
+    0.493
+   ],
+   "tris": 2500,
+   "title": "Low Poly Motorcycle 001",
+   "author": "roh3d",
+   "url": "https://sketchfab.com/3d-models/38a3b1f8cdb24a049d2430520eb9882a",
+   "license": "CC BY 4.0",
+   "collide": "none",
+   "view": 140,
+   "shadow": false
+  },
+  {
+   "id": "ceramic_vase_03",
+   "role": "pot",
+   "path": "res://assets/models/props/pot/ceramic_vase_03.gltf",
+   "size": [
+    0.112,
+    0.416,
+    0.112
+   ],
+   "tris": 800,
+   "title": "Ceramic Vase 03",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/ceramic_vase_03",
+   "license": "CC0"
+  },
+  {
+   "id": "planter_pot_clay",
+   "role": "pot",
+   "path": "res://assets/models/props/pot/planter_pot_clay.gltf",
+   "size": [
+    0.267,
+    0.222,
+    0.264
+   ],
+   "tris": 899,
+   "title": "Planter Pot Clay",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/planter_pot_clay",
+   "license": "CC0"
+  },
+  {
+   "id": "potted_plant_04",
+   "role": "pot",
+   "path": "res://assets/models/props/pot/potted_plant_04.gltf",
+   "size": [
+    0.169,
+    0.267,
+    0.185
+   ],
+   "tris": 1400,
+   "title": "Potted Plant 04",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/potted_plant_04",
+   "license": "CC0"
+  },
+  {
+   "id": "antique_ceramic_vase_01",
+   "role": "pot",
+   "path": "res://assets/models/props/pot/antique_ceramic_vase_01.gltf",
+   "size": [
+    0.255,
+    0.442,
+    0.256
+   ],
+   "tris": 899,
+   "title": "Antique Ceramic Vase 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/antique_ceramic_vase_01",
+   "license": "CC0"
+  },
+  {
+   "id": "planter_box_03",
+   "role": "planter",
+   "path": "res://assets/models/props/planter/planter_box_03.gltf",
+   "size": [
+    0.921,
+    0.86,
+    0.663
+   ],
+   "tris": 1499,
+   "title": "Planter Box 03",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/planter_box_03",
+   "license": "CC0"
+  },
+  {
+   "id": "wooden_crate_02",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/wooden_crate_02.gltf",
+   "size": [
+    0.529,
+    0.464,
+    1.167
+   ],
+   "tris": 900,
+   "title": "Wooden Crate 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_crate_02",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "metal_jerrycan_green",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/metal_jerrycan_green.gltf",
+   "size": [
+    0.361,
+    0.5,
+    0.175
+   ],
+   "tris": 900,
+   "title": "Metal Jerrycan Green",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/metal_jerrycan_green",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "wooden_bucket_01",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/wooden_bucket_01.gltf",
+   "size": [
+    0.358,
+    0.556,
+    0.342
+   ],
+   "tris": 799,
+   "title": "Wooden Bucket 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_bucket_01",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "small_lpg_tank",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/small_lpg_tank.gltf",
+   "size": [
+    0.406,
+    0.644,
+    0.408
+   ],
+   "tris": 1000,
+   "title": "Small Lpg Tank",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/small_lpg_tank",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "cement_bag",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/cement_bag.gltf",
+   "size": [
+    0.462,
+    0.18,
+    0.7
+   ],
+   "tris": 599,
+   "title": "Cement Bag",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/cement_bag",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "cinder_block_6f4622",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/cinder_block_6f4622.gltf",
+   "size": [
+    0.44,
+    0.203,
+    0.203
+   ],
+   "tris": 436,
+   "title": "Cinder Block",
+   "author": "igbalabdrahmane",
+   "url": "https://sketchfab.com/3d-models/6f4622c8c52043ec9a13fdc3b11ad2d7",
+   "license": "CC BY 4.0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "plastic_crate_03",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/plastic_crate_03.gltf",
+   "size": [
+    0.531,
+    0.262,
+    0.265
+   ],
+   "tris": 1672,
+   "title": "Plastic Crate 03",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastic_crate_03",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "plastic_container",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/plastic_container.gltf",
+   "size": [
+    0.893,
+    0.435,
+    0.624
+   ],
+   "tris": 800,
+   "title": "Plastic Container",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastic_container",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "plastic_jerrycan",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/plastic_jerrycan.gltf",
+   "size": [
+    0.268,
+    0.318,
+    0.34
+   ],
+   "tris": 800,
+   "title": "Plastic Jerrycan",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastic_jerrycan",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "wooden_pallet_f2f21a",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/wooden_pallet_f2f21a.gltf",
+   "size": [
+    1.008,
+    0.144,
+    1.22
+   ],
+   "tris": 304,
+   "title": "Wooden pallet",
+   "author": "BlackMike",
+   "url": "https://sketchfab.com/3d-models/f2f21a299e114d43a08cfd596383efbe",
+   "license": "CC BY 4.0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "compost_bags",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/compost_bags.gltf",
+   "size": [
+    1.825,
+    0.711,
+    0.928
+   ],
+   "tris": 1499,
+   "title": "Compost Bags",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/compost_bags",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "watering_can_metal_01",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/watering_can_metal_01.gltf",
+   "size": [
+    0.192,
+    0.197,
+    0.452
+   ],
+   "tris": 900,
+   "title": "Watering Can Metal 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/watering_can_metal_01",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "plastic_bottle_gallon",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/plastic_bottle_gallon.gltf",
+   "size": [
+    0.167,
+    0.274,
+    0.127
+   ],
+   "tris": 699,
+   "title": "Plastic Bottle Gallon",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastic_bottle_gallon",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "hand_truck",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/hand_truck.gltf",
+   "size": [
+    0.593,
+    1.404,
+    0.696
+   ],
+   "tris": 1500,
+   "title": "Hand Truck",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/hand_truck",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "rusted_wheel_rim_01",
+   "role": "yard",
+   "path": "res://assets/models/props/yard/rusted_wheel_rim_01.gltf",
+   "size": [
+    0.403,
+    0.404,
+    0.155
+   ],
+   "tris": 899,
+   "title": "Rusted Wheel Rim 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/rusted_wheel_rim_01",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "bus_stop_367bdb",
+   "role": "busstop",
+   "path": "res://assets/models/props/busstop/bus_stop_367bdb.gltf",
+   "size": [
+    6.495,
+    3.118,
+    2.46
+   ],
+   "tris": 3500,
+   "title": "Bus Stop",
+   "author": "bloooob",
+   "url": "https://sketchfab.com/3d-models/367bdb5ca8c745978410c6e3ffd9b910",
+   "license": "CC BY 4.0",
+   "collide": "none",
+   "view": 220,
+   "shadow": true
+  },
+  {
+   "id": "barrel_03",
+   "role": "barrel",
+   "path": "res://assets/models/props/barrel/barrel_03.gltf",
+   "size": [
+    0.634,
+    0.931,
+    0.638
+   ],
+   "tris": 1199,
+   "title": "Barrel 03",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/barrel_03",
+   "license": "CC0",
+   "collide": "post",
+   "view": 120,
+   "shadow": false,
+   "radius": 0.28
+  },
+  {
+   "id": "Barrel_01",
+   "role": "barrel",
+   "path": "res://assets/models/props/barrel/barrel_01.gltf",
+   "size": [
+    0.564,
+    0.88,
+    0.564
+   ],
+   "tris": 1200,
+   "title": "Barrel_01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/Barrel_01",
+   "license": "CC0",
+   "collide": "post",
+   "view": 120,
+   "shadow": false,
+   "radius": 0.28
+  },
+  {
+   "id": "Barrel_02",
+   "role": "barrel",
+   "path": "res://assets/models/props/barrel/barrel_02.gltf",
+   "size": [
+    0.488,
+    0.882,
+    0.485
+   ],
+   "tris": 1200,
+   "title": "Barrel 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/Barrel_02",
+   "license": "CC0",
+   "collide": "post",
+   "view": 120,
+   "shadow": false,
+   "radius": 0.28
+  },
+  {
+   "id": "wheelbarrow_construction_cart_c24b9d",
+   "role": "yard_big",
+   "path": "res://assets/models/props/yard_big/wheelbarrow_construction_cart_c24b9d.gltf",
+   "size": [
+    0.746,
+    0.84,
+    1.589
+   ],
+   "tris": 2500,
+   "title": "Wheelbarrow Construction Cart",
+   "author": "Gerhald",
+   "url": "https://sketchfab.com/3d-models/c24b9d6259ea46018a55dd4190a40ed7",
+   "license": "CC BY 4.0",
+   "collide": "box",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "rusty_wheelbarrow_2be297",
+   "role": "yard_big",
+   "path": "res://assets/models/props/yard_big/rusty_wheelbarrow_2be297.gltf",
+   "size": [
+    0.607,
+    0.7,
+    1.423
+   ],
+   "tris": 2500,
+   "title": "Rusty Wheelbarrow",
+   "author": "MrM0lten",
+   "url": "https://sketchfab.com/3d-models/2be2971dbfa742c292bfff11451d5bb8",
+   "license": "CC BY 4.0",
+   "collide": "box",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "wooden_ladder_02",
+   "role": "yard_big",
+   "path": "res://assets/models/props/yard_big/wooden_ladder_02.gltf",
+   "size": [
+    0.988,
+    1.722,
+    0.615
+   ],
+   "tris": 1200,
+   "title": "Wooden Ladder 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_ladder_02",
+   "license": "CC0",
+   "collide": "box",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "stone_fire_pit",
+   "role": "yard_big",
+   "path": "res://assets/models/props/yard_big/stone_fire_pit.gltf",
+   "size": [
+    1.447,
+    0.387,
+    1.434
+   ],
+   "tris": 1499,
+   "title": "Stone Fire Pit",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/stone_fire_pit",
+   "license": "CC0",
+   "collide": "box",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "cinder_block_pallet_e56df3",
+   "role": "yard_big",
+   "path": "res://assets/models/props/yard_big/cinder_block_pallet_e56df3.gltf",
+   "size": [
+    1.0,
+    1.057,
+    1.796
+   ],
+   "tris": 2500,
+   "title": "Cinder Block Pallet",
+   "author": "apariciosilva3D",
+   "url": "https://sketchfab.com/3d-models/e56df37ac973491aab7a961360b99c65",
+   "license": "CC BY 4.0",
+   "collide": "box",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "outdoor_umbrella_258d0f",
+   "role": "umbrella",
+   "path": "res://assets/models/props/umbrella/outdoor_umbrella_258d0f.gltf",
+   "size": [
+    2.972,
+    2.741,
+    2.972
+   ],
+   "tris": 379,
+   "title": "Outdoor umbrella",
+   "author": "ngdkh",
+   "url": "https://sketchfab.com/3d-models/258d0f6f96274a06b806e6f0ca399a8c",
+   "license": "CC BY 4.0",
+   "collide": "post",
+   "view": 200,
+   "shadow": true,
+   "radius": 0.07
+  },
+  {
+   "id": "wicker_basket_02",
+   "role": "shop",
+   "path": "res://assets/models/props/shop/wicker_basket_02.gltf",
+   "size": [
+    0.347,
+    0.201,
+    0.255
+   ],
+   "tris": 1500,
+   "title": "Wicker Basket 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wicker_basket_02",
+   "license": "CC0",
+   "collide": "none",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "standing_chalkboard_01",
+   "role": "shop",
+   "path": "res://assets/models/props/shop/standing_chalkboard_01.gltf",
+   "size": [
+    0.92,
+    1.509,
+    0.759
+   ],
+   "tris": 1200,
+   "title": "Standing Chalkboard 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/standing_chalkboard_01",
+   "license": "CC0",
+   "collide": "none",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "wicker_basket_01",
+   "role": "shop",
+   "path": "res://assets/models/props/shop/wicker_basket_01.gltf",
+   "size": [
+    0.383,
+    0.119,
+    0.293
+   ],
+   "tris": 1200,
+   "title": "Wicker Basket 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wicker_basket_01",
+   "license": "CC0",
+   "collide": "none",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "wooden_display_shelves_01",
+   "role": "shop",
+   "path": "res://assets/models/props/shop/wooden_display_shelves_01.gltf",
+   "size": [
+    0.372,
+    1.556,
+    1.078
+   ],
+   "tris": 2000,
+   "title": "Wooden Display Shelves 01",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_display_shelves_01",
+   "license": "CC0",
+   "collide": "none",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "worn_metal_rack",
+   "role": "shop",
+   "path": "res://assets/models/props/shop/worn_metal_rack.gltf",
+   "size": [
+    0.915,
+    1.9,
+    0.6
+   ],
+   "tris": 2000,
+   "title": "Worn Metal Rack",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/worn_metal_rack",
+   "license": "CC0",
+   "collide": "none",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "painted_wooden_cabinet_02",
+   "role": "shop",
+   "path": "res://assets/models/props/shop/painted_wooden_cabinet_02.gltf",
+   "size": [
+    0.997,
+    2.569,
+    0.722
+   ],
+   "tris": 966,
+   "title": "Painted Wooden Cabinet 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/painted_wooden_cabinet_02",
+   "license": "CC0",
+   "collide": "none",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "new_york_hot_dog_cart_d36390",
+   "role": "vendor",
+   "path": "res://assets/models/props/vendor/new_york_hot_dog_cart_d36390.gltf",
+   "size": [
+    1.411,
+    2.035,
+    2.024
+   ],
+   "tris": 4000,
+   "title": "New York Hot Dog Cart",
+   "author": "outlier_spa",
+   "url": "https://sketchfab.com/3d-models/d363905ab6db442789acf06e031e2b21",
+   "license": "CC BY 4.0",
+   "collide": "box",
+   "view": 180,
+   "shadow": true
+  },
+  {
+   "id": "low_poly_african_market_cartfruit_36fd56",
+   "role": "vendor",
+   "path": "res://assets/models/props/vendor/low_poly_african_market_cartfruit_36fd56.gltf",
+   "size": [
+    1.962,
+    2.27,
+    3.254
+   ],
+   "tris": 4000,
+   "title": "Low Poly African Market Cart–Fruit Vendor Stall",
+   "author": "KidBi-Gaming",
+   "url": "https://sketchfab.com/3d-models/36fd56fd2be5498faf90ee72e52fbe8f",
+   "license": "CC BY 4.0",
+   "collide": "box",
+   "view": 180,
+   "shadow": true
+  },
+  {
+   "id": "new_hot_dog_cart_f5afcc",
+   "role": "vendor",
+   "path": "res://assets/models/props/vendor/new_hot_dog_cart_f5afcc.gltf",
+   "size": [
+    1.982,
+    2.3,
+    1.64
+   ],
+   "tris": 1504,
+   "title": "New Hot Dog Cart",
+   "author": "KainatR",
+   "url": "https://sketchfab.com/3d-models/f5afccebf157464d8da885b49a86caa3",
+   "license": "CC BY 4.0",
+   "collide": "box",
+   "view": 180,
+   "shadow": true
+  },
+  {
+   "id": "round_wooden_table_02",
+   "role": "table",
+   "path": "res://assets/models/props/table/round_wooden_table_02.gltf",
+   "size": [
+    0.796,
+    0.746,
+    0.796
+   ],
+   "tris": 1500,
+   "title": "Round Wooden Table 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/round_wooden_table_02",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "wooden_table_02",
+   "role": "table",
+   "path": "res://assets/models/props/table/wooden_table_02.gltf",
+   "size": [
+    1.134,
+    0.8,
+    0.706
+   ],
+   "tris": 196,
+   "title": "Wooden Table 02",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_table_02",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "painted_wooden_table",
+   "role": "table",
+   "path": "res://assets/models/props/table/painted_wooden_table.gltf",
+   "size": [
+    2.406,
+    0.959,
+    1.137
+   ],
+   "tris": 600,
+   "title": "Painted Wooden Table",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/painted_wooden_table",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "WoodenTable_03",
+   "role": "table",
+   "path": "res://assets/models/props/table/woodentable_03.gltf",
+   "size": [
+    1.327,
+    0.83,
+    0.575
+   ],
+   "tris": 1500,
+   "title": "Wooden Table 03",
+   "author": "Poly Haven",
+   "url": "https://polyhaven.com/a/WoodenTable_03",
+   "license": "CC0",
+   "collide": "none",
+   "view": 100,
+   "shadow": false
+  },
+  {
+   "id": "phone_booth_1ac9bf",
+   "role": "phone",
+   "path": "res://assets/models/props/phone/phone_booth_1ac9bf.gltf",
+   "size": [
+    0.529,
+    2.1,
+    0.561
+   ],
+   "tris": 500,
+   "title": "Phone Booth",
+   "author": "spadedallover",
+   "url": "https://sketchfab.com/3d-models/1ac9bf684da3476d918fd086d554bd5c",
+   "license": "CC BY 4.0",
+   "collide": "post",
+   "view": 140,
+   "shadow": false,
+   "radius": 0.15
+  },
+  {
+   "id": "public_phone_booth_d86b86",
+   "role": "phone",
+   "path": "res://assets/models/props/phone/public_phone_booth_d86b86.gltf",
+   "size": [
+    0.657,
+    2,
+    0.576
+   ],
+   "tris": 4753,
+   "title": "Public Phone Booth",
+   "author": "tribhuvantechnoart",
+   "url": "https://sketchfab.com/3d-models/d86b8632da384514965b9d920815334e",
+   "license": "CC BY 4.0",
+   "collide": "post",
+   "view": 140,
+   "shadow": false,
+   "radius": 0.15
+  },
+  {
+   "id": "old_red_bicycle_577376",
+   "role": "bike",
+   "path": "res://assets/models/props/bike/old_red_bicycle_577376.gltf",
+   "size": [
+    1.911,
+    1.097,
+    0.569
+   ],
+   "tris": 2500,
+   "title": "Old red bicycle",
+   "author": "patrakeevasveta",
+   "url": "https://sketchfab.com/3d-models/577376dfd2f142359dbac143a49a2489",
+   "license": "CC BY 4.0",
+   "collide": "none",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "bicycle_70e39f",
+   "role": "bike",
+   "path": "res://assets/models/props/bike/bicycle_70e39f.gltf",
+   "size": [
+    1.898,
+    1.092,
+    0.499
+   ],
+   "tris": 2500,
+   "title": "bicycle",
+   "author": "BagRom",
+   "url": "https://sketchfab.com/3d-models/70e39f3a6a3942b89171a64d6cd5fd17",
+   "license": "CC BY 4.0",
+   "collide": "none",
+   "view": 110,
+   "shadow": false
+  },
+  {
+   "id": "dumpster_old_and_weathered_15e01b",
+   "role": "dumpster",
+   "path": "res://assets/models/props/dumpster/dumpster_old_and_weathered_15e01b.gltf",
+   "size": [
+    1.33,
+    1.3,
+    0.878
+   ],
+   "tris": 2476,
+   "title": "Dumpster (Old and weathered)",
+   "author": "thethieme",
+   "url": "https://sketchfab.com/3d-models/15e01b41d44f412a842cf393d4eb73ca",
+   "license": "CC BY 4.0",
+   "collide": "box",
+   "view": 160,
+   "shadow": true
+  },
+  {
+   "id": "old_dumpster_low_poly_f77c43",
+   "role": "dumpster",
+   "path": "res://assets/models/props/dumpster/old_dumpster_low_poly_f77c43.gltf",
+   "size": [
+    1.623,
+    1.3,
+    1.065
+   ],
+   "tris": 624,
+   "title": "Old Dumpster Low Poly",
+   "author": "Michele.Passerino",
+   "url": "https://sketchfab.com/3d-models/f77c43a407244009ba49d16540a03515",
+   "license": "CC BY 4.0",
+   "collide": "box",
+   "view": 160,
+   "shadow": true
   }
  ],
- "note": "Street props from Poly Haven (CC0) and parked cars from Sketchfab (CC BY 4.0, generic designs, credited in CREDITS.md), prepared with Blender: real scale, base at the origin, front along +Z, fewer triangles."
+ "note": "Street props from Poly Haven (CC0) and parked cars from Sketchfab (CC BY 4.0, generic designs, credited in CREDITS.md), prepared with Blender: real scale, base at the origin, front along +Z, fewer triangles. New roles carry collide (none/box/post), radius, view (metres) and shadow, read by scripts/world/town_models.gd."
 }

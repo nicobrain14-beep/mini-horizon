@@ -21,8 +21,11 @@ extends Node3D
 @export var tree_view_distance: float = 380.0  ## street and plaza trees
 @export var small_prop_view_distance: float = 110.0   ## hydrants, bins, planters, bags: only seen up close
 @export var car_view_distance: float = 220.0
+@export_range(0.25, 2.0) var prop_view_scale: float = 1.0   ## multiplies the view distance the props library gives each model (doorstep and yard things)
 @export var chunk_size: float = 250.0          ## small groups: culled finely, near ones detailed, far ones simpler
 @export var prop_chunk_size: float = 300.0     ## street props: bigger groups (they are many and small, fewer draw calls)
+@export var small_prop_chunk_size: float = 100.0   ## small things seen only up close (pots, chairs, yard things): small groups, so they stop drawing nearby and the farther groups use simpler meshes
+@export var small_prop_view_limit: float = 160.0   ## props with a view distance up to this use the small groups
 @export var shadow_box_height: float = 0.92    ## shadow boxes a bit lower than the roof ridge (gabled roofs)
 @export var shadow_view_distance: float = 320.0
 @export_group("Windows")
@@ -38,13 +41,27 @@ var _shapes: Dictionary = {}                  # model index -> ConcavePolygonSha
 var _glass_material: ShaderMaterial
 
 
+## How far a street prop stays visible: from the props library (doorstep and yard things), else by its kind.
+func _prop_view(m: Dictionary, kit: String) -> float:
+	if m.has("view"):
+		return float(m["view"]) * prop_view_scale
+	return {"prop_tree": tree_view_distance, "prop_tree_plaza": tree_view_distance, "prop_car": car_view_distance,
+			"prop_clutter": small_prop_view_distance, "prop_pot": small_prop_view_distance, "prop_planter": small_prop_view_distance,
+			"prop_hydrant": small_prop_view_distance, "prop_bin": small_prop_view_distance, "prop_shrub": small_prop_view_distance,
+			"prop_works": small_prop_view_distance * 1.6, "prop_planter_tree": tree_view_distance,
+			"prop_cafe": small_prop_view_distance, "prop_chair": small_prop_view_distance, "prop_picnic": small_prop_view_distance}.get(kit, prop_view_distance)
+
+
 func build(models: Array, buildings: Array, props: Array) -> void:
 	var groups: Dictionary = {}               # Vector3i(model, cx, cz) -> Array of entries
 	var n_buildings := buildings.size()
 	var all: Array = buildings + props
 	for k in all.size():
 		var e: Array = all[k]
-		var cs := chunk_size if k < n_buildings else prop_chunk_size
+		var cs := chunk_size
+		if k >= n_buildings:
+			var pm: Dictionary = models[int(e[0])]
+			cs = small_prop_chunk_size if _prop_view(pm, String(pm["kit"])) <= small_prop_view_limit else prop_chunk_size
 		var key := Vector3i(int(e[0]), floori(float(e[1]) / cs), floori(float(e[3]) / cs))
 		if not groups.has(key):
 			groups[key] = []
@@ -61,6 +78,7 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 		var list: Array = groups[key]
 		var kit := String(m["kit"])
 		var is_prop := kit == "roads" or kit.begins_with("prop_")
+		var collide := String(m.get("collide", ""))     # none / box / post from the props library; "" = by kit
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
@@ -90,13 +108,12 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 				for pane: Array in model_panes:
 					for c: Array in pane:
 						(glass[glass_key] as Array).append(xf * Vector3(float(c[0]), float(c[1]), float(c[2])))
+			if collide == "none" or kit in ["prop_clutter", "prop_pot", "prop_shrub", "prop_works", "prop_chair"]:
+				continue                                        # small things: the car just drives through
 			var shape := CollisionShape3D.new()
-			if kit in ["prop_clutter", "prop_pot", "prop_shrub", "prop_works", "prop_chair"]:
-				shape.free()                                    # small things: the car just drives through
-				continue
-			if is_prop and kit not in ["prop_car", "prop_utility", "prop_bench", "prop_barrier", "prop_planter", "prop_cafe", "prop_cart", "prop_picnic"]:
+			if collide == "post" or (collide == "" and is_prop and kit not in ["prop_car", "prop_utility", "prop_bench", "prop_barrier", "prop_planter", "prop_cafe", "prop_cart", "prop_picnic"]):
 				var cyl := CylinderShape3D.new()                # posts and trunks
-				cyl.radius = {"prop_tree": 0.35, "prop_tree_plaza": 0.5, "prop_bin": 0.3, "prop_hydrant": 0.16, "prop_planter_tree": 0.8}.get(kit, 0.15)
+				cyl.radius = float(m["radius"]) if m.has("radius") else {"prop_tree": 0.35, "prop_tree_plaza": 0.5, "prop_bin": 0.3, "prop_hydrant": 0.16, "prop_planter_tree": 0.8}.get(kit, 0.15)
 				cyl.height = minf((float(mx[1]) - float(mn[1])) * sc, 6.0)
 				shape.shape = cyl
 				shape.transform = Transform3D(Basis(), origin + Vector3(0, cyl.height * 0.5, 0))
@@ -125,15 +142,11 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 		var tall := float(mx[1]) - float(mn[1]) > tall_height
 		var view := tall_view_distance if tall else view_distance
 		if is_prop:
-			view = {"prop_tree": tree_view_distance, "prop_tree_plaza": tree_view_distance, "prop_car": car_view_distance,
-					"prop_clutter": small_prop_view_distance, "prop_pot": small_prop_view_distance, "prop_planter": small_prop_view_distance,
-					"prop_hydrant": small_prop_view_distance, "prop_bin": small_prop_view_distance, "prop_shrub": small_prop_view_distance,
-					"prop_works": small_prop_view_distance * 1.6, "prop_planter_tree": tree_view_distance,
-					"prop_cafe": small_prop_view_distance, "prop_chair": small_prop_view_distance, "prop_picnic": small_prop_view_distance}.get(kit, prop_view_distance)
+			view = _prop_view(m, kit)
 		mmi.visibility_range_end = view
 		mmi.visibility_range_end_margin = 60.0
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-		if not is_prop or kit not in ["prop_tree", "prop_tree_plaza", "prop_car", "prop_planter_tree"]:
+		if not is_prop or (kit not in ["prop_tree", "prop_tree_plaza", "prop_car", "prop_planter_tree"] and not bool(m.get("shadow", false))):
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # buildings: shadow boxes; small props: none (cheap)
 		add_child(mmi)
 	for ck: Vector2i in boxes:
