@@ -203,16 +203,19 @@ def runs_by_chunk(P, ok):
     if len(cur) > 1: out.append(cur)
     return out
 # Where roads overlap (a crossing, a street leaving a road at a narrow angle, two streets side by side) one surface
-# wins cleanly: the higher class of road lies on top (highway and ring, road, avenue, calle, street; within a class
+# wins cleanly: the higher class of road lies on top (highway, ring, avenue, road, calle, street; within a class
 # the later road). It is a few millimetres higher; the parts of the road below that lie under it are left out where
 # they are wholly under it, and the rest is drawn a little further from the camera than it is (UV2.x: how much, for
 # the road shader), so the two never flicker or cut each other into triangles, while the ground the car drives on
 # stays smooth (no steps: those stopped the cars in tight corners). The lower road's painted lines fade out before
 # it meets the road on top. Sidewalks are never laid over another road or a dirt track, nor over the sidewalk of a
 # higher road.
-PRIO = {'dirt': 0, 'street': 1, 'calle': 2, 'avenue': 3, 'road': 4, 'ring': 5, 'hwy': 5}
+PRIO = {'dirt': 0, 'street': 1, 'calle': 2, 'road': 3, 'avenue': 4, 'ring': 5, 'hwy': 6}   # as in build_roads.py (PRIO_R)
 TIER_LIFT = 0.003                                                 # metres higher per class of road
+ROAD_BED = 0.15                    # build_roads.py carves the ground this far under a road's level
+OWN_LEVEL = (0.2, 0.8)             # ground this far (m) off the road's level: follow it fully .. not at all
 SIDEWALK_W = 2.4
+ACROSS_WIDE = (-1.0, -0.5, 0.0, 0.5, 1.0)
 RANK = np.array([PRIO.get(r['kind'], 1) * 10000 + ri for ri, r in enumerate(R['roads'])])
 _sa, _sb, _shw, _sri = [], [], [], []
 for ri, r in enumerate(R['roads']):
@@ -272,16 +275,24 @@ for ri, r in enumerate(R['roads']):
     along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, [0, 2]], axis=0).T))])
     jd = np.array([junction_dist(p[0], p[2]) for p in P])
     above = SMESH & (SRANK > RANK[ri]) & (SRI != ri)              # the roads that lie on top of this one
-    ACROSS = (-1.0, 0.0, 1.0)
+    ACROSS = ACROSS_WIDE if hw >= 5.0 else (-1.0, 0.0, 1.0)      # wider roads: more points across, so two roads that
+                                                                  # overlap follow the same ground closely (no seam)
     # every vertex: how deep it lies under a road on top (metres in from that road's edge)
     V = np.array([[P[i][0] + nrm[i][0] * o * hw, P[i][1], P[i][2] + nrm[i][1] * o * hw] for i in range(len(P)) for o in ACROSS])
     depth = (-clearance(V, above)).reshape(len(P), len(ACROSS))
     depth[bridge] = -1e9
     fade = np.clip((jd - (hw + 6.0)) / 6.0, 0, 1)                   # markings stop short of crossings
-    fade = np.minimum(fade, np.clip((-depth[:, 1] - 2.0) / 6.0, 0, 1))      # ...and before the road on top
+    fade = np.minimum(fade, np.clip((-depth[:, len(ACROSS) // 2] - 2.0) / 6.0, 0, 1))      # ...and before the road on top
     push = np.clip(depth / 1.5, 0.0, 1.0)                           # drawn further back: 0 outside, 1 from 1.5 m in
     def surface_y(x, z, i):
-        return (P[i][1] + lift) if bridge[i] else (terrain_h(x, z) + lift)
+        """On the ground the road is laid on (carved to its level, shared with the roads it meets, so junctions
+        join without a step); where that ground is not at the road's own level (a bridge, the seaward edge of a
+        coast road, the edge of another road's cutting) the road keeps its own level, blending over half a metre."""
+        if bridge[i]: return P[i][1] + lift
+        base = P[i][1] - ROAD_BED                                   # the level build_roads.py carves the ground to
+        diff = terrain_h(x, z) - base
+        w = np.clip((abs(diff) - OWN_LEVEL[0]) / (OWN_LEVEL[1] - OWN_LEVEL[0]), 0.0, 1.0)
+        return base + diff * (1.0 - w) + lift
     for run in runs_by_chunk(P, ok):
         rows = []
         for i in run:
@@ -314,6 +325,89 @@ for ri, r in enumerate(R['roads']):
                     rows.append((pos, uv, col))
                 add_strip('sidewalk', rows)
 log('roads', n_roads, 'quads left out under other roads', n_dropped)
+# ---------------------------------------------------------------- bridges
+# A bridge is a concrete slab under the road with a parapet along each edge, so the cars cannot drive off it (a rival
+# fell 17 m off the coast road's spiral), and piers down to the ground where it stands high. Dirt roads are painted
+# on the ground, which lies far below their bridges (a dirt bridge had no surface at all, and the cars fell into
+# the ravine): theirs get a concrete deck. The parapets stop where another road joins the bridge. All of it has collision.
+BRIDGE_SLAB = 1.2                  # metres of slab under the road
+PARAPET = (0.9, 0.35)              # height, thickness (m); it stands on the deck's edge
+PIER_EVERY = 28.0                  # metres between piers
+PIER_MIN = 3.0                     # piers only where the slab is this far over the ground
+PIER_SIZE = (1.4, 0.55)            # along the road (m); across, a share of the half width
+def add_face(rows, want):
+    """rows: [[p0, p1], ...], a pair of points per row along. Turns the face so it faces `want` (a vector) and
+    adds it as a 'bridge' strip (its own vertices: flat shading at the corners)."""
+    if len(rows) < 2: return
+    a, b, c = np.asarray(rows[0][0]), np.asarray(rows[0][1]), np.asarray(rows[1][0])
+    if np.dot(np.cross(c - a, b - a), want) < 0: rows = [[q, p] for p, q in rows]
+    add_strip('bridge', [([tuple(map(float, p)), tuple(map(float, q))], [(0.0, 0.0)] * 2, [(1, 1, 1, 1)] * 2) for p, q in rows])
+UP, DOWN = np.array([0.0, 1.0, 0.0]), np.array([0.0, -1.0, 0.0])
+def build_bridges():
+    """The bridges' slabs, parapets, decks and piers (in a function: its names stay its own)."""
+    n_bridges = n_piers = 0
+    ALL = np.ones(len(SA), bool)
+    for ri, r in enumerate(R['roads']):
+        if not r['bridge']: continue
+        P = np.array(r['pts'], np.float64); n = len(P)
+        ok = np.array([inside(p[0], p[2]) for p in P])
+        br = np.zeros(n, bool); br[r['bridge']] = True
+        if not (br & ok).any(): continue
+        n_bridges += 1
+        hw = float(r['hw']); lift = LIFT + PRIO.get(r['kind'], 1) * TIER_LIFT
+        t = np.gradient(P[:, [0, 2]], axis=0); t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6)
+        nrm = np.stack([-t[:, 1], t[:, 0]], 1)
+        ext = br.copy(); ext[1:] |= br[:-1]; ext[:-1] |= br[1:]      # one point on to the land at each end
+        deck_y = np.where(br, P[:, 1] + lift, P[:, 1] - ROAD_BED + lift)     # the road's surface (as surface_y gives it)
+        at = lambda i, o, dy: np.array([P[i][0] + nrm[i][0] * o, deck_y[i] + dy, P[i][2] + nrm[i][1] * o])
+        out = lambda i, s: np.array([nrm[i][0] * s, 0.0, nrm[i][1] * s])
+        mask = ext & ok
+        for run in runs_by_chunk(P, mask):
+            if r['kind'] == 'dirt':                                   # the deck the car drives on
+                add_face([[at(i, -hw, 0.0), at(i, 0.0, 0.0)] for i in run], UP)
+                add_face([[at(i, 0.0, 0.0), at(i, hw, 0.0)] for i in run], UP)
+            for s in (-1.0, 1.0):                                     # the slab's edges
+                add_face([[at(i, s * hw, 0.0), at(i, s * hw, -BRIDGE_SLAB)] for i in run], out(run[len(run) // 2], s))
+            add_face([[at(i, -hw, -BRIDGE_SLAB), at(i, hw, -BRIDGE_SLAB)] for i in run], DOWN)
+        H, TH = PARAPET
+        for s in (-1.0, 1.0):                                         # parapets, cut where another road joins
+            Q = np.array([at(i, s * (hw - TH * 0.5), -lift) for i in range(n)])
+            free = min_runs(mask & (clearance(Q, SRI != ri) > 0.5), 2)
+            for run in runs_by_chunk(P, free):
+                m = run[len(run) // 2]
+                add_face([[at(i, s * (hw - TH), 0.0), at(i, s * (hw - TH), H)] for i in run], -out(m, s))
+                add_face([[at(i, s * (hw - TH), H), at(i, s * hw, H)] for i in run], UP)
+                add_face([[at(i, s * hw, H), at(i, s * hw, 0.0)] for i in run], out(m, s))
+                for i, k, f in ((run[0], run[0] - 1, -1.0), (run[-1], run[-1] + 1, 1.0)):      # the ends
+                    if 0 <= k < n and free[k]: continue                  # (only a chunk border)
+                    add_face([[at(i, s * (hw - TH), 0.0), at(i, s * hw, 0.0)], [at(i, s * (hw - TH), H), at(i, s * hw, H)]],
+                             np.array([t[i][0] * f, 0.0, t[i][1] * f]))
+        # piers: every PIER_EVERY m along the bridge where it stands high and nothing (a road below) is in the way
+        along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, [0, 2]], axis=0).T))])
+        nxt = None
+        for i in range(n):
+            if not (br[i] and ok[i]): nxt = None; continue
+            if nxt is None: nxt = along[i] + PIER_EVERY * 0.5
+            if along[i] < nxt: continue
+            a_, c_ = PIER_SIZE[0] * 0.5, PIER_SIZE[1] * hw
+            corners = [np.array([P[i][0] + t[i][0] * u + nrm[i][0] * v, P[i][2] + t[i][1] * u + nrm[i][1] * v])
+                       for u, v in ((-a_, -c_), (a_, -c_), (a_, c_), (-a_, c_))]
+            ground = [float(terrain_h(x, z)) for x, z in corners]
+            top = deck_y[i] - BRIDGE_SLAB + 0.1
+            if top - max(ground) < PIER_MIN: continue
+            Qg = np.array([[x, g, z] for (x, z), g in zip(corners, ground)])
+            if (clearance(Qg, ALL, extra=1.0) < 0).any(): nxt = along[i] + 4.0; continue      # a road below: a little further
+            bot = min(ground) - 1.0
+            ctr = np.array([P[i][0], 0.0, P[i][2]])
+            for k in range(4):
+                (x0, z0), (x1, z1) = corners[k], corners[(k + 1) % 4]
+                mid = np.array([(x0 + x1) * 0.5, 0.0, (z0 + z1) * 0.5])
+                add_face([[np.array([x0, bot, z0]), np.array([x0, top, z0])], [np.array([x1, bot, z1]), np.array([x1, top, z1])]], mid - ctr)
+            n_piers += 1; nxt = along[i] + PIER_EVERY
+
+    return n_bridges, n_piers
+n_bridges, n_piers = build_bridges()
+log('bridges', n_bridges, 'piers', n_piers)
 # rivers: a water ribbon at the river's surface
 for rv in D['rivers']:
     P = np.array(rv['pts'], np.float64); ok = np.array([inside(p[0], p[2]) for p in P])
@@ -345,7 +439,7 @@ for (mat, cx, cz), c in sorted(chunks.items()):
     fn = np.cross(pos[tri[:, 1]] - pos[tri[:, 0]], pos[tri[:, 2]] - pos[tri[:, 0]])
     for k in range(3): np.add.at(nrm, tri[:, k], fn)
     nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
-    nrm[nrm[:, 1] < 0] *= -1
+    if mat != 'bridge': nrm[nrm[:, 1] < 0] *= -1                 # (a bridge's walls and underside face where they face)
     entry = dict(material=mat, chunk=[cx, cz], vertices=len(pos), indices=len(idx))
     arrays = [('pos', pos), ('nrm', nrm.astype(np.float32)), ('uv', uv), ('col', col), ('idx', idx)]
     if mat == 'asphalt': arrays.insert(4, ('uv2', np.array(c['uv2'], np.float32)))
@@ -355,18 +449,30 @@ for (mat, cx, cz), c in sorted(chunks.items()):
 open(os.path.join(OUT, 'meshes_a.bin'), 'wb').write(blob)
 # the ground a little lower under the asphalt and sidewalks, so it never shows through them (the meshes keep the
 # true heights; buildings and props are placed on them too)
+# (and where a road keeps its own level below the ground, the ground goes down under it too: each grid point under
+# a road or sidewalk goes CARVE under the lowest surface over it)
 CARVE = 0.25
-carve = Image.new('L', (NA, NA), 0); cvd = ImageDraw.Draw(carve)
+low = np.full((NA, NA), np.inf)
 for (mat, cx_, cz_), c in chunks.items():
-    if mat == 'water': continue
-    pos = c['pos']; idx = c['idx']
-    for t_ in range(0, len(idx), 3):
-        a_, b_, c_ = pos[idx[t_]], pos[idx[t_ + 1]], pos[idx[t_ + 2]]
-        cvd.polygon([((a_[0] - AREA['x0']) / AREA['spacing'], (a_[2] - AREA['z0']) / AREA['spacing']),
-                     ((b_[0] - AREA['x0']) / AREA['spacing'], (b_[2] - AREA['z0']) / AREA['spacing']),
-                     ((c_[0] - AREA['x0']) / AREA['spacing'], (c_[2] - AREA['z0']) / AREA['spacing'])], fill=255)
-carve = np.asarray(carve) > 0
-(HA - CARVE * carve).astype('<f4').tofile(os.path.join(OUT, 'height_a.bin'))
+    if mat in ('water', 'bridge') or not c['idx']: continue        # (nothing under a bridge is lowered)
+    T_ = np.array(c['pos'], np.float64)[np.array(c['idx']).reshape(-1, 3)]           # n x 3 x 3
+    gx_ = (T_[:, :, 0] - AREA['x0']) / AREA['spacing']; gz_ = (T_[:, :, 2] - AREA['z0']) / AREA['spacing']
+    i0 = np.floor(gx_.min(1)).astype(int); k0 = np.floor(gz_.min(1)).astype(int)
+    span = int(max(np.ceil(gx_.max(1) - i0).max(), np.ceil(gz_.max(1) - k0).max())) + 1
+    oi, ok_ = np.meshgrid(np.arange(span), np.arange(span)); oi = oi.ravel(); ok_ = ok_.ravel()
+    for b0 in range(0, len(T_), 20000):
+        sl = slice(b0, b0 + 20000)
+        PX = i0[sl, None] + oi[None, :]; PZ = k0[sl, None] + ok_[None, :]                 # candidate grid points
+        ax, az = gx_[sl, 0:1], gz_[sl, 0:1]
+        v0x, v0z = gx_[sl, 1:2] - ax, gz_[sl, 1:2] - az; v1x, v1z = gx_[sl, 2:3] - ax, gz_[sl, 2:3] - az
+        v2x, v2z = PX - ax, PZ - az
+        den = v0x * v1z - v1x * v0z; den = np.where(np.abs(den) < 1e-12, 1e-12, den)
+        u = (v2x * v1z - v1x * v2z) / den; w_ = (v0x * v2z - v2x * v0z) / den
+        inside_ = (u >= -0.02) & (w_ >= -0.02) & (u + w_ <= 1.02) & (PX >= 0) & (PX < NA) & (PZ >= 0) & (PZ < NA)
+        y_ = T_[sl, 0, 1:2] + u * (T_[sl, 1, 1:2] - T_[sl, 0, 1:2]) + w_ * (T_[sl, 2, 1:2] - T_[sl, 0, 1:2])
+        np.minimum.at(low, (PZ[inside_], PX[inside_]), y_[inside_])
+carve = np.isfinite(low)
+(np.where(carve, np.minimum(HA - CARVE, low - LIFT - CARVE), HA)).astype('<f4').tofile(os.path.join(OUT, 'height_a.bin'))
 log('ground lowered under roads and sidewalks', int(carve.sum()), 'vertices')
 fx, fz = D['places'][[p['id'] for p in D['places']].index('festival')]['x'], D['places'][[p['id'] for p in D['places']].index('festival')]['z']
 # spawn: on the road nearest the festival, facing along it

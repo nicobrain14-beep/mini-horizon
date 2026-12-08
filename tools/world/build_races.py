@@ -32,11 +32,10 @@ RACES = [
          desc='Tres vueltas por las calles empedradas de San Lucero, entre casas de colores.',
          waypoints=[[-1850, 1422], [-1712, 1388], [-1648, 1350], [-1703, 1267], [-1756, 1183], [-1844, 1134],
                     [-1981, 1216], [-2085, 1362], [-2012, 1465]]),
-    # the coast road itself (costera_sur) is only joined to the rest by a GPS connector, no asphalt: the race comes
-    # down the road from the hills to the coast instead
+    # down from the top of the Subida al Volcán (266 m) by the road that comes down to the coast (99 m)
     dict(id='costera', event='costera', laps=1, surface='asphalt', rivals=5, checkpoint_every=300.0,
          name='Bajada a la Costa', desc='De la sierra al mar: la carretera baja en curvas largas hasta la costa del sur.',
-         waypoints=[{'road': 'costera_sur_1', 't': 0.85}, {'road': 'costera_sur_1', 't': 0.0}]),
+         waypoints=[{'road': 'volcan_1', 't': 0.4}, {'road': 'costera_sur_1', 't': 0.0}]),
     dict(id='ruta_ceniza', event='ruta_ceniza', laps=1, surface='dirt', rivals=5, checkpoint_every=260.0,
          desc='Baja del volcán por la brecha de la ceniza: tierra suelta, curvas ciegas y el mar al fondo.',
          waypoints=[[1330, 1990], {'road': 'ceniza', 't': 0.5}, {'road': 'ceniza', 't': 0.0}]),
@@ -45,7 +44,7 @@ RACES = [
                         desc='Dos vueltas por el llano: la carretera del lago, el camino viejo y la autopista, con el festival de fondo.'),
          waypoints=[{'road': 'carretera_lago', 'near': [-440, 110]}, {'road': 'ribera_sur_1', 'near': [-1016, 106]},
                     {'road': 'san_lucero_lago_1', 'near': [-1216, 560]}, {'road': 'san_lucero_lago_1', 'near': [-1100, 915]},
-                    {'road': 'autopista_valle', 'near': [-759, 818]}, {'road': 'autopista_valle', 'near': [-500, 450]}]),
+                    {'road': 'volcan', 'near': [-800, 826]}, {'road': 'autopista_valle', 'near': [-500, 450]}]),
 ]
 
 
@@ -143,6 +142,7 @@ def main():
             if road_of[a] != road_of[b] and gap > CONNECTOR_OK:
                 print('  WARNING %s: a %.0f m gap with no road between %s and %s at (%.0f, %.0f)' % (
                     spec['id'], gap, roads[road_of[a]]['id'], roads[road_of[b]]['id'], pts[a, 0], pts[a, 2]))
+        ids = ease_junctions(ids, pts, road_of, circuit)
         n_race = len(ids)
         if not circuit:                                         # past the finish: on along the same road
             ids = run_out(ids, RUN_OUT, pts, road_of, offs, roads, inside)
@@ -151,6 +151,7 @@ def main():
         widths = np.array([hw[i] for i in ids])
         res, rw, spacing = resample(line, widths, STEP, circuit)
         res = smooth(res, circuit, 2)
+        res, pushed = keep_on_road(res, rw, roads, circuit)
         length = len(res) * spacing if circuit else (len(res) - 1) * spacing   # distances count points, as the game does
         start_d = 0.0 if circuit else min(GRID_ROOM, length * 0.1)
         # the finish: where the race's own road ended, with at least RUN_OUT metres after it
@@ -174,8 +175,8 @@ def main():
         ev['status'] = ev.get('status', 'available')
         race['event_data'] = {k: v for k, v in ev.items() if v is not None}
         out_races.append(race)
-        print('%-16s %-8s laps %d  route %6.0f m  race %6.0f m  %3d checkpoints  %4d pts  sharpest %3.0f deg/6m  surfaces %s' % (
-            spec['id'], spec['surface'], spec['laps'], length, race_len * spec['laps'], len(cps), len(res), turn,
+        print('%-16s %-8s laps %d  route %6.0f m  race %6.0f m  %3d checkpoints  %4d pts  sharpest %3.0f deg/6m  kept on the road %3d  surfaces %s' % (
+            spec['id'], spec['surface'], spec['laps'], length, race_len * spec['laps'], len(cps), len(res), turn, pushed,
             sorted({kind[i] for i in ids})))
         debug.append((spec['id'], res, cps, start_d, circuit))
     json.dump(dict(step=STEP, races=out_races), open(os.path.join(W, 'races.json'), 'w'), separators=(',', ':'))
@@ -211,7 +212,7 @@ def drop_spikes(ids, pts, closed):
         xz = pts[ids][:, [0, 2]]
         y = pts[ids][:, 1]
         for i in range(len(ids)):
-            for j in range(min(len(ids) - 1, i + 40), i + 2, -1):
+            for j in range(min(len(ids) - 1, i + 40), i + 1, -1):     # j = i + 2: a one-point spike
                 # the same spot, at the same height (not a road passing over itself on a hairpin or bridge)
                 if np.hypot(*(xz[i] - xz[j])) < 2.5 and abs(y[i] - y[j]) < 2.0:
                     ids = ids[:i + 1] + ids[j + 1:]
@@ -220,6 +221,81 @@ def drop_spikes(ids, pts, closed):
             if changed:
                 break
     return ids
+
+
+def ease_junctions(ids, pts, road_of, closed, reach=8.0, max_turn=50.0):
+    """Where the route goes from one road to another it may step sideways or back a few metres (the junction joins
+    the two roads at any of their points there): a hook the rivals swerve through. Near each change of road
+    (within `reach` metres), the point where the route turns most is dropped while that turn is over `max_turn`
+    degrees; a real corner keeps its shape (cutting it put the racing line over the sidewalk)."""
+    ids = list(ids)
+    def xz(k): return pts[ids[k % len(ids)], [0, 2]] if closed else pts[ids[k], [0, 2]]
+    for _ in range(200):
+        n = len(ids)
+        marks = [k for k in range(n if closed else n - 1) if road_of[ids[k]] != road_of[ids[(k + 1) % n]]]
+        best, bk = max_turn, None
+        for k in marks:
+            m = (xz(k) + xz(k + 1)) / 2
+            for d in range(-4, 6):
+                j = k + d
+                if not closed and not 1 <= j < n - 1:
+                    continue
+                p, a, b = xz(j), xz(j - 1), xz(j + 1)
+                if float(np.hypot(*(p - m))) > reach:
+                    continue
+                u, v = p - a, b - p
+                lu, lv = float(np.hypot(*u)), float(np.hypot(*v))
+                if lu < 1e-6 or lv < 1e-6:
+                    t = 180.0
+                else:
+                    t = math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(u, v)) / (lu * lv)))))
+                if t > best:
+                    best, bk = t, j % n if closed else j
+        if bk is None:
+            break
+        del ids[bk]
+    return ids
+
+
+def keep_on_road(p, widths, roads, closed, depth=0.4, passes=4):
+    """Points of the route line that ended up near the edge of the road or off it (where it rounds a corner from one
+    road on to another it cuts across the inside of the corner, over the grass at the tip of a junction) are moved back
+    until they lie `depth` x the half width inside the road surface (2 m on a street: the car and a metre to spare);
+    the line is smoothed a little between passes so the moves blend in. Returns the line and how many points moved."""
+    from scipy.spatial import cKDTree
+    A, B, HW = [], [], []
+    for r in roads:
+        P = np.asarray(r['pts'], float)
+        if len(P) < 2:
+            continue
+        A.append(P[:-1]); B.append(P[1:]); HW.append(np.full(len(P) - 1, float(r['hw'])))
+    A = np.vstack(A); B = np.vstack(B); HW = np.concatenate(HW)
+    mid = (A[:, [0, 2]] + B[:, [0, 2]]) / 2
+    reach = float(np.max(np.hypot(*(B[:, [0, 2]] - A[:, [0, 2]]).T))) / 2 + float(HW.max()) + 1.0
+    tree = cKDTree(mid)
+    q = p.copy(); moved = np.zeros(len(q), bool)
+    for k in range(passes):
+        for i, js in enumerate(tree.query_ball_point(q[:, [0, 2]], reach)):
+            if not js:
+                continue
+            js = np.asarray(js); a = A[js]; b = B[js]; v = b - a
+            t = np.clip(((q[i] - a)[:, [0, 2]] * v[:, [0, 2]]).sum(1) / np.maximum((v[:, [0, 2]] ** 2).sum(1), 1e-9), 0, 1)
+            c = a + t[:, None] * v
+            d = np.hypot(*(q[i, [0, 2]] - c[:, [0, 2]]).T)
+            ok = np.abs(c[:, 1] - q[i, 1]) < 4.0                    # not a road passing over or under
+            if not ok.any():
+                continue
+            dep = np.where(ok, HW[js] - d, -np.inf); j = int(np.argmax(dep))
+            want = depth * widths[i]
+            if dep[j] >= want:
+                continue
+            off = q[i, [0, 2]] - c[j, [0, 2]]; n = float(np.hypot(*off))
+            room = HW[js][j] - want
+            q[i, [0, 2]] = c[j, [0, 2]] + (off / n * room if n > 1e-6 else 0.0)
+            moved[i] = True
+        if k < passes - 1:
+            q = smooth(q, closed, 1)
+    return q, int(moved.sum())
 
 
 def resample(line, widths, step, closed):

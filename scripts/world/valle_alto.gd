@@ -4,7 +4,8 @@ extends Node3D
 ## Everything comes from files written by tools/world/build_godot_world.py (assets/world/godot/):
 ## - the terrain (WorldTerrain, no plugins: 2 m between vertices), painted by rules with twelve real Poly Haven textures;
 ## - the roads: asphalt with painted lines (cobblestone in San Lucero), sidewalks with curbs in towns,
-##   with collision (surface "asphalt"), in 500 m chunks that hide in the distance;
+##   concrete bridges with parapets and piers, with collision (surface "asphalt"), in 500 m chunks that hide in
+##   the distance;
 ## - water: the sea, the lake and the rivers;
 ## - the car starts at the festival; the minimap, the map (M) and the GPS use the real position;
 ## - races with rivals start at the columns of light (RaceEvents, routes in races.json).
@@ -36,6 +37,8 @@ const ROAD: String = "res://assets/textures/road_mockup/"
 @export var road_view_distance: float = 1400.0
 @export var setpiece_view_distance: float = 1500.0
 @export var sidewalk_scale: float = 0.3     ## sidewalk texture repeats per metre (one slab about 0.8 m)
+@export var bridge_scale: float = 0.25      ## bridge concrete texture repeats per metre
+@export var bridge_tint: Color = Color(0.86, 0.85, 0.82)
 @export var sea_size: float = 16000.0
 @export_group("Player car")
 ## Turns the catalogue car chosen in the menu into physics values (default values if empty).
@@ -133,6 +136,7 @@ func _build_meshes() -> void:
 	var mats := {
 		"asphalt": _road_material(),
 		"sidewalk": _sidewalk_material(),
+		"bridge": _bridge_material(),
 		"water": _water_material(),
 	}
 	var holder := Node3D.new()
@@ -214,6 +218,21 @@ func _road_material() -> ShaderMaterial:
 
 
 ## Sidewalks: concrete slabs with a worn kerb (textures from the "City Road Layout Mockup", CC BY).
+func _bridge_material() -> ORMMaterial3D:
+	var m := ORMMaterial3D.new()
+	var dir := "res://assets/textures/polyhaven/concrete_pavement_02/concrete_pavement_02_"
+	m.albedo_texture = load(dir + "diff_1k.jpg")
+	m.albedo_color = bridge_tint
+	m.orm_texture = load(dir + "arm_1k.jpg")
+	m.normal_enabled = true
+	m.normal_texture = load(dir + "nor_gl_1k.jpg")
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(bridge_scale, bridge_scale, bridge_scale)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
 func _sidewalk_material() -> ORMMaterial3D:
 	var m := ORMMaterial3D.new()
 	m.albedo_texture = load(ROAD + "sidewalk_diff.jpg")

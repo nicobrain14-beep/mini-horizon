@@ -59,6 +59,7 @@ river_g = sample(GX.ravel(), GZ.ravel(), (dist_r < 6).astype(np.float32)).reshap
 wet = sample(GX.ravel(), GZ.ravel(), water.astype(np.float32)).reshape(GN, GN) > 0.35
 blocked = wet & ~river_g                                            # sea and lake: never; rivers: bridges
 used = np.zeros((GN, GN), bool)
+ghost = np.zeros((GN, GN), bool)                                    # cells of a guide route: cheap to follow, but no road
 urban_g = sample(GX.ravel(), GZ.ravel(), (C['metro'].astype(np.float32) + C['colonial'].astype(np.float32) + C['mini'].astype(np.float32))).reshape(GN, GN) > 0.2
 def dilate(m, r):
     o = m.copy()
@@ -70,7 +71,7 @@ NB = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0), (-1, -1, 1.414), (-1
 
 def gcell(p): return int(round((p[1] + SIZE / 2) / G)), int(round((p[0] + SIZE / 2) / G))
 
-def astar(a, b, max_grade, reuse=0.5, margin=1600.0):
+def astar(a, b, max_grade, reuse=0.5, margin=1600.0, mark=None):
     sz, sx = gcell(a); tz, tx = gcell(b)
     z0 = max(min(sz, tz) - int(margin / G), 1); z1 = min(max(sz, tz) + int(margin / G), GN - 2)
     x0 = max(min(sx, tx) - int(margin / G), 1); x1 = min(max(sx, tx) + int(margin / G), GN - 2)
@@ -78,7 +79,8 @@ def astar(a, b, max_grade, reuse=0.5, margin=1600.0):
     dist = np.full(H_ * W_, np.inf); prev = np.full(H_ * W_, -1, np.int64)
     s = (sz - z0) * W_ + (sx - x0); t = (tz - z0) * W_ + (tx - x0)
     dist[s] = 0; pq = [(0.0, s)]
-    near = dilate(used, 5) & ~used & ~urban_g
+    taken = used | ghost
+    near = dilate(taken, 5) & ~taken & ~urban_g
     while pq:
         f, cur = heapq.heappop(pq)
         if cur == t: break
@@ -92,7 +94,7 @@ def astar(a, b, max_grade, reuse=0.5, margin=1600.0):
             step = run * (1 + 7 * (grade / max_grade) ** 2)
             if grade > max_grade * 1.6: step *= 12
             if river_g[nz, nx]: step += 260
-            if used[nz, nx]: step *= reuse
+            if taken[nz, nx]: step *= reuse
             elif near[nz, nx]: step *= 2.0
             nd = d0 + step; ni = (nz - z0) * W_ + (nx - x0)
             if nd < dist[ni]:
@@ -103,24 +105,26 @@ def astar(a, b, max_grade, reuse=0.5, margin=1600.0):
         cz, cx = divmod(cur, W_); path.append((gx[cx + x0], gx[cz + z0])); cur = prev[cur]
     path = path[::-1]
     if len(path) < 2 or path[0] != (gx[sx], gx[sz]): return None
-    shared = [bool(used[gcell((x, z))]) for x, z in path]
-    for x, z in path: used[gcell((x, z))] = True
+    own = used if mark is None else (used | mark)                    # a guide route also meets its own earlier legs
+    shared = [bool(own[gcell((x, z))]) for x, z in path]
+    for x, z in path: (used if mark is None else mark)[gcell((x, z))] = True
     return [a] + path[1:-1] + [b], shared
 
 KIND = {  # half width, max grade, smoothing (point stride, chaikin passes)
     'hwy': (8.0, 0.05, 5, 5), 'ring': (7.5, 0.05, 4, 5), 'avenue': (6.5, 0.07, 3, 4), 'road': (5.0, 0.09, 3, 4),
     'street': (4.0, 0.13, 1, 2), 'calle': (5.0, 0.11, 1, 2), 'dirt': (3.8, 0.15, 3, 4)}
 roads = []
-def add_route(rid, kind, way, name=''):
-    """Routes through the waypoints; a leg that cannot be routed splits the road instead of jumping."""
+def add_route(rid, kind, way, name='', guide=False):
+    """Routes through the waypoints; a leg that cannot be routed splits the road instead of jumping. A guide route
+    (`guide`) only marks its cells in `ghost` (routes after it follow them as if it were there) and is dropped later."""
     way = [land_pt(p) for p in way]
     pieces, pts, snap = [], [], []
-    existing = np.vstack([r['pts2'] for r in roads]) if roads else np.zeros((0, 2))
+    existing = np.vstack([r['pts2'] for r in roads if not r.get('guide')] or [np.zeros((0, 2))])
     def close(join_end):
         if len(pts) > 4: pieces.append(list(pts)); snap.append((pts_start_join[0], join_end))
     pts_start_join = [False]
     for a, b in zip(way[:-1], way[1:]):
-        res = astar(a, b, KIND[kind][1] * 1.5)
+        res = astar(a, b, KIND[kind][1] * 1.5, mark=ghost if guide else None)
         if res is None:
             log('  no route', rid, a, b)
             close(False); pts = []; pts_start_join[0] = False; continue
@@ -146,7 +150,21 @@ def add_route(rid, kind, way, name=''):
     made = []
     for k, pts in enumerate(pieces):
         rs = smooth_in_corridor(np.array(pts, float), *CORRIDOR[kind], hw=KIND[kind][0])
-        r = dict(id=rid if k == 0 else f'{rid}_{k}', kind=kind, name=name, pts2=rs); roads.append(r); made.append(r)
+        r = dict(id=rid if k == 0 else f'{rid}_{k}', kind=kind, name=name, pts2=rs, guide=guide); roads.append(r); made.append(r)
+    # a piece that starts or ends where the route ran over one of its own earlier pieces is carried on to that piece
+    # (only other roads were snapped to: the Costera del Sur, which loops back over itself, was left 34 m short of itself)
+    for k, r in enumerate(made):
+        for end, flag in ((0, snap[k][0]), (-1, snap[k][1])):
+            if not flag: continue
+            a = r['pts2'][end]
+            if len(existing) and np.hypot(existing[:, 0] - a[0], existing[:, 1] - a[1]).min() < 7.0: continue
+            own = [o['pts2'] for o in made if o is not r]
+            if not own: continue
+            O = np.vstack(own); d = np.hypot(O[:, 0] - a[0], O[:, 1] - a[1]); j = int(np.argmin(d))
+            if not 7.0 <= d[j] < 40.0: continue
+            m_ = max(int(math.ceil(d[j] / 4.0)), 1)
+            seg = np.array([a + (O[j] - a) * t / m_ for t in range(1, m_ + 1)])
+            r['pts2'] = np.vstack([seg[::-1], r['pts2']]) if end == 0 else np.vstack([r['pts2'], seg])
     return made
 
 # how far (m) a smoothed route may move away from its A* path, and how much it is smoothed (iterations)
@@ -210,16 +228,29 @@ FEST = PL['festival']
 add_route('autopista_valle', 'hwy', [off(cxz('san_lucero'), 250, -120), FEST, off(cxz('ciudad'), -700, -200)], 'Autopista del Valle')
 add_route('autopista_costa', 'hwy', [off(cxz('puerto_chico'), 160, -60), off(cxz('san_lucero'), -300, 120)], 'Autopista de la Costa')
 add_route('autopista_norte', 'hwy', [off(cxz('ciudad'), -250, -750), off(cxz('los_magueyes'), 220, 120), (900, -2400)], 'Autopista del Norte')
-# the ring road of Ciudad Alta: points around the centre, skipping the bay
-mx, mz = cxz('ciudad'); ring = []
-for a in np.linspace(0, 2 * np.pi, 16, endpoint=False):
-    p = (mx + 1350 * math.cos(a), mz + 1100 * math.sin(a))
-    if sample(p[0], p[1], water.astype(np.float32)) < 0.2 and abs(p[0]) < 3900 and abs(p[1]) < 3900: ring.append((a, p))
-ring.sort(); rp = [p for _, p in ring]
-gaps = [i for i in range(len(ring)) if (ring[(i + 1) % len(ring)][0] - ring[i][0]) % (2 * np.pi) > 0.6]
-start = (gaps[0] + 1) % len(rp) if gaps else 0
-rp = rp[start:] + rp[:start]
-add_route('periferico', 'ring', rp, 'Periférico')
+# the ring road of Ciudad Alta: points around the centre, skipping the bay. A point that falls on high ground (the
+# volcano's flank west of the city is 300-500 m up, the city ~30 m) is pulled in towards the centre until it is no
+# more than RING_RISE above the city: before, the ring climbed the volcano in switchbacks and a spiral, and the legs
+# to and from those points left three arcs of ring road that ended in the fields. That first ring is still routed here,
+# as a guide only (the roads after it follow its cells as before, so they and the towns keep their shape); the real
+# ring is routed once the main network is done.
+RING_RISE = 60.0
+def ring_points(pull):
+    mx, mz = cxz('ciudad'); ring = []; ring_h = float(sample(mx, mz, h))
+    for a in np.linspace(0, 2 * np.pi, 16, endpoint=False):
+        for sc in (np.arange(1.0, 0.44, -0.05) if pull else (1.0,)):
+            p = (mx + 1350 * sc * math.cos(a), mz + 1100 * sc * math.sin(a))
+            if not pull or sample(p[0], p[1], h) <= ring_h + RING_RISE: break
+        else: continue
+        if sample(p[0], p[1], water.astype(np.float32)) < 0.2 and abs(p[0]) < 3900 and abs(p[1]) < 3900: ring.append((a, p))
+    ring.sort(); rp = [p for _, p in ring]
+    gaps = [i for i in range(len(ring)) if (ring[(i + 1) % len(ring)][0] - ring[i][0]) % (2 * np.pi) > 0.6]
+    start = (gaps[0] + 1) % len(rp) if gaps else 0
+    return rp[start:] + rp[:start]
+add_route('periferico', 'ring', ring_points(False), 'Periférico', guide=True)
+# its legs up the volcano are not a guide: the real ring keeps off them, and the roads that followed them there copied
+# the tangle of loops the first ring climbed in (or, eased, climbed the flank straight in a cutting 60 m deep)
+ghost &= gh <= float(sample(*cxz('ciudad'), h)) + RING_RISE + 20.0
 log('routing roads')
 ROADS = [
     ('carretera_lago', 'road', [FEST, off(PL['tlacotal'], 140, 60)], 'Carretera del Lago'),
@@ -229,7 +260,8 @@ ROADS = [
     ('mirador', 'road', [PL['montana'], (-2650, -3500)], 'Subida al Mirador'),
     ('meseta', 'road', [PL['montana'], (-600, -2500), (400, -2900), (900, -2400)], 'Cruce de la Meseta'),
     ('barranca_borde', 'road', [off(PL['los_magueyes'], 200, -200), (2000, -2900), (2700, -3500)], 'Camino de la Barranca'),
-    ('volcan', 'road', [off(cxz('san_lucero'), 450, 150), (-200, 2300), (200, 1950)], 'Subida al Volcán'),
+    # (-759, 805): it leaves San Lucero for the autopista as it always did (the town's streets follow it), then climbs
+    ('volcan', 'road', [off(cxz('san_lucero'), 450, 150), (-759, 805), (-200, 2300), (200, 1950)], 'Subida al Volcán'),
     ('costera_sur', 'road', [off(cxz('puerto_chico'), 200, 220), (-1400, 2650), (-300, 2700), (900, 2950), (2000, 2250), off(cxz('ciudad'), 100, 760)], 'Costera del Sur'),
     ('punta_azul', 'road', [(2000, 2250), (2750, 3000), (2950, 3350)], 'Carretera de Punta Azul'),
     ('valle_norte', 'road', [FEST, (300, -900), off(PL['los_magueyes'], -150, 80)], 'Camino del Llano'),
@@ -241,7 +273,12 @@ DIRT = [
     ('antena', [(400, -2900), (450, -3500)], 'Subida a la Antena'), ('crater', [(200, 1950), (560, 1520)], 'Brecha del Cráter'),
     ('rally_bosque', [(-1500, -3150), (-900, -3700), (-300, -3300)], 'Brecha del Bosque'),
     ('playa_oeste', [off(cxz('puerto_chico'), -60, 300), (-2900, 1300), (-2950, 600)], 'Brecha de la Playa'),
-    ('rio', [(300, -900), (1100, -400), (1500, 300)], 'Brecha del Río'), ('ceniza', [(-200, 2300), (900, 2500), (1500, 1900)], 'Ruta de la Ceniza'),
+    ('rio', [(300, -900), (1100, -400), (1500, 300)], 'Brecha del Río'),
+    # la Ceniza runs across the volcano's southern slope (points on the way: else the route went round the whole
+    # volcano on other roads, which cost less than crossing the slope, and only its last 700 m were left). The
+    # points between x 250 and 450 climb steadily up the slope (451 m to 490 m): one point in the gully at (340,
+    # 2340) made it drop to 426 m and climb back in a full spiral over itself, a 5.5 m hairpin the cars could not take
+    ('ceniza', [(-200, 2300), (400, 2316), (790, 2520), (1500, 1900)], 'Ruta de la Ceniza'),
 ]
 for rid, way, name in DIRT: add_route(rid, 'dirt', way, name)
 # hamlets (rancherías) scattered over the state, then each place is linked to its nearest neighbours
@@ -287,12 +324,15 @@ while spurs < 45 and tries < 900:
     near = 0; P2 = np.vstack([r_['pts2'] for r_ in r_new])[::4]
     for x, z in P2:
         zi, xi = gcell((x, z))
-        if used_before[max(zi - 2, 0):zi + 3, max(xi - 2, 0):xi + 3].any(): near += 1
+        if (used_before | ghost)[max(zi - 2, 0):zi + 3, max(xi - 2, 0):xi + 3].any(): near += 1
     if near > 0.3 * len(P2):
         for r_ in r_new: roads.remove(r_)
         used[:] = used_before; continue
     used_before[:] = used
     spurs += 1
+roads[:] = [r for r in roads if not r['guide']]
+rp = ring_points(True)
+add_route('periferico', 'ring', rp, 'Periférico')
 log('main network', len(roads), 'roads')
 
 # ---------------------------------------------------------------- city streets from a tensor field
@@ -490,13 +530,21 @@ def tensor_streets(cid, mask, center, radius, n_colonias, block, damero, organic
 for i, p in enumerate(rp[::2]):
     add_route(f'avenida{i}', 'avenue', [off(cxz('ciudad'), 40, 30), p], ['Av. Juárez', 'Av. del Puerto', 'Av. de la Sierra', 'Av. Reforma', 'Av. Volcán', 'Av. Hidalgo', 'Av. Morelos', 'Av. Libertad'][i % 8])
 log('city streets')
+# The towns are drawn from a random generator of their own, started where the shared one stood when they were first
+# drawn: the main network before them draws from the shared one a varying number of times (the farm spurs retry until
+# 45 fit), so any change there (the ring road kept off the volcano) redrew every town's streets and houses.
+rng = np.random.default_rng()
+rng.bit_generator.state = {'bit_generator': 'PCG64', 'has_uint32': 0, 'uinteger': 0,
+                           'state': {'state': 142060134529907427381553271378595378977, 'inc': 332724090758049132448979897138935081983}}
 metro_m = C['metro'].astype(np.float32); col_m = C['colonial'].astype(np.float32); mini_m = C['mini'].astype(np.float32)
 print('  ciudad', tensor_streets('ciudad', metro_m, cxz('ciudad'), 1600, 26, (78, 120), 2.2, 0.6), flush=True)
 print('  san_lucero', tensor_streets('san_lucero', col_m, cxz('san_lucero'), 800, 9, (72, 100), 3.0, 1.0), flush=True)
 for m in ('tlacotal', 'puerto_chico', 'los_magueyes'):
     print('  ', m, tensor_streets(m, ribbon(mini_m, cxz(m), CITIES[m]['r'] * 0.8, CITIES[m]['r'] * 2.2), cxz(m), CITIES[m]['r'] * 1.6, 3, (66, 96), 2.5, 1.0), flush=True)
 log('streets done, total roads', len(roads))
-# loose ends: a road piece that stops a little short of another road (where two routes merged) is joined to it
+
+# loose ends: a road piece that stops a little short of another road (where two routes merged) is joined to it, when
+# that road is ahead of the end (one beside or behind it was joined with a stub that ran back over the road)
 HJ0 = {}
 for ri, r in enumerate(roads):
     for pi, (x, z) in enumerate(r['pts2'][::2]): HJ0.setdefault((int(x // 40), int(z // 40)), []).append((ri, float(x), float(z)))
@@ -517,6 +565,8 @@ for ri, r in enumerate(roads):
         x, z = (P[-1] if end else P[0])
         b = nearest_other(x, z, ri, 120.0)
         if b is None or b[0] < 8.0: continue
+        o_ = (P[-1] - P[-2]) if end else (P[0] - P[1])          # a road behind or beside the end: no (it retraced the road)
+        if (o_[0] * (b[1] - x) + o_[1] * (b[2] - z)) / (max(math.hypot(*o_), 1e-9) * b[0]) < 0.25: continue
         n_ = max(int(b[0] // 4.0), 1)
         ext = np.array([(x + (b[1] - x) * t / n_, z + (b[2] - z) * t / n_) for t in range(1, n_ + 1)])
         # only where the straight joint can be driven: not down a cliff (it made walls) and not through water
@@ -528,26 +578,294 @@ for ri, r in enumerate(roads):
     r['pts2'] = P
 log('joined loose road ends', fixed)
 
-# ---------------------------------------------------------------- profiles (heights) with crossings pinned, then carving
-PIN = {}
-def pin_key(x, z): return (int(x // 8), int(z // 8))
-def pin_get(x, z):
-    best, bd = None, 9.0
-    kx, kz = pin_key(x, z)
-    for i in (-1, 0, 1):
-        for j in (-1, 0, 1):
-            for (px, pz, py) in PIN.get((kx + i, kz + j), ()):
-                d = math.hypot(px - x, pz - z)
-                if d < bd: bd, best = d, py
-    return best
-order = ['hwy', 'ring', 'avenue', 'road', 'calle', 'street', 'dirt']
-roads.sort(key=lambda r: order.index(r['kind']))
+# ---------------------------------------------------------------- roads that run along each other
+# Two roads that share a corridor for a while (a town street traced along a main road, the streets of two towns
+# that meet, a road whose end runs on along another) look like one wide road painted twice: two surfaces, two
+# centre lines, cobbles beside asphalt, or two roads side by side with no room between them for a sidewalk. Where
+# two roads overlap or nearly touch running the same way for DUP_MIN metres or more,
+# one of them gives way there: a road that ends along the other loses that end; otherwise the lower class (in one
+# class, the shorter road) is cut there. Each cut end joins the other road at a slant, like a Y junction, so the
+# network stays connected.
+DUP_MIN = 14.0                     # metres of shared corridor that count (shorter: a crossing or a merge)
+DUP_GAP = 3.0                      # metres: edges closer than this (or overlapping): sharing the corridor
+DUP_ANGLE = 30.0                   # degrees: running the same way
+JOIN_AHEAD = 8.0                   # metres: a cut end joins the other road this far on, at a slant
+PIECE_MIN = {'street': 40.0, 'calle': 40.0}                 # shorter pieces left after a cut are dropped (others: 24 m)
+PRIO_R = {'dirt': 0, 'street': 1, 'calle': 2, 'road': 3, 'avenue': 4, 'ring': 5, 'hwy': 6}   # = the order heights are set in
+def _tang(P):
+    if len(P) < 2: return np.zeros_like(P)
+    t = np.gradient(P, axis=0); return t / (np.linalg.norm(t, axis=1, keepdims=True) + 1e-9)
+def _plen(P): return float(np.sum(np.hypot(*np.diff(P, axis=0).T))) if len(P) > 1 else 0.0
+def _ahead(P, i, dist, sign):
+    """The point `dist` metres along the polyline P from its point i, forwards (sign 1) or backwards (-1)."""
+    left = dist; k = i
+    while 0 <= k + sign < len(P):
+        seg = P[k + sign] - P[k]; L = float(np.hypot(*seg))
+        if L >= left: return P[k] + seg * (left / max(L, 1e-9))
+        left -= L; k += sign
+    return P[k]
+def dedupe_corridors():
+    offs = np.cumsum([0] + [len(r['pts2']) for r in roads])
+    allp = np.vstack([r['pts2'] for r in roads]); own = np.repeat(np.arange(len(roads)), np.diff(offs))
+    allt = np.vstack([_tang(r['pts2']) for r in roads]); tree = cKDTree(allp)
+    maxhw = max(v[0] for v in KIND.values()); cosmax = math.cos(math.radians(DUP_ANGLE))
+    near = {}                                                   # (a, b) -> {point of a: nearest point of b}
+    for a, r in enumerate(roads):
+        ha = KIND[r['kind']][0]; P = r['pts2']; T = allt[offs[a]:offs[a + 1]]
+        for i, js in enumerate(tree.query_ball_point(P, ha + maxhw)):
+            for j in js:
+                b = int(own[j])
+                if b == a: continue
+                d = float(np.hypot(*(allp[j] - P[i])))
+                if d > ha + KIND[roads[b]['kind']][0] + DUP_GAP or abs(float(np.dot(T[i], allt[j]))) < cosmax: continue
+                m = near.setdefault((a, b), {})
+                if i not in m or d < m[i][1]: m[i] = (j - offs[b], d)
+    cuts = {}                                                   # road -> [(first, last, other road)]
+    for (a, b), m in near.items():
+        idx = sorted(m); runs = [[idx[0]]]
+        for i in idx[1:]:
+            if i - runs[-1][-1] <= 2: runs[-1].append(i)
+            else: runs.append([i])
+        na, nb = len(roads[a]['pts2']), len(roads[b]['pts2'])
+        for run in runs:
+            if _plen(roads[a]['pts2'][run[0]:run[-1] + 1]) < DUP_MIN: continue
+            bi = [m[i][0] for i in run]
+            end_a = run[0] <= 4 or run[-1] >= na - 5                  # within 16 m of the road's end
+            end_b = min(bi) <= 4 or max(bi) >= nb - 5
+            if end_a != end_b: victim = a if end_a else b
+            else:
+                ka = (PRIO_R[roads[a]['kind']], _plen(roads[a]['pts2']), a); kb = (PRIO_R[roads[b]['kind']], _plen(roads[b]['pts2']), b)
+                victim = a if ka < kb else b
+            if victim == a: cuts.setdefault(a, []).append((run[0], run[-1], b))
+    out = []; n_cut = 0; dropped = 0
+    for k, r in enumerate(roads):
+        if k not in cuts: out.append(r); continue
+        P = r['pts2']; n = len(P)
+        cs = sorted(cuts[k]); merged = [list(cs[0])]
+        for c in cs[1:]:
+            if c[0] <= merged[-1][1] + 2: merged[-1][1] = max(merged[-1][1], c[1])
+            else: merged.append(list(c))
+        n_cut += len(merged)
+        # the pieces between the cuts, each with the road it joins at either end (None: the road's own end)
+        pieces, start, join_before = [], 0, None
+        for c0, c1, other in merged:
+            if c0 - 1 >= start: pieces.append((start, c0 - 1, join_before, other))
+            start, join_before = c1 + 1, other
+        if start <= n - 1: pieces.append((start, n - 1, join_before, None))
+        made = 0
+        for s, e, jb, ja in pieces:
+            Q = [tuple(p) for p in P[s:e + 1]]
+            for side, other in (('before', jb), ('after', ja)):
+                if other is None: continue
+                O = roads[other]['pts2']; end_pt = np.array(Q[0] if side == 'before' else Q[-1])
+                toward = P[max(s - 1, 0)] if side == 'before' else P[min(e + 1, n - 1)]       # into the cut part
+                q = int(np.argmin(np.hypot(O[:, 0] - end_pt[0], O[:, 1] - end_pt[1])))
+                sign = 1 if float(np.dot(toward - end_pt, _tang(O)[q])) >= 0 else -1
+                J = _ahead(O, q, max(JOIN_AHEAD, float(np.hypot(*(O[q] - end_pt)))), sign)
+                # the other road ends right there (one road carries on where the other stops): meet at its end
+                for oe in (O[0], O[-1]):
+                    if float(np.hypot(*(oe - end_pt))) < 2.0 * JOIN_AHEAD + KIND[r['kind']][0] and float(np.dot(oe - end_pt, toward - end_pt)) >= 0:
+                        J = oe
+                L = float(np.hypot(*(J - end_pt))); m_ = max(int(round(L / 4.0)), 1)
+                seg = [tuple(end_pt + (J - end_pt) * t / m_) for t in range(1, m_ + 1)]
+                Q = (seg[::-1] + Q) if side == 'before' else (Q + seg)
+            Q = np.array(Q)
+            if len(Q) < 3 or _plen(Q) < PIECE_MIN.get(r['kind'], 24.0): dropped += 1; continue
+            out.append(dict(r, id=r['id'] if made == 0 else f"{r['id']}_t{made}", pts2=resample(Q, 4.0))); made += 1
+        if made == 0: GONE[r['id']] = P                         # all of it ran along other roads (events fall back)
+    roads[:] = out
+    return n_cut, dropped
+GONE = {}
+for _pass in range(2):
+    n_cut, n_drop = dedupe_corridors()
+    log('roads sharing a corridor: cut %d stretches, dropped %d short pieces' % (n_cut, n_drop))
+    if not n_cut: break
+
+# ---------------------------------------------------------------- bends a car can take
 # The steepest grade each kind of road has on the ground. A town street may not sit in a cutting or on a bank
 # deeper than STREET_CUT (houses line it): where it would, the street ends instead of climbing the hill as a wall.
 GRADE = {'hwy': 0.06, 'ring': 0.06, 'avenue': 0.08, 'road': 0.10, 'calle': 0.14, 'street': 0.18, 'dirt': 0.16}
 # where the land itself climbs faster along the route (a road up a mountain), the road may climb up to this, so it
 # does not end up in a trench a hundred metres deep
 GRADE_MAX = {'hwy': 0.10, 'ring': 0.12, 'avenue': 0.12, 'road': 0.15, 'calle': 0.16, 'street': 0.20, 'dirt': 0.24}
+# A bend tighter than a road's half width folds the road's ribbon over itself: its inner edge runs backwards and the
+# two sides of the bend overlap at different heights (a step across the road; the switchback on the Costera del Sur
+# bridge had one of 1.6 m). A road that doubles back on itself (a stub retraced where a street was joined to a road
+# behind it) is worse. So every road is eased to at least BEND_MIN metres of radius on its centre line: repeated
+# points go; the road is split where it doubles back (a side that only runs back over the other, or a leftover stub
+# under BEND_STUB metres, is dropped); the stretch around every bend that is still too tight is smoothed just enough
+# (moving at most BEND_MOVE metres off its old line; the road's ends stay put); a bend that still cannot be eased within
+# BEND_END points of an end cuts that end off there; and a road end that touched a road the easing moved is drawn
+# back on to it.
+BEND_MIN = {k: 1.5 * v[0] + 2.0 for k, v in KIND.items()}  # metres: the inner edge of the bend has >= hw / 2 + 2 m
+BEND_MIN.update(hwy=20.0, ring=20.0)                         # fast roads: wider
+BEND_MOVE = {'hwy': 20.0, 'ring': 20.0, 'avenue': 12.0}      # others: 8 m
+BEND_BACK = 135.0                  # degrees between two segments: the road doubles back there
+BEND_STUB = 12.0
+BEND_END = 10                      # points (40 m): a bend this close to an end that cannot be eased cuts the end off
+def _radii(P):
+    """The radius of the circle through each interior point and its two neighbours (len(P) - 2 values)."""
+    a, b, c = P[:-2], P[1:-1], P[2:]
+    ab = np.hypot(*(b - a).T); bc = np.hypot(*(c - b).T); ca = np.hypot(*(a - c).T)
+    cr = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0])
+    return ab * bc * ca / np.maximum(2 * cr, 1e-9)
+def _turns(P):
+    """The turn (degrees) at each interior point."""
+    u = np.diff(P, axis=0); u /= np.maximum(np.hypot(*u.T), 1e-9)[:, None]
+    return np.degrees(np.arccos(np.clip((u[:-1] * u[1:]).sum(1), -1.0, 1.0)))
+def _smooth_window(W0, sig):
+    """W0 smoothed with a Gaussian of `sig` points, blended in from its two ends (which stay put)."""
+    k = int(3 * sig) + 1
+    w = np.exp(-0.5 * (np.arange(-k, k + 1) / sig) ** 2); w /= w.sum()
+    Pp = np.pad(W0, ((k, k), (0, 0)), mode='reflect', reflect_type='odd')
+    Sm = np.column_stack([np.convolve(Pp[:, 0], w, 'valid'), np.convolve(Pp[:, 1], w, 'valid')])
+    i = np.arange(len(W0)); wt = np.clip(np.minimum(i, len(W0) - 1 - i) / max(k, 1), 0.0, 1.0)
+    wt = wt * wt * (3 - 2 * wt)
+    return resample(W0 + wt[:, None] * (Sm - W0), 4.0)
+def _ease_windows(Q, rmin, cap, gmax=None, margin=18):
+    """Each stretch of Q with bends under rmin, with `margin` points either side, is smoothed just enough (a wider
+    Gaussian each try, from the unsmoothed stretch) for its bends to reach rmin; never moving more than `cap` metres off
+    the old line (then the widest smoothing that stays within it is kept), nor shortening a stretch that climbs so much
+    that it would get steeper than `gmax` allows (its wiggles are the length the road climbs with: straightened, the
+    road sank into a cutting tens of metres deep)."""
+    for _ in range(6):
+        R = np.r_[np.inf, _radii(Q), np.inf]; bad = np.nonzero(R < rmin)[0]
+        if not len(bad): break
+        runs = [[bad[0], bad[0]]]
+        for i in bad[1:]:
+            if i - runs[-1][1] <= 2 * margin: runs[-1][1] = i
+            else: runs.append([i, i])
+        changed = False
+        for a, b in reversed(runs):
+            lo, hi = max(a - margin, 0), min(b + margin, len(Q) - 1)
+            W0 = Q[lo:hi + 1]
+            if len(W0) < 5: continue
+            tree = cKDTree(resample(W0, 0.5)); best = None
+            for sig in np.arange(1.0, 12.01, 0.5):
+                W = _smooth_window(W0, sig)
+                # both ways: the new line near the old one, and the old one near the new (else a serpentine collapsed
+                # into a straight climb that still ran near some leg of it, and the road lost the length it climbs with)
+                if max(tree.query(W)[0].max(), cKDTree(resample(W, 0.5)).query(W0)[0].max()) > cap: break
+                if gmax is not None:
+                    lw, lw0 = _plen(W), _plen(W0)
+                    climb = abs(float(sample(W0[-1][0], W0[-1][1], h)) - float(sample(W0[0][0], W0[0][1], h)))
+                    if lw < 0.97 * lw0 and climb > 0.85 * gmax * lw: break
+                best = W
+                if _radii(W).min() >= rmin: break
+            if best is not None and len(best) >= 2:
+                Q = np.vstack([Q[:lo], best, Q[hi + 1:]]); changed = True
+        Q = resample(Q, 4.0)
+        if not changed: break
+    return Q
+def ease_bends(P, kind):
+    """The road P (n x 2) as one or more pieces with no bend tighter than BEND_MIN[kind] (where that can be done)."""
+    rmin = BEND_MIN[kind]
+    P = np.asarray(P, float)
+    P = P[np.r_[True, np.hypot(*np.diff(P, axis=0).T) > 0.5]]
+    if len(P) < 3: return [P]
+    back = np.nonzero(_turns(P) > BEND_BACK)[0] + 1
+    pieces = []; s0 = 0
+    for i in list(back) + [len(P) - 1]:
+        if i > s0: pieces.append(P[s0:i + 1])
+        s0 = i
+    # where the road doubles back, the shorter side that just runs back over the other is dropped; a hairpin whose two
+    # sides part (a switchback) stays one road and is only eased (split, its pieces lost the length they climbed with)
+    for k in range(len(pieces) - 1):
+        A_, B_ = pieces[k], pieces[k + 1]
+        if not len(A_) or not len(B_): continue
+        short, other = (k, B_) if _plen(A_) <= _plen(B_) else (k + 1, A_)
+        d = cKDTree(resample(other, 1.0)).query(resample(pieces[short], 2.0))[0]
+        if np.median(d) < KIND[kind][0] + 1.0: pieces[short] = P[:0]
+    joined = []
+    for Q in pieces:
+        if joined and len(Q) and len(joined[-1]) and np.allclose(joined[-1][-1], Q[0]): joined[-1] = np.vstack([joined[-1], Q[1:]])
+        else: joined.append(Q)
+    pieces = joined
+    out = []
+    for Q in pieces:
+        if len(Q) < 2 or _plen(Q) < BEND_STUB: continue
+        Q = _ease_windows(resample(Q, 4.0), rmin, BEND_MOVE.get(kind, 8.0), GRADE_MAX[kind])
+        if len(Q) < 3: out.append(Q); continue
+        # a hook left at an end (a bend still too tight in its last 40 m): the end is cut off at that bend
+        R = np.r_[np.inf, _radii(Q), np.inf]
+        a, b = 0, len(Q) - 1; e_ = min(BEND_END, len(Q) // 3)
+        head = np.nonzero(R[1:e_ + 1] < 0.7 * rmin)[0]
+        if len(head): a = int(head[-1]) + 1
+        tail = np.nonzero(R[len(Q) - 1 - e_:-1] < 0.7 * rmin)[0]
+        if len(tail): b = len(Q) - 1 - e_ + int(tail[0])
+        Q = Q[a:b + 1]
+        if len(Q) >= 2 and _plen(Q) >= BEND_STUB: out.append(resample(Q, 4.0))
+    return out
+# a road end that touched another road before the easing is carried on to it again if the easing moved that road away
+_own = np.concatenate([np.full(len(r['pts2']), k) for k, r in enumerate(roads)])
+_tree = cKDTree(np.vstack([r['pts2'] for r in roads])); _maxhw = max(v[0] for v in KIND.values())
+_touch = []                                                 # (road id, end, other road id, distance before)
+for k, r in enumerate(roads):
+    for end in (0, -1):
+        p = r['pts2'][end]; best = None
+        for j in _tree.query_ball_point(p, _maxhw + 1.0):
+            o = int(_own[j])
+            if o == k: continue
+            d = float(np.hypot(*(_tree.data[j] - p)))
+            if d <= KIND[roads[o]['kind']][0] + 1.0 and (best is None or d < best[1]): best = (o, d)
+        if best: _touch.append((r['id'], end, roads[best[0]]['id'], best[1]))
+_eased = []; n_split = n_gone = 0
+for r in roads:
+    ps = ease_bends(r['pts2'], r['kind'])
+    if not ps: GONE[r['id']] = r['pts2']; n_gone += 1; continue
+    n_split += len(ps) - 1
+    for k, Q in enumerate(ps): _eased.append(dict(r, id=r['id'] if k == 0 else f"{r['id']}_b{k}", pts2=Q, _of=r['id'], _k=k, _n=len(ps)))
+roads[:] = _eased
+_by = {}
+for r in roads: _by.setdefault(r['_of'], []).append(r)
+n_rejoin = 0
+for rid, end, oid, d0 in _touch:
+    mine = [r for r in _by.get(rid, []) if r['_k'] == (0 if end == 0 else r['_n'] - 1)]
+    if not mine or oid not in _by: continue
+    r = mine[0]; p = r['pts2'][end]
+    O = np.vstack([resample(o['pts2'], 1.0) for o in _by[oid]])
+    j = int(np.argmin(np.hypot(O[:, 0] - p[0], O[:, 1] - p[1]))); d = float(np.hypot(*(O[j] - p)))
+    if d <= d0 + 1.0 or d > 30.0: continue
+    # the end is drawn over to the other road, the pull fading out along the last ~40 m (no kink where it bends)
+    Q = r['pts2'].copy(); n_ = len(Q); m_ = min(n_ - 1, 10)
+    t = np.clip(np.arange(n_) - (n_ - 1 - m_), 0, m_) / m_ if end == -1 else np.clip(m_ - np.arange(n_), 0, m_) / m_
+    Q += (t * t * (3 - 2 * t))[:, None] * (O[j] - p)
+    r['pts2'] = resample(Q, 4.0); n_rejoin += 1
+for r in roads:
+    for k_ in ('_of', '_k', '_n'): r.pop(k_)
+log('bends eased to a drivable radius; roads split where they doubled back:', n_split, 'dropped:', n_gone, 'ends carried back on to a road the easing moved:', n_rejoin)
+
+# ---------------------------------------------------------------- profiles (heights) with crossings pinned, then carving
+PIN = {}
+def pin_key(x, z): return (int(x // 8), int(z // 8))
+def pin_get(x, z, own_hw=0.0):
+    """The height a road must have at (x, z) because of the roads done before: where its surface (`own_hw` either
+    side) reaches another road's surface, that road's height (the highest class there wins: a street that meets a
+    highway comes up to the highway, not the other way round); near one (9 m), the nearest one's. Counting the
+    road's own width matters where it meets the other at a slant: its centre is still off the highway while its edge
+    already lies on it, and that edge sat lower than the highway there (a step of up to 1.5 m)."""
+    best, bd, on = None, 9.0, None
+    kx, kz = pin_key(x, z)
+    # two cells (16 m) round: a road leaving a highway at a slant still overlaps it 13.5 m from its centre (with one
+    # cell, 8-16 m, the overlap's far part went unpinned and the side road rose 0.7-0.9 m over the highway's edge)
+    for i in (-2, -1, 0, 1, 2):
+        for j in (-2, -1, 0, 1, 2):
+            for (px, pz, py, pp, phw, qx, qz, qy) in PIN.get((kx + i, kz + j), ()):
+                # on the stretch to the road's next point, at the height there (the nearest point's height was up to
+                # 0.2 m off on a highway climbing at 10 %: a lip where a side road met it at a slant)
+                vx, vz = qx - px, qz - pz; L2 = vx * vx + vz * vz
+                t = min(max(((x - px) * vx + (z - pz) * vz) / L2, 0.0), 1.0) if L2 > 1e-9 else 0.0
+                d = math.hypot(px + t * vx - x, pz + t * vz - z); y_ = py + t * (qy - py)
+                if d < bd: bd, best = d, y_
+                if d < phw + own_hw + 0.5 and (on is None or (pp, -d) > (on[0], -on[1])): on = (pp, d, y_)
+    return on[2] if on is not None else best
+order = ['hwy', 'ring', 'avenue', 'road', 'calle', 'street', 'dirt']
+# within a kind, the roads that reach the playable area (the part of the world built in Godot) go first: a road outside
+# that comes down a cliff no longer sets the height where it meets one inside (Ribera Norte entered the area on a bank
+# 60-130 m high, ramping down from the end of the road above it)
+PLAY = (-2600.0, -1200.0, 1400.0, 2800.0)               # x0, z0, x1, z1 (as tools/world/build_godot_world.py)
+def _in_play(P): return bool(((P[:, 0] > PLAY[0]) & (P[:, 0] < PLAY[2]) & (P[:, 1] > PLAY[1]) & (P[:, 1] < PLAY[3])).any())
+roads.sort(key=lambda r: (order.index(r['kind']), not _in_play(r['pts2'])))
 STREET_CUT = 3.5
 STREET_MIN = 40.0                                        # shorter street pieces are dropped (m)
 RIVER = (dist_r < 4).astype(np.float32)
@@ -567,6 +885,9 @@ def lipschitz(v, seg, g, upper):
     return np.array(v)
 
 
+VCURVE = {'hwy': 160, 'ring': 120, 'avenue': 64, 'road': 96, 'dirt': 40}     # metres; streets and calles follow the town's ground
+
+
 def soften(v, k=2):
     pad = np.concatenate([np.full(k, v[0]), v, np.full(k, v[-1])])
     return np.convolve(pad, np.ones(2 * k + 1) / (2 * k + 1), 'same')[k:-k]
@@ -584,15 +905,29 @@ def profile(pts, kind):
     need = np.abs(np.diff(big)) / seg
     need = np.array([need[max(i - 30, 0):i + 30].max() for i in range(len(need))]) if len(need) else need
     g = np.clip(need * 1.15, GRADE[kind], GRADE_MAX[kind])
+    # in a hairpin (a bend under 2.5 half widths) the inner edge is much shorter than the centre line, so it climbs
+    # much steeper: there the road climbs a little less, as real hairpins do (else the edge creased where the bend
+    # began). Only there: done in every bend, mountain roads lost so much climb they sank into cuttings 30-60 m deep
+    if len(pts) > 2:
+        rb = np.r_[np.inf, _radii(pts), np.inf]
+        fb = np.clip(1.4 - KIND[kind][0] / np.maximum(rb, 1e-6), 0.6, 1.0)
+        g = g * np.minimum(fb[:-1], fb[1:])
     prof = 0.5 * (lipschitz(ts, seg, g, True) + lipschitz(ts, seg, g, False))
     river = sample(pts[:, 0], pts[:, 1], RIVER) > 0.3
     wet = sample(pts[:, 0], pts[:, 1], WATERF) > 0.3
     br = river | wet                                     # over water the road is a deck, never a dam in the water
     if br.any():
         lake = sample(pts[:, 0], pts[:, 1], LAKEF) > 0.3
-        deck = np.where(river, t + 4.0, np.where(lake, D['lake']['level'] + 1.2, 1.2))
-        prof = np.maximum(prof, lipschitz(np.where(br, deck, -np.inf), seg, g, False))
-    pinned = [pin_get(x, z) for x, z in pts]
+        deck = lipschitz(np.where(br, np.where(river, t + 4.0, np.where(lake, D['lake']['level'] + 1.2, 1.2)), -np.inf), seg, g, False)
+        prof = np.maximum(prof, deck)
+    # vertical curves: on the faster roads the rises and dips round off over VCURVE metres (two box filters), so the
+    # cars do not go light over every crest (rolling ground made 1.8 m waves every ~70 m: at 100 km/h the cars left
+    # the road). The grade limit still holds (an average of points within it stays within it)
+    k = VCURVE.get(kind, 0) // 16
+    if k and len(prof) > 4 * k:
+        prof = soften(soften(prof, k), k)
+        if br.any(): prof = np.maximum(prof, deck)
+    pinned = [pin_get(x, z, KIND[kind][0]) for x, z in pts]
     pmask = np.array([v is not None for v in pinned])
     lo = hi = clash = None
     if pmask.any():
@@ -610,8 +945,10 @@ def profile(pts, kind):
 
 def finish(r, prof, br):
     pts = r['pts2']
-    for (x, z), y in zip(pts, prof):
-        PIN.setdefault(pin_key(x, z), []).append((x, z, float(y)))
+    for k, ((x, z), y) in enumerate(zip(pts, prof)):
+        k2 = min(k + 1, len(pts) - 1)
+        PIN.setdefault(pin_key(x, z), []).append((x, z, float(y), PRIO_R[r['kind']], KIND[r['kind']][0],
+                                                  float(pts[k2][0]), float(pts[k2][1]), float(prof[k2])))
     r['pts'] = np.round(np.column_stack([pts[:, 0], prof, pts[:, 1]]), 2)
     r['hw'] = KIND[r['kind']][0]; r['bridge'] = br
     done.append(r)
@@ -643,6 +980,67 @@ for r in roads:
     finish(r, prof, br)
 roads[:] = done
 if deep: log('roads with cuttings or banks over 25 m:', deep)
+# A road that stops a little short of another one (a street cut where it would climb as a wall, a line smoothed
+# away from the road it met) is carried on to it with real pavement when the joint can be driven: no steeper than
+# the road's kind allows, never in a cutting or on a bank deeper than STREET_CUT (streets) or GAP_CUT (others),
+# not over water, not onto a bridge and not across a third road. Before, only the GPS joined them (a straight
+# line over the grass); the ones that cannot be paved still are. Nor where the joint would be a hook (the other road
+# beside or behind the end: it bent back sharply and made a stub that retraced the road).
+GAP_REACH = 45.0                   # metres: the farthest a road end is carried on
+GAP_CUT = 6.0
+def close_gaps():
+    allp = np.vstack([r['pts'][:, [0, 2]] for r in roads]); own = np.concatenate([np.full(len(r['pts']), k) for k, r in enumerate(roads)])
+    idx = np.concatenate([np.arange(len(r['pts'])) for r in roads]); tree = cKDTree(allp)
+    made = tried = 0; joined_ends = set()                       # ends another road was carried on to
+    for ri, r in enumerate(roads):
+        for end in (0, -1):
+            P = r['pts']
+            if len(P) < 3 or (ri, end) in joined_ends: continue
+            A = P[end]
+            near = [j for j in tree.query_ball_point(A[[0, 2]], 7.0) if own[j] != ri]
+            if near: continue                                   # already meets a road there
+            cand = [j for j in tree.query_ball_point(A[[0, 2]], GAP_REACH) if own[j] != ri]
+            if not cand: continue
+            out = A[[0, 2]] - P[1 if end == 0 else -2][[0, 2]]; out /= np.linalg.norm(out) + 1e-9
+            # the point to aim for: near, and ahead of the road's end rather than beside it (a gentle curve on)
+            def _score(j):
+                v = allp[j] - A[[0, 2]]; d = float(np.hypot(*v)); c = float(np.dot(v, out)) / max(d, 1e-9)
+                return d * (1.0 + 2.0 * (1.0 - c)) if c > 0.25 else 1e9
+            j = min(cand, key=_score)
+            if _score(j) >= 1e9: WHY['behind'] = WHY.get('behind', 0) + 1; continue
+            rj, pj = int(own[j]), int(idx[j]); B = roads[rj]['pts'][pj]
+            if roads[rj]['bridge'][pj]: WHY['bridge'] = WHY.get('bridge', 0) + 1; continue
+            tried += 1
+            d = float(np.hypot(*(B[[0, 2]] - A[[0, 2]]))); n_ = max(int(math.ceil(d / 4.0)), 2)
+            t = np.linspace(0, 1, n_ + 1)[1:]
+            c = A[[0, 2]] + out * d * 0.4                        # a gentle curve on from the road's own direction
+            Q = ((1 - t) ** 2)[:, None] * A[[0, 2]] + (2 * (1 - t) * t)[:, None] * c + (t ** 2)[:, None] * B[[0, 2]]
+            s = t * t * (3 - 2 * t); y = A[1] + (B[1] - A[1]) * s
+            if _radii(np.vstack([P[1 if end == 0 else -2][[0, 2]], A[[0, 2]], Q])).min() < 0.8 * BEND_MIN[r['kind']]:
+                WHY['bend'] = WHY.get('bend', 0) + 1; continue           # the other road is beside or behind: a hook
+            seg = np.hypot(*np.diff(np.vstack([A[[0, 2]], Q]), axis=0).T)
+            if (np.abs(np.diff(np.r_[A[1], y])) / np.maximum(seg, 0.1)).max() > GRADE_MAX[r['kind']] * 1.1: WHY['grade'] = WHY.get('grade', 0) + 1; continue
+            ground = sample(Q[:, 0], Q[:, 1], h)
+            if np.abs(ground - y).max() > (STREET_CUT if r['kind'] in ('street', 'calle') else GAP_CUT): WHY['cut'] = WHY.get('cut', 0) + 1; continue
+            if (sample(Q[:, 0], Q[:, 1], WATERF) > 0.2).any(): WHY['water'] = WHY.get('water', 0) + 1; continue
+            hit = False                                         # a third road (or this one) in the way
+            for k, q in enumerate(Q[:-1]):
+                for jj in tree.query_ball_point(q, r['hw'] + 2.0):
+                    if own[jj] == rj and abs(int(idx[jj]) - pj) <= 4: continue
+                    if own[jj] == ri and (idx[jj] <= 3 if end == 0 else idx[jj] >= len(P) - 4): continue
+                    hit = True; break
+                if hit: break
+            if hit: WHY['road in the way'] = WHY.get('road in the way', 0) + 1; continue
+            new = np.column_stack([Q[:, 0], y, Q[:, 1]]).round(2)
+            br = np.asarray(r['bridge'], bool)
+            if end == 0: r['pts'] = np.vstack([new[::-1], P]); r['bridge'] = np.r_[np.zeros(len(new), bool), br]
+            else: r['pts'] = np.vstack([P, new]); r['bridge'] = np.r_[br, np.zeros(len(new), bool)]
+            made += 1
+            if pj == 0: joined_ends.add((rj, 0))
+            if pj == len(roads[rj]['pts']) - 1: joined_ends.add((rj, -1))
+    return made, tried
+WHY = {}
+log('road ends carried on to the road they stop short of: %d of %d' % close_gaps(), 'not:', WHY)
 # where a road passes over another one (or over itself, in a climbing loop) with no junction there, the upper one is
 # a bridge: its deck keeps its height and the ground is cut for the lower one only (before, the two heights fought
 # over the same ground and made a wall across both roads)
@@ -662,9 +1060,12 @@ log('overpasses (upper road made a bridge):', over, 'points')
 log('profiles; streets cut where they would climb as a wall:', cut_streets, 'streets, %.1f km dropped' % (dropped_m / 1000))
 # the ground follows the roads: cuttings and embankments as wide as they are deep (about 32 degrees), so a road
 # that runs through a hill has sloped sides instead of walls, and a road on a bank has a slope down to the field
-best_d = np.full(h.shape, 1e9, np.float32); best_h = np.zeros_like(h)
+# On a road's surface the ground takes that road's height; where two surfaces overlap (a junction) the higher class
+# wins, so a highway keeps its own level where a street joins it (before, the nearer centre line won and the edge of
+# the highway sank to the street, a dent half a metre deep). Off the roads the nearest one wins.
+best_d = np.full(h.shape, 1e9, np.float32); best_h = np.zeros_like(h); best_k = np.full(h.shape, 1e9, np.float32)
 for r in roads:
-    hw = r['hw']; R = hw + 46; P = r['pts']; B = r['bridge']
+    hw = r['hw']; R = hw + 46; P = r['pts']; B = r['bridge']; rank = PRIO_R[r['kind']]
     for i in range(len(P) - 1):
         if B[i] and B[i + 1]: continue
         (x0, y0, z0), (x1, y1, z1) = P[i], P[i + 1]
@@ -674,7 +1075,9 @@ for r in roads:
         sub = (slice(i0, i1 + 1), slice(j0, j1 + 1)); vx, vz = x1 - x0, z1 - z0; L2 = max(vx * vx + vz * vz, 1e-6)
         tt = np.clip(((X[sub] - x0) * vx + (Z[sub] - z0) * vz) / L2, 0, 1)
         d = np.hypot(X[sub] - (x0 + tt * vx), Z[sub] - (z0 + tt * vz)) - hw
-        b = d < best_d[sub]; best_d[sub] = np.where(b, d, best_d[sub]); best_h[sub] = np.where(b, y0 + tt * (y1 - y0), best_h[sub])
+        k = np.where(d < 0.5, d - 100.0 * rank, d)                    # on the surface: by class first
+        b = k < best_k[sub]
+        best_k[sub] = np.where(b, k, best_k[sub]); best_d[sub] = np.where(b, d, best_d[sub]); best_h[sub] = np.where(b, y0 + tt * (y1 - y0), best_h[sub])
 delta = best_h - 0.15 - h
 band = np.clip(5.0 + 1.6 * np.abs(delta), 8.0, 45.0)
 x_ = np.clip((best_d - 1.0) / band, 0, 1)
@@ -731,14 +1134,21 @@ for ri, r in enumerate(roads):
         if na == nb: continue
         L = float(np.sum(np.hypot(*np.diff(P[a:b + 1, [0, 2]], axis=0).T)))
         edges.append([na, nb, ri, int(a), int(b), round(L, 1)])
-for ri, end, rj, pj, d in connectors:                      # road index -1: a straight connector between the two nodes
+# road index -1: a straight connector between the two nodes (no pavement). Its cost: its length when it is short
+# (the two roads all but touch), else CONNECTOR_COST times it, so the GPS sends a car over the grass only where there
+# is no other way (the length shown to the player comes from the points, not from this)
+CONNECTOR_SHORT = 8.0; CONNECTOR_COST = 20.0
+for ri, end, rj, pj, d in connectors:
     na, nb = node_at(*roads[ri]['pts'][end]), node_at(*roads[rj]['pts'][pj])
-    if na != nb: edges.append([na, nb, -1, 0, 0, round(float(d), 1)])
+    if na != nb: edges.append([na, nb, -1, 0, 0, round(float(d) if d <= CONNECTOR_SHORT else float(d) * CONNECTOR_COST, 1)])
 log('graph', len(nodes), 'nodes', len(edges), 'edges', len(connectors), 'connectors')
 
 # ---------------------------------------------------------------- events spread over the state
 def road_by(rid): return next((r for r in roads if r['id'] == rid), None)
 def at(rid, t):
+    if road_by(rid) is None and rid in GONE:                    # a stub that ran along other roads (dedupe_corridors)
+        P = GONE[rid]; i = int(np.clip(t, 0, 1) * (len(P) - 1))
+        return [round(float(P[i][0]), 1), round(float(sample(P[i][0], P[i][1], h)), 1), round(float(P[i][1]), 1)]
     if road_by(rid) is None: return None
     P = road_by(rid)['pts']; i = int(np.clip(t, 0, 1) * (len(P) - 1)); return [round(float(P[i][0]), 1), round(float(P[i][1]), 1), round(float(P[i][2]), 1)]
 def curvy_spot(rid):
