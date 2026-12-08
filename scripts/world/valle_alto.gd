@@ -9,6 +9,7 @@ extends Node3D
 ## - water: the sea, the lake and the rivers;
 ## - the car starts at the festival; the minimap, the map (M) and the GPS use the real position;
 ## - races with rivals start at the columns of light (RaceEvents, routes in races.json).
+## - everyday traffic on the paved roads around the player (Traffic, lanes from roads.json).
 
 const DIR: String = MapData.WORLD_DIR + "godot/"
 const TEX_DIR: String = "res://assets/textures/terrain/"
@@ -363,6 +364,12 @@ func _spawn_player() -> void:
 	people.car_path = NodePath("../Car")
 	add_child(people)
 	people.setup(info.get("walkways", []))
+	var traffic := Traffic.new()                         # everyday cars on the paved roads
+	traffic.name = "Traffic"
+	traffic.car_path = NodePath("../Car")
+	traffic.people_path = NodePath("../People")
+	traffic.world_info = info
+	add_child(traffic)
 	var rewards := DriveRewards.new()                    # credits for driving and drifting
 	rewards.name = "DriveRewards"
 	rewards.car_path = NodePath("../Car")

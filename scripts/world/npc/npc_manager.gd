@@ -155,6 +155,16 @@ func _spawn_near(car_pos: Vector3) -> void:
 			npc.do_clip(_pick("stand"), _rng.randf_range(4.0, 12.0))
 
 
+## Where the people out on the street within `radius` of p are (traffic stops for them).
+func people_near(p: Vector3, radius: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var r2 := radius * radius
+	for npc in _active:
+		if npc.global_position.distance_squared_to(p) < r2:
+			out.append(npc.global_position)
+	return out
+
+
 ## Of a few random sidewalk points, the one farthest from the people already out: they spread along the
 ## streets instead of bunching up in one block.
 func _spread_pick(candidates: Array[Vector2i]) -> Vector2i:

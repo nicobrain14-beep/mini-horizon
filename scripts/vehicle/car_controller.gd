@@ -303,6 +303,13 @@ func _physics_process(delta: float) -> void:
 	_auto_reset(delta)
 
 
+## Repaints the body with CarSkins.shader_params() values (traffic: a new colour each time it appears).
+func repaint(params: Dictionary) -> void:
+	skin = params
+	if _model:
+		_model.apply_skin(params)
+
+
 ## Pedals and steering for a car driven by code (player_controlled off): throttle and brake 0..1,
 ## steer -1 (right) .. 1 (left), as the keyboard would give them.
 func set_ai_input(throttle_in: float, brake_in: float, steer_in: float, handbrake_in: bool = false) -> void:

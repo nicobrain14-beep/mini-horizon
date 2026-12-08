@@ -209,6 +209,7 @@ func _spawn_when_loaded() -> void:
 		ResourceLoader.load_threaded_get(String(spec["scene"]))
 		var car: CarController = load("res://scenes/vehicles/car.tscn").instantiate()
 		car.name = "Rival_%s" % String(e["name"]).replace(" ", "_")
+		car.add_to_group(&"race_cars")                       # the traffic keeps clear of them
 		tuning.apply(car, spec, String(e["skin"]))
 		car.player_controlled = false
 		car.input_locked = true
