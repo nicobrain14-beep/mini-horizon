@@ -917,15 +917,16 @@ for ri, r in enumerate(R['roads']):
     along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, [0, 2]], axis=0).T))])
     for side in (-1.0, 1.0):
         # the sidewalk's middle line, for people to walk on
+        # (the middle line and the way out to the houses; finished at the end, once every prop stands where it goes)
         cur = []
         walk_ok = SIDEWALK_OK.get((ri, side), ok & (jd > hw + 5.0))       # where the sidewalk was laid
         for i in range(len(P)):
             if walk_ok[i]:
-                x, z = P[i][0] + nrm[i][0] * side * (hw + 1.2), P[i][2] + nrm[i][1] * side * (hw + 1.2)
-                cur.append([round(float(x), 2), round(float(terrain_h(x, z)) + LIFT + 0.17, 2), round(float(z), 2)])
-            elif len(cur) > 3: walkways.append(cur[::2]); cur = []
+                x, z = P[i][0] + nrm[i][0] * side * (hw + SIDEWALK_W * 0.5), P[i][2] + nrm[i][1] * side * (hw + SIDEWALK_W * 0.5)
+                cur.append((float(x), float(z), float(nrm[i][0] * side), float(nrm[i][1] * side)))
+            elif len(cur) > 3: walkways.append(cur); cur = []
             else: cur = []
-        if len(cur) > 3: walkways.append(cur[::2])
+        if len(cur) > 3: walkways.append(cur)
         # street furniture along the sidewalk: classic lamps every ~32 m (alternating sides), street trees in the
         # residential streets, hydrants near the corners, now and then a utility box; cars parked at the curb
         face = lambda i: math.atan2(-nrm[i][0] * side, -nrm[i][1] * side)      # towards the road
@@ -1483,9 +1484,90 @@ if STREET_TREES:
 veg = veg[np.lexsort((veg[:, 1], veg[:, 3]))]                           # rows of the area together: Godot reads it chunk by chunk
 veg.tofile(os.path.join(OUT, 'veg_a.bin'))
 log('vegetation', len(veg), {n: int((veg[:, 0] == i).sum()) for i, n in enumerate(VNAMES)}, 'agave rows', len(mag))
+# ---------------------------------------------------------------- the people's way along the sidewalks
+# The middle of each sidewalk, moved to one side around what stands on it (a lamp post, a tree, a café table, a
+# cart, a bench) so nobody walks through it: of a few lines across the sidewalk (and, where it is blocked from
+# curb to wall, a step down into the street beside the curb), the one that keeps WALK_CLEAR metres from every
+# prop, tree and building and moves sideways the least. Where nothing gets by, the way ends there ("closed":
+# people turn around instead of crossing to the next piece). Each point lies on the top of the sidewalk.
+WALK_CLEAR = 0.4                     # metres from a person's middle to the nearest thing (body radius ~0.3)
+WALK_OFFS = [(0.0, 0.0), (-0.3, 0.15), (0.3, 0.15), (-0.6, 0.3), (0.6, 0.3), (-0.85, 0.45), (0.85, 0.45), (-1.6, 3.0), (-1.95, 3.5)]   # (metres to the building side, cost)
+WALK_CELL = 2.0
+_obst = {}
+def _obst_add(shape, x, z, ext):
+    for i in range(int((x - ext - WALK_CLEAR) // WALK_CELL), int((x + ext + WALK_CLEAR) // WALK_CELL) + 1):
+        for j in range(int((z - ext - WALK_CLEAR) // WALK_CELL), int((z + ext + WALK_CLEAR) // WALK_CELL) + 1):
+            _obst.setdefault((i, j), []).append(shape)
+for lst in (props, buildings):
+    for e in lst:
+        kit_ = MODELS[e[0]][1]; role_ = kit_[5:] if kit_.startswith('prop_') else kit_
+        if role_ in POLE_ROLES or kit_ == 'roads':
+            r_ = 0.12 if role_ == 'umbrella' else (0.3 if role_ in ('tree', 'tree_plaza', 'planter_tree') else 0.22)
+            _obst_add(('c', e[1], e[3], r_, role_), e[1], e[3], r_)
+        else:
+            mn_, mx_ = MODELS[e[0]][2], MODELS[e[0]][3]
+            rc_ = _rect(e[1], e[3], e[4], mn_, mx_, e[5], shrink=0.0)
+            _obst_add(('r',) + rc_ + (role_,), e[1], e[3], max(abs(rc_[4]), abs(rc_[5]), abs(rc_[6]), abs(rc_[7])))
+for n_, x_, z_, sc_ in STREET_TREES:
+    _obst_add(('c', x_, z_, 0.3, 'street tree'), x_, z_, 0.3)
+WALK_BLOCKERS = collections.Counter()
+def walk_free(x, z, why=False):
+    """Nothing within WALK_CLEAR of x, z."""
+    for s_ in _obst.get((int(x // WALK_CELL), int(z // WALK_CELL)), ()):
+        if s_[0] == 'c':
+            if (x - s_[1]) ** 2 + (z - s_[2]) ** 2 < (s_[3] + WALK_CLEAR) ** 2:
+                if why: WALK_BLOCKERS[s_[-1]] += 1
+                return False
+        else:
+            dx, dz = x - s_[1], z - s_[2]; u = dx * s_[3] - dz * s_[4]; v = dx * s_[4] + dz * s_[3]
+            du = max(s_[5] - u, 0.0, u - s_[6]); dv = max(s_[7] - v, 0.0, v - s_[8])
+            if du * du + dv * dv < WALK_CLEAR * WALK_CLEAR:
+                if why: WALK_BLOCKERS[s_[-1]] += 1
+                return False
+    return True
+raw_walks = walkways; walkways = []; walkway_ends = []; walk_stats = collections.Counter()
+for W_ in raw_walks:
+    K_ = len(WALK_OFFS); INF_ = float('inf')
+    pos_ = [[(x + nx * o, z + nz * o) for o, _ in WALK_OFFS] for x, z, nx, nz in W_]
+    node_ = [[c if walk_free(*pos_[i][k], why=(k == 0)) else INF_ for k, (_, c) in enumerate(WALK_OFFS)] for i in range(len(W_))]
+    pieces = []; i = 0
+    while i < len(W_):
+        if all(c == INF_ for c in node_[i]): walk_stats['points blocked'] += 1; i += 1; continue
+        start = i; cost = list(node_[i]); back = [[-1] * K_]
+        i += 1
+        while i < len(W_):
+            nc = [INF_] * K_; nb = [-1] * K_
+            for k in range(K_):
+                if node_[i][k] == INF_: continue
+                for k2 in range(K_):
+                    if cost[k2] == INF_ or abs(WALK_OFFS[k][0] - WALK_OFFS[k2][0]) > 1.3: continue
+                    c_ = cost[k2] + node_[i][k] + 1.2 * abs(WALK_OFFS[k][0] - WALK_OFFS[k2][0])
+                    if c_ >= nc[k]: continue
+                    (ax, az), (bx, bz) = pos_[i - 1][k2], pos_[i][k]
+                    if all(walk_free(ax + (bx - ax) * f, az + (bz - az) * f) for f in (0.2, 0.4, 0.6, 0.8)):
+                        nc[k] = c_; nb[k] = k2
+            if all(c == INF_ for c in nc): walk_stats['ways cut where nothing gets by'] += 1; break
+            cost = nc; back.append(nb); i += 1
+        k = min(range(K_), key=lambda k_: cost[k_]); ks = []
+        for b_ in reversed(back):
+            ks.append(k); k = b_[k]
+        ks.reverse()
+        pieces.append((start, ks, start > 0, i < len(W_)))
+    for start, ks, cut_start, cut_end in pieces:
+        if len(ks) < 3: continue
+        pts_ = []
+        for j, k in enumerate(ks):
+            if j in (0, len(ks) - 1) or j % 2 == 0 or ks[j - 1] != k or ks[j + 1] != k:
+                x_, z_ = pos_[start + j][k]
+                pts_.append([round(x_, 2), round(ground_at(x_, z_), 2), round(z_, 2)])
+                walk_stats['points moved aside' if WALK_OFFS[k][0] != 0.0 else 'points'] += 1
+                if WALK_OFFS[k][0] < -1.0: walk_stats['points stepping into the street'] += 1
+        if len(pts_) < 3: continue
+        walkways.append(pts_); walkway_ends.append([0 if cut_start else 1, 0 if cut_end else 1])
+log('walkways', len(raw_walks), '->', len(walkways), dict(walk_stats), 'the middle line blocked by', dict(WALK_BLOCKERS.most_common(12)))
 log('buildings', len(buildings), 'props', len(props), 'walkways', len(walkways))
 models_out = [dict(path=m[0], kit=m[1], min=[round(v, 3) for v in m[2]], max=[round(v, 3) for v in m[3]], **MODEL_EXTRA.get(k, {})) for k, m in enumerate(MODELS)]
-json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK, models=models_out, buildings=buildings, props=props, walkways=walkways,
+json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK, models=models_out, buildings=buildings, props=props, walkways=walkways, walkway_ends=walkway_ends,
                setpieces=[dict(name=e['name'], path=e['path'], x=e['x'], y=e['y'], z=e['z'], yaw=e['yaw']) for e in SETPIECES],
                ground_chunks=[[cx, cz, round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].min()), 2), round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].max()), 2)]
                               for cz in range(int(math.ceil((NA - 1) / 128))) for cx in range(int(math.ceil((NA - 1) / 128)))],

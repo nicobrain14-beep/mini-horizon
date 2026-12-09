@@ -38,6 +38,12 @@ var talk_clips: Array = []                   # gestures to take turns with while
 var lane: float = 0.0                       # metres to the right of the sidewalk's middle (passing other people)
 var lane_target: float = 0.0
 var hurrying: bool = false                   # crossing in a hurry (a car is coming)
+var snap_ground: bool = false                # true: the feet follow `ground_y` (NpcManager casts a ray down now and then)
+var ground_y: float = 0.0
+var ray_t: float = 0.0                       # seconds to the next ground ray (NpcManager)
+var anim_acc: float = 0.0                    # animation time not played yet (NpcManager advances far people less often)
+var fade: float = 1.0                        # 0..1 while appearing (a dithered fade-in, see npc_clothes.gdshader)
+var _mat: ShaderMaterial
 var _current: String = ""
 var _ragdoll: PhysicalBoneSimulator3D
 var _hitbox: Area3D
@@ -61,9 +67,11 @@ func setup(model: int, lib: AnimationLibrary, seed_value: int) -> void:
 	var style := rng.randf()
 	walk_anim = "Walk" if style < 0.6 else ("Walk_Formal" if style < 0.85 else "Walk_Carry")
 	speed = WALKS[walk_anim] * rng.randf_range(0.9, 1.1)
-	for mi: GeometryInstance3D in find_children("*", "MeshInstance3D", true, false):
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		mi.visibility_range_end = 150.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if _mat == null:
+			_mat = mi.get_surface_override_material(0) as ShaderMaterial
 	_skeleton = body.find_children("*", "Skeleton3D", true, false)[0]
 	# the hitbox: notices a car touching the person (it blocks nothing)
 	_hitbox = Area3D.new()
@@ -108,6 +116,7 @@ func _get_up() -> void:
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 4.0, 1))
 	global_position = hit["position"] if hit else Vector3(p.x, global_position.y, p.z)
+	ground_y = global_position.y
 	state = State.GET_UP
 	timer = 2.6
 	play("LayToIdle", 0.0)
@@ -129,12 +138,20 @@ func play(name: String, blend: float = 0.3, rate: float = 1.0) -> void:
 	anim.play(LIB + name, blend, rate)
 
 
+## 0 = not there yet, 1 = fully there (appearing fades in instead of popping up).
+func set_fade(f: float) -> void:
+	fade = f
+	if _mat != null:
+		_mat.set_shader_parameter("fade", f)
+
+
 ## Starts walking along `points` from index `i` in direction `d` (+1 or -1).
 func walk_on(points: PackedVector3Array, id: int, i: int, d: int) -> void:
 	path = points
 	path_id = id
 	dir = d
 	global_position = points[i]
+	ground_y = points[i].y
 	next_i = clampi(i + d, 0, points.size() - 1)
 	state = State.WALK
 	play(walk_anim, 0.2, speed / WALKS[walk_anim])
@@ -217,7 +234,8 @@ func tick(delta: float) -> bool:
 				next_i += dir
 			else:
 				global_position += to.normalized() * step
-				global_position.y = lerpf(global_position.y, path[next_i].y, 0.1)
+				if not snap_ground:
+					global_position.y = lerpf(global_position.y, path[next_i].y, 0.1)
 			_turn_to(global_position + to, delta)
 		State.CROSS, State.DODGE:
 			var to := target - global_position
@@ -230,7 +248,8 @@ func tick(delta: float) -> bool:
 					play(walk_anim, 0.2, speed / WALKS[walk_anim])
 			else:
 				global_position += to.normalized() * v
-				global_position.y = lerpf(global_position.y, target.y, 0.05)
+				if not snap_ground:
+					global_position.y = lerpf(global_position.y, target.y, 0.05)
 			_turn_to(face_to, delta)
 			if state == State.DODGE:
 				timer -= delta
@@ -257,6 +276,8 @@ func tick(delta: float) -> bool:
 				partner = null
 				state = State.WALK
 				play(walk_anim, 0.3, speed / WALKS[walk_anim])
+	if snap_ground and state != State.RAGDOLL:
+		global_position.y = lerpf(global_position.y, ground_y, 1.0 - exp(-14.0 * delta))   # onto a curb in a step, not a jump
 	return false
 
 
