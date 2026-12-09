@@ -764,7 +764,8 @@
    "fixed": {
     "scale": 1.25,
     "turn": 0
-   }
+   },
+   "skip": "a blank grey box behind the facades"
   },
   {
    "uid": "12dc03948fd24f23af477cc8e5445353",
@@ -1025,7 +1026,8 @@
    "fixed": {
     "scale": 1.25,
     "turn": 0
-   }
+   },
+   "paint": "material"
   },
   {
    "uid": "4e2355f65bf942879113dd3640bba962",
@@ -1044,7 +1046,8 @@
    "fixed": {
     "scale": 1.75,
     "turn": 0
-   }
+   },
+   "paint": "material"
   },
   {
    "uid": "994e1e752ac04d02a8918763fbaf3651",
@@ -1063,7 +1066,8 @@
    "fixed": {
     "scale": 1.25,
     "turn": 0
-   }
+   },
+   "paint": "material"
   },
   {
    "uid": "d2dc18ccd95745f695f634e6ab937109",
@@ -1082,7 +1086,8 @@
    "fixed": {
     "scale": 1.2,
     "turn": 0
-   }
+   },
+   "paint": "material"
   },
   {
    "uid": "8f7b73d6ba1e4642b3230ed15f3db421",
@@ -1131,7 +1136,8 @@
    "title": "Low Poly Ancient Roman Villa",
    "author": "alexferrart3D",
    "url": "https://sketchfab.com/3d-models/475fbafbed4843fa8bd003c65ef2cccc",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "skip": "its floor floats 1.3 m over its base"
   },
   {
    "uid": "b4c3e5dd73084bceb1ed1125e26f7f74",
@@ -1150,7 +1156,8 @@
    "fixed": {
     "scale": 1.1,
     "turn": 0
-   }
+   },
+   "skip": "stands on a block of lawn"
   },
   {
    "uid": "798ffaeadacf4e08a2665785422fb45d",
@@ -1263,7 +1270,8 @@
    "title": "House: \"Fleetwood\" (Design 50)",
    "author": "AleixoAlonso",
    "url": "https://sketchfab.com/3d-models/bd4f4d5b7fca476cb7d260a605192bc2",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "skip": "plain white box: no detail on the walls"
   },
   {
    "uid": "686f14daaeef42fe82420890813002fd",
@@ -1278,7 +1286,8 @@
    "title": "House: \"Glenwood\" (Design 45)",
    "author": "AleixoAlonso",
    "url": "https://sketchfab.com/3d-models/686f14daaeef42fe82420890813002fd",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "skip": "plain white box: no detail on the walls"
   },
   {
    "uid": "9784bb9cec634ccb911b889ef5cb1c57",
@@ -1293,7 +1302,8 @@
    "title": "House: \"May-Flower\" (Design 371)",
    "author": "AleixoAlonso",
    "url": "https://sketchfab.com/3d-models/9784bb9cec634ccb911b889ef5cb1c57",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "skip": "plain white box: no detail on the walls"
   },
   {
    "uid": "ea82ea891829493aadeea889cd473e89",
@@ -1395,7 +1405,8 @@
    "title": "45\u00b0 Riga Corner Office [Latvia]",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/a3e2b245a4c1483ba47206c312b2980c",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "skip": "black walls without detail"
   },
   {
    "uid": "b33977ec61eb4145bee85f62f39cce69",
@@ -1444,7 +1455,8 @@
    "title": "Astergea Flats 1",
    "author": "Lost_Gecko",
    "url": "https://sketchfab.com/3d-models/0542fa5076ca4e5499e9cb0fbfeb00f7",
-   "license": "CC BY 4.0"
+   "license": "CC BY 4.0",
+   "skip": "parts of it float over the ground"
   },
   {
    "uid": "f83f5c0aef1c412d9cb0056ed6e5634c",
@@ -1584,7 +1596,8 @@
    "fixed": {
     "scale": 0.5,
     "turn": 0
-   }
+   },
+   "skip": "blank walls at the back and sides"
   },
   {
    "uid": "ace3194d157447548dbdb87d14122b18",
@@ -1757,7 +1770,8 @@
    "fixed": {
     "scale": 1.1,
     "turn": 0
-   }
+   },
+   "paint": "material"
   },
   {
    "uid": "bbe61c6b328e419ead8e1a97492c4a86",

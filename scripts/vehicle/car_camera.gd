@@ -8,6 +8,10 @@ extends Camera3D
 
 enum Mode { CHASE, HOOD }
 
+## Physics layer 6: what the chase camera keeps out of (ground, streets, buildings, set pieces). Posts, trunks,
+## cars and people are not on it, so passing them never makes the view jump.
+const BLOCK_LAYER: int = 1 << 5
+
 @export var car_path: NodePath
 @export var mode: Mode = Mode.CHASE
 
@@ -22,6 +26,8 @@ enum Mode { CHASE, HOOD }
 @export var height_rate: float = 7.0               ## smooths suspension bounce out of the view
 @export var look_ahead: float = 2.5
 @export var collision_margin: float = 0.3
+@export var pull_in_rate: float = 18.0             ## how fast the camera slides in when a wall gets in the way
+@export var pull_out_rate: float = 2.5             ## and back out once it is clear (slow: no jumping)
 
 @export_group("Hood")
 @export var hood_offset: Vector3 = Vector3(0.0, 0.98, -0.35)
@@ -50,6 +56,7 @@ var _base_fov: float = 66.0
 var _trauma: float = 0.0
 var _t: float = 0.0
 var _snap: bool = true
+var _reach: float = 1.0                              # share of the wanted distance the camera has room for (smoothed)
 
 
 func _ready() -> void:
@@ -121,12 +128,16 @@ func _chase(t: Transform3D, speed_t: float, delta: float) -> void:
 	var want: Vector3 = Vector3(t.origin.x, _height_y, t.origin.z) + back * _distance + Vector3.UP * height
 	# keep the camera out of walls: pull it in along the line to the car
 	var space := get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(focus, want)
+	var q := PhysicsRayQueryParameters3D.create(focus, want, BLOCK_LAYER)
 	q.exclude = [_car.get_rid()]
 	var hit: Dictionary = space.intersect_ray(q)
-	if not hit.is_empty():
-		want = (hit["position"] as Vector3) + (focus - want).normalized() * collision_margin
-	global_position = want
+	var full: float = focus.distance_to(want)
+	var room: float = 1.0
+	if not hit.is_empty() and full > 0.01:
+		room = clampf((focus.distance_to(hit["position"] as Vector3) - collision_margin) / full, 0.15, 1.0)
+	var rate: float = pull_in_rate if room < _reach else pull_out_rate
+	_reach = room if _snap else lerpf(_reach, room, 1.0 - exp(-rate * delta))
+	global_position = focus.lerp(want, _reach)
 	look_at(focus - back * look_ahead, Vector3.UP)
 
 

@@ -18,6 +18,17 @@ uniform int map_size = 2000;
 uniform float lod_step = 1.0;          // texels between this mesh's vertices
 uniform float lod_drop = 0.0;          // coarse levels sit a little lower (they never poke through roads)
 uniform float skirt_depth = 8.0;       // border vertices hang down: no cracks between levels
+// Geomorphing: as its chunk gets farther away a level eases into the shape of the next, coarser one (its
+// vertices slide onto the coarse triangles and down by the coarse drop), so when the coarse mesh takes over
+// nothing jumps: no hills changing shape, no trees and houses bobbing as you drive. The distance is the one
+// the visibility ranges use: from the camera to the chunk's box centre.
+global uniform vec3 veg_camera;        // the camera (set by vegetation.gd; the same in the shadow passes)
+instance uniform vec3 chunk_centre;    // this chunk's box centre (WorldTerrain)
+uniform float morph_start = 1e9;       // the morph starts with the chunk centre this far...
+uniform float morph_end = 2e9;         // ...and is complete here, before the next level takes over
+uniform float next_step = 4.0;         // texels between the next level's vertices
+uniform float next_drop = 0.25;
+uniform bool morph_down_only = false;  // the fine level never rises onto the coarse one (keeps road cuts open)
 uniform float uv_scales[16];
 uniform vec3 tints[16];
 uniform vec3 macro_variation_1 : source_color = vec3(0.9, 1.0, 0.85);
@@ -34,6 +45,21 @@ float h_at(ivec2 t) {
 	return texelFetch(heightmap, t, 0).r;
 }
 
+// The height the next level's mesh has at texel t: its grid every S texels, each quad split from (S, 0) to (0, S)
+// like WorldTerrain._grid's triangles.
+float coarse_h(ivec2 t, int S) {
+	ivec2 b = (max(t, ivec2(0)) / S) * S;
+	vec2 f = vec2(t - b) / float(S);
+	float h00 = h_at(b);
+	float h10 = h_at(b + ivec2(S, 0));
+	float h01 = h_at(b + ivec2(0, S));
+	float h11 = h_at(b + ivec2(S, S));
+	if (f.x + f.y <= 1.0) {
+		return h00 + f.x * (h10 - h00) + f.y * (h01 - h00);
+	}
+	return h11 + (1.0 - f.x) * (h01 - h11) + (1.0 - f.y) * (h10 - h11);
+}
+
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 1.0)).xyz;
 	ivec2 t = ivec2(round((w.xz - area_origin) / spacing));
@@ -42,7 +68,21 @@ void vertex() {
 	float dx = h_at(t + ivec2(s, 0)) - h_at(t - ivec2(s, 0));
 	float dz = h_at(t + ivec2(0, s)) - h_at(t - ivec2(0, s));
 	world_normal = normalize(vec3(-dx, 2.0 * spacing * float(s), -dz));
-	float y = h - lod_drop - (VERTEX.y < -0.5 ? skirt_depth : 0.0);
+	float drop = lod_drop;
+	float morph = smoothstep(morph_start, morph_end, distance(chunk_centre, veg_camera));
+	if (morph > 0.0) {
+		int S = max(int(next_step), 1);
+		float hc = coarse_h(t, S);
+		if (morph_down_only) {
+			hc = min(hc, h);
+		}
+		h = mix(h, hc, morph);
+		drop = mix(lod_drop, next_drop, morph);
+		float cdx = h_at(t + ivec2(S, 0)) - h_at(t - ivec2(S, 0));
+		float cdz = h_at(t + ivec2(0, S)) - h_at(t - ivec2(0, S));
+		world_normal = normalize(mix(world_normal, normalize(vec3(-cdx, 2.0 * spacing * float(S), -cdz)), morph));
+	}
+	float y = h - drop - (VERTEX.y < -0.5 ? skirt_depth : 0.0);
 	VERTEX = vec3(VERTEX.x, y - MODEL_MATRIX[3].y, VERTEX.z);
 	NORMAL = world_normal;
 	world_pos = vec3(w.x, y, w.z);

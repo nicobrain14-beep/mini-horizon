@@ -714,7 +714,8 @@ MATS = {}                                                      # model index -> 
 for e in LIB['models']:
     f = os.path.join(ROOT, e['path'][len('res://'):])
     mn, mx = glb_bounds(f)
-    MODELS.append([e['path'], e['kind'], mn, mx]); POOL.setdefault(e['kind'], []).append(len(MODELS) - 1)
+    MODELS.append([e['path'], e['kind'], mn, mx])
+    if not e.get('skip'): POOL.setdefault(e['kind'], []).append(len(MODELS) - 1)   # `skip`: ugly or floating, left out
     MATS[len(MODELS) - 1] = len(json.load(open(f)).get('materials', [])) if f.endswith('.gltf') else 1
 USE = {}
 PALETTE_CELL = 280.0                                           # each neighbourhood uses its own handful of models
@@ -1565,8 +1566,30 @@ for W_ in raw_walks:
         if len(pts_) < 3: continue
         walkways.append(pts_); walkway_ends.append([0 if cut_start else 1, 0 if cut_end else 1])
 log('walkways', len(raw_walks), '->', len(walkways), dict(walk_stats), 'the middle line blocked by', dict(WALK_BLOCKERS.most_common(12)))
+# ---------------------------------------------------------------- buildings down onto the final ground
+# A building was placed by the terrain at its four corners, but the ground under it changed afterwards (the carve
+# beside the sidewalks, a neighbour's terrace, the roads written last), and a dip between two corners never
+# counted: some stood up to 2 m in the air. Now each one is measured along its whole outline (every ~1 m) on what
+# the game really has there and goes down until no side floats. In Godot a stone plinth under every building
+# (`TownModels.foundation_depth`) also covers the far terrain, which is coarser.
+BUILDING_SINK = 0.15                                              # metres into the ground at the lowest point
+n_low, worst_low, n_buried = 0, 0.0, 0
+for e in buildings:
+    path_, kit_, mn_, mx_ = MODELS[e[0]]
+    sc_ = e[5]; cy_, sy_ = math.cos(e[4]), math.sin(e[4])
+    nx_, nz_ = max(2, int((mx_[0] - mn_[0]) * sc_)), max(2, int((mx_[2] - mn_[2]) * sc_))
+    us = [(mn_[0] + (mx_[0] - mn_[0]) * a / nx_, z_) for a in range(nx_ + 1) for z_ in (mn_[2], mx_[2])] + \
+         [(x_, mn_[2] + (mx_[2] - mn_[2]) * b / nz_) for b in range(1, nz_) for x_ in (mn_[0], mx_[0])]
+    gs = [ground_at(e[1] + (u_ * cy_ + v_ * sy_) * sc_, e[3] + (-u_ * sy_ + v_ * cy_) * sc_) for u_, v_ in us]
+    base = e[2] + mn_[1] * sc_
+    want = min(gs) - BUILDING_SINK
+    if want < base - 0.01:
+        n_low += 1; worst_low = max(worst_low, base - want)
+        e[2] = round(e[2] - (base - want), 2)
+        if max(gs) - want > 4.0: n_buried += 1
+log('buildings lowered onto the ground under their outline', n_low, 'most', round(worst_low, 2), 'm; buried over 4 m on the high side', n_buried)
 log('buildings', len(buildings), 'props', len(props), 'walkways', len(walkways))
-models_out = [dict(path=m[0], kit=m[1], min=[round(v, 3) for v in m[2]], max=[round(v, 3) for v in m[3]], **MODEL_EXTRA.get(k, {})) for k, m in enumerate(MODELS)]
+models_out =[dict(path=m[0], kit=m[1], min=[round(v, 3) for v in m[2]], max=[round(v, 3) for v in m[3]], **MODEL_EXTRA.get(k, {})) for k, m in enumerate(MODELS)]
 json.dump(dict(area=AREA, vertices=NA, textures=TEXTURES, lake_level=LAKE, chunk=CHUNK, models=models_out, buildings=buildings, props=props, walkways=walkways, walkway_ends=walkway_ends,
                setpieces=[dict(name=e['name'], path=e['path'], x=e['x'], y=e['y'], z=e['z'], yaw=e['yaw']) for e in SETPIECES],
                ground_chunks=[[cx, cz, round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].min()), 2), round(float(HA[cz * 128:cz * 128 + 129, cx * 128:cx * 128 + 129].max()), 2)]

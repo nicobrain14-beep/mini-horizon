@@ -34,6 +34,7 @@ func build(houses: Array) -> void:
 		mm.instance_count = list.size()
 		var body := StaticBody3D.new()
 		body.set_meta(&"surface", "asphalt")
+		body.collision_layer = 1 | CarCamera.BLOCK_LAYER
 		for i in list.size():
 			var hd: Array = list[i]
 			var w := float(hd[2])

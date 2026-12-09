@@ -3,8 +3,8 @@ extends CanvasLayer
 ## Everything on screen during a race (RaceSession drives it):
 ## - top left: place ("3 / 6"), lap or checkpoint, race time and the player's record;
 ## - top right: the running order, the player's row highlighted;
-## - middle: the race title before the start, the 3-2-1-¡YA! countdown (with beeps), checkpoint and
-##   wrong-way messages, ¡META!;
+## - middle: the race title before the start, the 3-2-1-¡YA! countdown (with beeps), checkpoint
+##   messages, ¡META!;
 ## - the results table at the end (place, driver, car, time; prize and record), with CONTINUAR / REPETIR;
 ## - a black fade for the cuts (to the grid, back to free roam).
 
@@ -25,7 +25,6 @@ var _order: VBoxContainer
 var _big: Label
 var _sub: Label
 var _msg: Label
-var _warn: Label
 var _fade: ColorRect
 var _results: Control
 var _big_tw: Tween
@@ -130,10 +129,6 @@ func _build_center() -> void:
 	_msg = _outline(MenuTheme.label("", 40, MenuTheme.FONT_BOLD), 6)
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_msg)
-	_warn = _outline(MenuTheme.title("¡SENTIDO CONTRARIO!", 64, Color(1.0, 0.25, 0.2)), 8)
-	_warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_warn.visible = false
-	box.add_child(_warn)
 
 
 ## The race panels on or off (they are off in free roam and during the intro).
@@ -235,10 +230,6 @@ func message(text: String, color: Color = MenuTheme.TEXT, seconds: float = 1.8) 
 	_msg_tw.tween_property(_msg, "modulate:a", 0.0, 0.4)
 
 
-func wrong_way(on: bool) -> void:
-	_warn.visible = on
-
-
 func cheer_sound() -> void:
 	_cheer.play()
 
@@ -255,7 +246,6 @@ func fade(on: bool, seconds: float = 0.4) -> Signal:
 func show_results(title: String, rows: Array, result: Dictionary) -> void:
 	hide_results()
 	show_race(false)
-	wrong_way(false)
 	hide_title()
 	_results = Control.new()
 	_results.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -16,6 +16,7 @@ Complementos:
 - Terrain3D 1.1.0 de TokisanGames — MIT (addons/terrain_3d/LICENSE.txt)
 
 ## Poly Haven (CC0) — added for the open world
+- Stone Wall (`stone_wall`, base de piedra bajo las casas): https://polyhaven.com/a/stone_wall
 - leafy_grass (terrain grass), concrete_pavement_02 (sidewalks), cobblestone_floor_08 (San Lucero streets), clay_plaster (house walls). https://polyhaven.com
 
 ## Characters and animations

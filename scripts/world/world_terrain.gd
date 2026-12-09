@@ -14,6 +14,8 @@ extends Node3D
 @export var far_distance: float = 9000.0
 @export var lod1_drop: float = 0.25           ## metres the coarse levels sit lower
 @export var lod2_drop: float = 1.2
+@export var morph0_length: float = 110.0      ## metres over which the full level eases into the 8 m one (no pop)
+@export var morph1_length: float = 320.0      ## and the 8 m level into the 32 m one
 @export_group("Look")
 @export var blend_sharpness: float = 0.75
 @export var normal_strength: float = 1.0
@@ -68,6 +70,14 @@ func build(area: Dictionary, n: int, height_bytes: PackedByteArray, control_byte
 		m.set_shader_parameter("map_size", n)
 		m.set_shader_parameter("lod_step", float(steps[l]))
 		m.set_shader_parameter("lod_drop", drops[l])
+		# geomorphing: done before the next level takes over (its visibility range switches within the 20 m margin)
+		var lod_end: float = [lod0_distance, lod1_distance, far_distance][l]
+		var morph_len: float = [morph0_length, morph1_length, 0.0][l]
+		m.set_shader_parameter("morph_start", lod_end - 20.0 - morph_len if l < 2 else 1e9)
+		m.set_shader_parameter("morph_end", lod_end - 20.0 if l < 2 else 2e9)
+		m.set_shader_parameter("next_step", float(steps[mini(l + 1, 2)]))
+		m.set_shader_parameter("next_drop", drops[mini(l + 1, 2)])
+		m.set_shader_parameter("morph_down_only", l == 0)
 		m.set_shader_parameter("uv_scales", scales)
 		m.set_shader_parameter("tints", tint_v)
 		m.set_shader_parameter("macro_variation_1", macro1)
@@ -114,6 +124,7 @@ func build(area: Dictionary, n: int, height_bytes: PackedByteArray, control_byte
 				mi.material_override = mats[l]
 				mi.position = pos
 				mi.custom_aabb = AABB(Vector3(0.0, lo - 12.0, 0.0), Vector3(chunk_m, hi - lo + 14.0, chunk_m))
+				mi.set_instance_shader_parameter(&"chunk_centre", pos + mi.custom_aabb.get_center())
 				mi.visibility_range_begin = ranges[l][0]
 				mi.visibility_range_end = ranges[l][1]
 				mi.visibility_range_begin_margin = 20.0 if l > 0 else 0.0
@@ -129,6 +140,13 @@ func build(area: Dictionary, n: int, height_bytes: PackedByteArray, control_byte
 			cs.position = pos + Vector3(chunk_m * 0.5, 0.0, chunk_m * 0.5)
 			cs.scale = Vector3(spacing, 1.0, spacing)
 			body.add_child(cs)
+
+
+func _process(_delta: float) -> void:
+	# the geomorphing measures from the camera (vegetation.gd sets the same global; this keeps it right without it)
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		RenderingServer.global_shader_parameter_set(&"veg_camera", cam.global_position)
 
 
 ## Ground height at a world point (bilinear on the 2 m grid).

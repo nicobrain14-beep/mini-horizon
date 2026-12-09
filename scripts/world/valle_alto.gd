@@ -123,7 +123,7 @@ func _build_terrain() -> void:
 			terrain_uv_scales, terrain_tints, macro_variation_1, macro_variation_2,
 			load(TEX_DIR + "terrain_albedo_array.webp") as TextureLayered, load(TEX_DIR + "terrain_normal_array.webp") as TextureLayered,
 			info.get("ground_chunks", []))
-	(t.get_node("Ground") as StaticBody3D).collision_layer = 1 | NpcManager.GROUND_LAYER   # people stand on it too
+	(t.get_node("Ground") as StaticBody3D).collision_layer = 1 | NpcManager.GROUND_LAYER | CarCamera.BLOCK_LAYER   # people stand on it too
 	terrain = t
 
 
@@ -170,7 +170,7 @@ func _build_meshes() -> void:
 		if kind != "water":                                     # the car drives on roads and sidewalks
 			var body := StaticBody3D.new()
 			body.set_meta(&"surface", "asphalt")
-			body.collision_layer = 1 | NpcManager.GROUND_LAYER      # people stand on them too
+			body.collision_layer = 1 | NpcManager.GROUND_LAYER | CarCamera.BLOCK_LAYER      # people stand on them too
 			var shape := CollisionShape3D.new()
 			shape.shape = mesh.create_trimesh_shape()
 			body.add_child(shape)
@@ -311,7 +311,7 @@ func _build_setpieces() -> void:
 		add_child(node)
 		var body := StaticBody3D.new()
 		body.set_meta(&"surface", "asphalt")
-		body.collision_layer = 1 | NpcManager.GROUND_LAYER
+		body.collision_layer = 1 | NpcManager.GROUND_LAYER | CarCamera.BLOCK_LAYER
 		node.add_child(body)
 		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 			mi.visibility_range_end = setpiece_view_distance

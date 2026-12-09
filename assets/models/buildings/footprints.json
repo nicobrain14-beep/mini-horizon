@@ -1,0 +1,689 @@
+{
+ "note": "x0, z0, x1, z1 of each building model where it meets the ground (tools/buildings/footprints.py)",
+ "footprints": {
+  "res://assets/models/buildings/centro/angers_shop_2_france_bbed1d.gltf": [
+   -5.0,
+   -7.645,
+   5.0,
+   7.349
+  ],
+  "res://assets/models/buildings/centro/apartment_4932f0.gltf": [
+   -6.793,
+   -6.793,
+   6.793,
+   6.793
+  ],
+  "res://assets/models/buildings/centro/bordeaux_flat_1_corner_france_cde0ef.gltf": [
+   -4.114,
+   -6.131,
+   3.916,
+   5.867
+  ],
+  "res://assets/models/buildings/centro/bordeaux_flat_2_corner_france_d390f8.gltf": [
+   -14.74,
+   -6.164,
+   14.41,
+   5.834
+  ],
+  "res://assets/models/buildings/centro/bourges_house_1_france_372046.gltf": [
+   -4.967,
+   -10.336,
+   4.977,
+   9.904
+  ],
+  "res://assets/models/buildings/centro/bourges_house_2_france_cc90d3.gltf": [
+   -3.515,
+   -7.291,
+   3.515,
+   6.959
+  ],
+  "res://assets/models/buildings/centro/brussels_house_1_belgium_b79775.gltf": [
+   -4.0,
+   -7.602,
+   4.0,
+   7.398
+  ],
+  "res://assets/models/buildings/centro/building_apartment_13_c6ccc9.gltf": [
+   -4.227,
+   -4.411,
+   4.238,
+   4.106
+  ],
+  "res://assets/models/buildings/centro/building_apartment_2_305a61.gltf": [
+   -8.898,
+   -4.716,
+   8.981,
+   3.833
+  ],
+  "res://assets/models/buildings/centro/chatelaudren_filler_shop_1_france_c53cf3.gltf": [
+   -3.6,
+   -6.874,
+   3.6,
+   6.606
+  ],
+  "res://assets/models/buildings/centro/cork_corner_shop_1_ireland_21818e.gltf": [
+   -3.775,
+   -7.76,
+   3.375,
+   7.39
+  ],
+  "res://assets/models/buildings/centro/cork_shop_1_ireland_813d5d.gltf": [
+   -4.32,
+   -8.157,
+   4.32,
+   8.075
+  ],
+  "res://assets/models/buildings/centro/dijon_house_1_france_4b83e5.gltf": [
+   -4.0,
+   -6.1,
+   4.0,
+   5.9
+  ],
+  "res://assets/models/buildings/centro/feluy_village_house_1_belgium_9304c8.gltf": [
+   -4.001,
+   -4.5,
+   3.999,
+   4.5
+  ],
+  "res://assets/models/buildings/centro/fumay_house_1_france_b75d4f.gltf": [
+   -3.173,
+   -4.05,
+   3.172,
+   3.95
+  ],
+  "res://assets/models/buildings/centro/game_ready_mid_poly_building_dc4f6a.gltf": [
+   -13.608,
+   -8.326,
+   13.731,
+   8.527
+  ],
+  "res://assets/models/buildings/centro/guingamp_shop_1_france_8bf9f7.gltf": [
+   -3.467,
+   -3.228,
+   3.233,
+   2.922
+  ],
+  "res://assets/models/buildings/centro/laval_house_1_france_7cc11d.gltf": [
+   -4.0,
+   -5.532,
+   4.0,
+   5.532
+  ],
+  "res://assets/models/buildings/centro/laval_shop_1_france_ab4bdb.gltf": [
+   -4.015,
+   -4.333,
+   4.015,
+   4.393
+  ],
+  "res://assets/models/buildings/centro/le_mans_corner_57c557.gltf": [
+   -12.004,
+   -3.78,
+   11.756,
+   3.856
+  ],
+  "res://assets/models/buildings/centro/le_mans_corner_house_1_b_france_356a9a.gltf": [
+   -7.485,
+   -3.51,
+   7.515,
+   3.57
+  ],
+  "res://assets/models/buildings/centro/le_mans_house_1_row_03a7af.gltf": [
+   -10.015,
+   -5.379,
+   10.056,
+   5.219
+  ],
+  "res://assets/models/buildings/centro/le_mans_house_2_france_e4243d.gltf": [
+   -8.025,
+   -7.445,
+   7.975,
+   7.705
+  ],
+  "res://assets/models/buildings/centro/moncontour_house_1_france_058926.gltf": [
+   -3.292,
+   -5.899,
+   3.292,
+   5.735
+  ],
+  "res://assets/models/buildings/centro/mons_corner_shop_1_belgium_2d36cf.gltf": [
+   -3.495,
+   -3.582,
+   3.505,
+   3.418
+  ],
+  "res://assets/models/buildings/centro/mons_house_1_belgium_dd73f8.gltf": [
+   -4.0,
+   -5.3,
+   4.0,
+   4.92
+  ],
+  "res://assets/models/buildings/centro/mons_house_2_belgium_b78146.gltf": [
+   -3.2,
+   -3.601,
+   3.2,
+   3.399
+  ],
+  "res://assets/models/buildings/centro/mons_shop_2_belgium_739709.gltf": [
+   -8.08,
+   -7.58,
+   7.92,
+   7.48
+  ],
+  "res://assets/models/buildings/centro/nivelles_corner_house_1_belgium_bc5095.gltf": [
+   -10.791,
+   -4.087,
+   10.624,
+   3.977
+  ],
+  "res://assets/models/buildings/centro/nivelles_corner_house_2_belgium_41fff0.gltf": [
+   -3.65,
+   -3.635,
+   3.55,
+   3.485
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_10_belgium_bfc661.gltf": [
+   -2.83,
+   -6.265,
+   2.837,
+   6.247
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_10b_belgium_e837c4.gltf": [
+   -2.83,
+   -6.265,
+   2.837,
+   6.247
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_1_belgium_592cc5.gltf": [
+   -4.75,
+   -4.022,
+   4.75,
+   3.834
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_2_belgium_65523e.gltf": [
+   -5.324,
+   -7.226,
+   5.236,
+   7.234
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_3_belgium_d6daec.gltf": [
+   -3.95,
+   -6.95,
+   4.05,
+   6.05
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_4_belgium_6b4c99.gltf": [
+   -4.025,
+   -7.31,
+   3.976,
+   7.192
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_5_belgium_8d8c53.gltf": [
+   -4.016,
+   -4.665,
+   3.985,
+   4.665
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_6_belgium_845635.gltf": [
+   -10.019,
+   -3.702,
+   9.981,
+   3.702
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_6b_belgium_7185e6.gltf": [
+   -10.019,
+   -3.702,
+   9.981,
+   3.702
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_7_belgium_359a6f.gltf": [
+   -7.98,
+   -6.05,
+   8.02,
+   6.25
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_8_belgium_c83329.gltf": [
+   -3.363,
+   -7.55,
+   3.287,
+   6.805
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_9_belgium_9a6bbc.gltf": [
+   -4.465,
+   -5.817,
+   4.465,
+   5.817
+  ],
+  "res://assets/models/buildings/centro/nivelles_house_filler_1_belgium_479615.gltf": [
+   -2.45,
+   -3.27,
+   2.45,
+   3.27
+  ],
+  "res://assets/models/buildings/centro/nivelles_shop_1_belgium_209c00.gltf": [
+   -4.002,
+   -4.5,
+   3.997,
+   4.5
+  ],
+  "res://assets/models/buildings/centro/old_apartment_building_a2a27b.gltf": [
+   -13.357,
+   -9.198,
+   13.357,
+   9.198
+  ],
+  "res://assets/models/buildings/centro/realistic_chicago_buildings_c4a399.gltf": [
+   -20.653,
+   -7.02,
+   20.653,
+   7.02
+  ],
+  "res://assets/models/buildings/centro/realistic_tiling_apartment_building_low_12dc03.gltf": [
+   -3.78,
+   -6.058,
+   3.78,
+   4.88
+  ],
+  "res://assets/models/buildings/centro/romedenne_house_1_belgium_f4d633.gltf": [
+   -4.072,
+   -6.702,
+   4.028,
+   6.646
+  ],
+  "res://assets/models/buildings/centro/romeree_house_1_belgium_8f1046.gltf": [
+   -6.59,
+   -4.802,
+   6.619,
+   4.802
+  ],
+  "res://assets/models/buildings/centro/tramain_house_1_france_ba987b.gltf": [
+   -9.115,
+   -6.844,
+   9.035,
+   6.83
+  ],
+  "res://assets/models/buildings/centro/troyes_corner_shop_1_france_af2cdf.gltf": [
+   -3.425,
+   -3.655,
+   3.625,
+   3.395
+  ],
+  "res://assets/models/buildings/centro/troyes_filler_house_1_france_6ae88d.gltf": [
+   -2.099,
+   -4.99,
+   2.101,
+   5.01
+  ],
+  "res://assets/models/buildings/centro/troyes_house_3_france_0bbe82.gltf": [
+   -3.97,
+   -3.672,
+   4.03,
+   3.378
+  ],
+  "res://assets/models/buildings/centro/troyes_shop_2_france_06f769.gltf": [
+   -4.0,
+   -7.675,
+   4.0,
+   7.375
+  ],
+  "res://assets/models/buildings/centro/troyes_shop_7_france_8fb848.gltf": [
+   -11.657,
+   -6.911,
+   11.081,
+   6.711
+  ],
+  "res://assets/models/buildings/church/baroque_church_facade_8ad6d3.gltf": [
+   -5.41,
+   -1.25,
+   5.408,
+   1.15
+  ],
+  "res://assets/models/buildings/church/couvent_des_recollets_nivelles_belgium_3ae372.gltf": [
+   -14.844,
+   -18.904,
+   14.611,
+   18.772
+  ],
+  "res://assets/models/buildings/church/fagnolle_church_belgium_ae5bca.gltf": [
+   -5.1,
+   -12.407,
+   5.1,
+   12.124
+  ],
+  "res://assets/models/buildings/church/low_poly_portuguese_chapel_657c8a.gltf": [
+   -12.077,
+   -6.781,
+   12.077,
+   6.781
+  ],
+  "res://assets/models/buildings/church/osijek_saint_michael_church_2c62fa.gltf": [
+   -8.139,
+   -12.815,
+   8.176,
+   12.27
+  ],
+  "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_1_282626.gltf": [
+   -6.957,
+   -2.8,
+   6.848,
+   2.8
+  ],
+  "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_2_4e2355.gltf": [
+   -3.334,
+   -5.547,
+   3.334,
+   5.548
+  ],
+  "res://assets/models/buildings/colonial/low_poly_portuguese_village_house_3_994e1e.gltf": [
+   -6.688,
+   -3.051,
+   6.688,
+   2.911
+  ],
+  "res://assets/models/buildings/colonial/low_poly_portuguese_warehouse_d2dc18.gltf": [
+   -6.484,
+   -3.568,
+   6.484,
+   3.568
+  ],
+  "res://assets/models/buildings/colonial/mexican_house_3_8f7b73.gltf": [
+   -3.444,
+   -4.22,
+   3.514,
+   4.254
+  ],
+  "res://assets/models/buildings/colonial/mexican_house_4_39e4bd.gltf": [
+   -3.668,
+   -3.641,
+   3.668,
+   3.763
+  ],
+  "res://assets/models/buildings/hacienda/low_poly_ancient_roman_villa_475fba.gltf": [
+   6.484,
+   -1.549,
+   9.582,
+   1.549
+  ],
+  "res://assets/models/buildings/house/a_rest_house_for_family_while_traveling_b4c3e5.gltf": [
+   -6.179,
+   -9.006,
+   6.179,
+   9.006
+  ],
+  "res://assets/models/buildings/house/american_house_798ffa.gltf": [
+   -9.654,
+   -7.386,
+   9.503,
+   7.213
+  ],
+  "res://assets/models/buildings/house/brick_red_can_to_come_in_the_house_ef24b2.gltf": [
+   -4.536,
+   -5.686,
+   4.549,
+   5.636
+  ],
+  "res://assets/models/buildings/house/european_house_1_a81c9b.gltf": [
+   -2.619,
+   -5.007,
+   2.619,
+   4.996
+  ],
+  "res://assets/models/buildings/house/european_house_2_c44f6b.gltf": [
+   -3.178,
+   -10.59,
+   3.178,
+   10.496
+  ],
+  "res://assets/models/buildings/house/european_house_3_ebdc29.gltf": [
+   -3.393,
+   -7.751,
+   3.393,
+   7.726
+  ],
+  "res://assets/models/buildings/house/family_house_5b01e3.gltf": [
+   -6.816,
+   -6.1,
+   6.816,
+   6.596
+  ],
+  "res://assets/models/buildings/house/house_fleetwood_design_50_bd4f4d.gltf": [
+   -5.387,
+   -6.778,
+   6.096,
+   7.233
+  ],
+  "res://assets/models/buildings/house/house_glenwood_design_45_686f14.gltf": [
+   -5.069,
+   -7.662,
+   5.945,
+   8.105
+  ],
+  "res://assets/models/buildings/house/house_may_flower_design_371_9784bb.gltf": [
+   -6.974,
+   -7.159,
+   6.518,
+   7.835
+  ],
+  "res://assets/models/buildings/house/low_poly_brick_house_ea82ea.gltf": [
+   -5.2,
+   -6.013,
+   5.172,
+   5.922
+  ],
+  "res://assets/models/buildings/house/traditional_house_designing_a63187.gltf": [
+   -5.359,
+   -6.601,
+   5.328,
+   6.536
+  ],
+  "res://assets/models/buildings/house/two_story_brick_family_house_5e3e5b.gltf": [
+   -8.413,
+   -9.585,
+   8.411,
+   9.8
+  ],
+  "res://assets/models/buildings/kiosk/gazebo_341f8e.gltf": [
+   -1.963,
+   -1.908,
+   1.859,
+   1.929
+  ],
+  "res://assets/models/buildings/market_hall/troyes_market_hall_france_704dee.gltf": [
+   -10.154,
+   -14.509,
+   10.154,
+   14.485
+  ],
+  "res://assets/models/buildings/modern/45_riga_corner_office_latvia_a3e2b2.gltf": [
+   -12.246,
+   -15.863,
+   12.246,
+   15.863
+  ],
+  "res://assets/models/buildings/modern/a_high_rise_apartment_building_hotel_pir_b33977.gltf": [
+   -10.961,
+   -8.946,
+   10.87,
+   8.98
+  ],
+  "res://assets/models/buildings/modern/a_small_commercial_residential_building_01b333.gltf": [
+   -9.68,
+   -6.525,
+   9.655,
+   5.86
+  ],
+  "res://assets/models/buildings/modern/astergea_flats_1_0542fa.gltf": [
+   -26.751,
+   -7.275,
+   -12.749,
+   6.725
+  ],
+  "res://assets/models/buildings/modern/business_city_building_3d_house_f83f5c.gltf": [
+   -6.829,
+   -11.782,
+   6.829,
+   11.782
+  ],
+  "res://assets/models/buildings/modern/construction_building_model_3313ce.gltf": [
+   -18.131,
+   -13.244,
+   18.12,
+   13.237
+  ],
+  "res://assets/models/buildings/modern/contemporary_apartments_2_b_0d928b.gltf": [
+   -8.8,
+   -7.865,
+   8.8,
+   6.435
+  ],
+  "res://assets/models/buildings/modern/eclipse_tower_9e40c1.gltf": [
+   -10.004,
+   -18.004,
+   10.004,
+   18.004
+  ],
+  "res://assets/models/buildings/modern/high_rise_building_ae6ce5.gltf": [
+   -12.206,
+   -6.032,
+   12.206,
+   6.032
+  ],
+  "res://assets/models/buildings/modern/high_rise_building_improved_sketchup_reu_b05e13.gltf": [
+   -23.551,
+   -23.905,
+   23.582,
+   23.905
+  ],
+  "res://assets/models/buildings/modern/high_rise_office_building_3db165.gltf": [
+   -46.361,
+   -22.948,
+   46.361,
+   22.95
+  ],
+  "res://assets/models/buildings/modern/low_poly_building_v_2_b6584e.gltf": [
+   -10.421,
+   -11.192,
+   12.02,
+   8.355
+  ],
+  "res://assets/models/buildings/modern/modern_mid_rise_flats_ace319.gltf": [
+   -12.0,
+   -8.0,
+   12.0,
+   8.0
+  ],
+  "res://assets/models/buildings/modern/modern_office_tower_7bb061.gltf": [
+   -11.52,
+   -9.322,
+   11.52,
+   9.323
+  ],
+  "res://assets/models/buildings/modern/modern_tower_office_apartment_building_65f63f.gltf": [
+   -23.834,
+   -23.845,
+   23.834,
+   23.845
+  ],
+  "res://assets/models/buildings/modern/modern_tower_office_apartment_building_94883d.gltf": [
+   -23.834,
+   -23.845,
+   23.834,
+   23.845
+  ],
+  "res://assets/models/buildings/modern/modern_tower_office_apartment_house_home_3cb320.gltf": [
+   -13.775,
+   -14.05,
+   13.775,
+   14.05
+  ],
+  "res://assets/models/buildings/modern/modern_tower_office_apartment_house_home_a057bf.gltf": [
+   -29.297,
+   -18.188,
+   29.297,
+   18.188
+  ],
+  "res://assets/models/buildings/modern/modern_tower_office_apartment_house_home_a893e3.gltf": [
+   -13.775,
+   -25.228,
+   13.775,
+   25.228
+  ],
+  "res://assets/models/buildings/modern/modern_tower_office_apartment_house_home_efbb74.gltf": [
+   -34.152,
+   -18.29,
+   34.152,
+   18.29
+  ],
+  "res://assets/models/buildings/modern/residental_tower_office_apartment_buildi_1fc97e.gltf": [
+   -19.196,
+   -13.136,
+   19.196,
+   13.136
+  ],
+  "res://assets/models/buildings/palace/crown_court_old_city_hall_in_lublin_old_276d96.gltf": [
+   -12.926,
+   -9.028,
+   9.741,
+   12.047
+  ],
+  "res://assets/models/buildings/palace/low_poly_portuguese_palace_135116.gltf": [
+   -11.53,
+   -17.672,
+   11.433,
+   17.672
+  ],
+  "res://assets/models/buildings/stall/low_poly_market_bbe61c.gltf": [
+   -12.789,
+   -6.103,
+   12.789,
+   6.103
+  ],
+  "res://assets/models/buildings/stall/market_props_224de8.gltf": [
+   -5.854,
+   -1.294,
+   5.901,
+   1.511
+  ],
+  "res://assets/models/buildings/stall/market_stall_6bb15d.gltf": [
+   -2.272,
+   -1.748,
+   2.272,
+   1.742
+  ],
+  "res://assets/models/buildings/stall/medieval_food_stall_7d9b29.gltf": [
+   -2.855,
+   -2.855,
+   2.855,
+   2.855
+  ],
+  "res://assets/models/buildings/stall/medieval_market_stall_asset_4_4_cb20f7.gltf": [
+   -3.481,
+   -3.26,
+   3.481,
+   3.26
+  ],
+  "res://assets/models/buildings/stall/medieval_market_stall_asset_model_1_4_ee541c.gltf": [
+   -2.77,
+   -2.594,
+   2.77,
+   2.594
+  ],
+  "res://assets/models/buildings/stall/medieval_market_stall_assets_3_4_15bcb3.gltf": [
+   -3.125,
+   -2.927,
+   3.125,
+   2.927
+  ],
+  "res://assets/models/buildings/stall/medieval_market_stall_b5d873.gltf": [
+   -1.353,
+   -2.423,
+   1.215,
+   2.439
+  ],
+  "res://assets/models/buildings/stall/side_stalls_fa330c.gltf": [
+   -4.655,
+   -1.284,
+   4.655,
+   0.876
+  ]
+ }
+}

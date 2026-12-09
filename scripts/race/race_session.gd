@@ -7,7 +7,7 @@ extends Node3D
 ##            race's name;
 ## COUNTDOWN  behind the player's car: 3, 2, 1, ¡YA! (cars held on the brakes, the crowd cheers);
 ## RACING     checkpoints in order (the next ones stand as gates over the road and show on the
-##            minimap), laps, places, time, wrong-way warning; R puts the car back on the route;
+##            minimap), laps, places, time; R puts the car back on the route;
 ## FINISHED   past the line: the car slows down by itself, the others' times are worked out;
 ## RESULTS    places, times, prize and record; CONTINUAR (back to free roam) or REPETIR.
 ## RaceEvents creates it, starts it (begin) and frees it when `ended` comes.
@@ -49,7 +49,6 @@ class Runner:
 @export var intro_seconds: float = 3.4
 @export var countdown_seconds: float = 1.0
 @export var results_delay: float = 2.4
-@export var wrong_way_seconds: float = 1.2
 @export_group("Checkpoints")
 @export var gates_ahead: int = 2
 @export var gate_color: Color = Color(0.25, 0.85, 1.0)
@@ -77,7 +76,6 @@ var _gates: Array[Node3D] = []
 var _intro_cam: Camera3D
 var _phase_timer: float = 0.0
 var _count: int = 3
-var _wrong: float = 0.0
 var _order_timer: float = 0.0
 var _result: Dictionary = {}
 var _event_id: String = ""
@@ -287,7 +285,6 @@ func begin() -> void:
 	_update_gates()
 	hud.hide_results()
 	hud.show_race(false)
-	hud.wrong_way(false)
 	var ev := RaceManager.event_of(race_id)
 	hud.show_title(String(ev.get("name", race_id)).to_upper(), RaceManager.describe(race_id))
 	_crowd.cheer(false)
@@ -299,7 +296,6 @@ func begin() -> void:
 func _reset_runners() -> void:
 	clock = 0.0
 	_result = {}
-	_wrong = 0.0
 	for r in runners:
 		var slot := slot_position(r.slot, _start_d, grid, route.half_width_at(_start_d))
 		r.d = route.wrap_d(slot.x)
@@ -382,7 +378,6 @@ func _physics_process(delta: float) -> void:
 						+ clampf(-gap / catch_up_metres, 0.0, 1.0) * catch_up_behind
 			r.driver.drive(delta, r.d)
 	if phase == Phase.RACING:
-		_check_wrong_way(delta)
 		_order_timer -= delta
 		if _order_timer <= 0.0:
 			_order_timer = 0.2
@@ -426,12 +421,6 @@ func _player_checkpoint() -> void:
 		hud.message("VUELTA %d / %d%s" % [lap, laps, "  ·  ¡ÚLTIMA!" if lap == laps else ""], MenuTheme.ACCENT_2, 2.2)
 	else:
 		hud.message("CHECKPOINT  %s" % RaceManager.format_time(clock), gate_color.lightened(0.3), 1.4)
-
-
-func _check_wrong_way(delta: float) -> void:
-	var along := player.linear_velocity.dot(route.direction_at(_me.d))
-	_wrong = _wrong + delta if along < -3.0 else 0.0
-	hud.wrong_way(_wrong > wrong_way_seconds)
 
 
 func _order() -> Array[Runner]:
@@ -519,7 +508,6 @@ func _player_respawn() -> Transform3D:
 func _player_finished() -> void:
 	phase = Phase.FINISHED
 	_phase_timer = results_delay
-	hud.wrong_way(false)
 	var place := _place_of(_me)
 	hud.show_title("¡META!", "%dº lugar  ·  %s" % [place, RaceManager.format_time(_me.finish_time)], MenuTheme.GOOD if place == 1 else MenuTheme.TEXT)
 	hud.cheer_sound()
@@ -569,7 +557,6 @@ func leave() -> void:
 	hud.hide_results()
 	hud.show_race(false)
 	hud.hide_title()
-	hud.wrong_way(false)
 	player.player_controlled = true
 	player.input_locked = false
 	player.respawn_override = Callable()
