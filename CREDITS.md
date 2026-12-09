@@ -25,6 +25,21 @@ Complementos:
   "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding
   from NSF EIA-0196217." Free for research and commercial use. http://mocap.cs.cmu.edu
 
+## Personas del pueblo (Sketchfab, CC BY 4.0)
+Preparadas con tools/people/prep_person.py y build_people.py (estatura real, esqueleto de las animaciones del juego,
+menos triángulos, texturas de 1024 px). Licencia: https://creativecommons.org/licenses/by/4.0/
+- "Eric Rigged 001 - Rigged 3D Business Man" de Renderpeople — https://sketchfab.com/3d-models/eric-rigged-001-rigged-3d-business-man-a46bc9f67aaa415bb4f3241eef900e7f (en el juego: eric)
+- "Nathan Animated 003 - Walking 3D Man" de Renderpeople — https://sketchfab.com/3d-models/nathan-animated-003-walking-3d-man-143a2b1ea5eb4385ae90a73657aca3bc (en el juego: nathan)
+- "Manuel Animated 001 - 3D Dancing Man" de Renderpeople — https://sketchfab.com/3d-models/manuel-animated-001-3d-dancing-man-e65e0fef4e0743868c8d5bff36d61116 (en el juego: manuel)
+- "Human 3D model scanned with iPhone X" de in3D — https://sketchfab.com/3d-models/human-3d-model-scanned-with-iphone-x-73e467dfc8a04914bb314a9410077858 (en el juego: man_polo_shorts)
+- "3D body + head scan done with smartphone" de in3D — https://sketchfab.com/3d-models/3d-body-head-scan-done-with-smartphone-ba278d0f7800428a9f243d1d8b555234 (en el juego: man_tshirt_cargo)
+- "Just man" de vrimen — https://sketchfab.com/3d-models/just-man-e77a26778dc14b3c8f4838fe6a827dc3 (en el juego: man_bald_jacket)
+- "Sophia Animated 003 - Animated 3D Woman" de Renderpeople — https://sketchfab.com/3d-models/sophia-animated-003-animated-3d-woman-dc448c3be0e74f96a55fb475a13433cf (en el juego: sophia)
+- "Carla Rigged 001 - Rigged 3D Business Women" de Renderpeople — https://sketchfab.com/3d-models/carla-rigged-001-rigged-3d-business-women-acf520f450d14dd799f98a6fede3edf5 (en el juego: carla)
+- "Claudia Rigged 002 - 3D Rigged Business Women" de Renderpeople — https://sketchfab.com/3d-models/claudia-rigged-002-3d-rigged-business-women-c659bd0accab47c6bbe390cf822a2b92 (en el juego: claudia)
+- "Ariadna" de Palooka Drake — https://sketchfab.com/3d-models/ariadna-019bb9695162464886824f050792a4e5 (en el juego: ariadna)
+- "Valery tpose blender rigged woman" de xander.dice — https://sketchfab.com/3d-models/valery-tpose-blender-rigged-woman-1cce3c0410634a9497fec3afc1fb8eda (en el juego: valery)
+
 ## Calles
 - Texturas de calle (desgaste de llantas, cebras, ciclovía, banquetas): "[FREE] City Road Layout Mockup" de 99.Miles — CC BY 4.0. https://sketchfab.com/3d-models/3260e3fef3434939bc8df94a0a15ead3
 

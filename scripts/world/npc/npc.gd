@@ -1,6 +1,6 @@
 class_name Npc
 extends Node3D
-## One person in town. A body with clothes (NpcLook), the shared animation library, and a small state
+## One person in town. A scanned body (NpcLook), the shared animation library, and a small state
 ## machine that NpcManager drives:
 ## WALK along a sidewalk (own pace and walk style; some carry things, some are in a hurry), CROSS the street
 ## at a corner, STAND for a while doing something (phone call, arms folded, eating, watering plants, fixing
@@ -42,8 +42,10 @@ var snap_ground: bool = false                # true: the feet follow `ground_y` 
 var ground_y: float = 0.0
 var ray_t: float = 0.0                       # seconds to the next ground ray (NpcManager)
 var anim_acc: float = 0.0                    # animation time not played yet (NpcManager advances far people less often)
-var fade: float = 1.0                        # 0..1 while appearing (a dithered fade-in, see npc_clothes.gdshader)
-var _mat: ShaderMaterial
+var fade: float = 1.0                        # 0..1 while appearing (a dithered fade-in: alpha hash while it lasts)
+var _mats: Array[BaseMaterial3D] = []        # this person's own copies of the body's materials
+var _mat_alpha := PackedFloat32Array()       # their own alpha and transparency, back once the fade is over
+var _mat_mode := PackedInt32Array()
 var _current: String = ""
 var _ragdoll: PhysicalBoneSimulator3D
 var _hitbox: Area3D
@@ -53,11 +55,12 @@ var _skeleton: Skeleton3D
 static var catalog: Dictionary = {}
 
 
-func setup(model: int, lib: AnimationLibrary, seed_value: int) -> void:
+## `person`: which of NpcLook.PEOPLE (wraps around).
+func setup(person: int, lib: AnimationLibrary, seed_value: int) -> void:
 	rng.seed = seed_value
-	var body := NpcLook.make_body(model, rng)
+	var body := NpcLook.make_body(person)
 	body.name = "Body"
-	body.scale = Vector3.ONE * rng.randf_range(0.93, 1.05)
+	body.scale = Vector3.ONE * rng.randf_range(0.97, 1.03)     # the scans already have everyday heights
 	add_child(body)
 	anim = AnimationPlayer.new()
 	anim.name = "Anim"
@@ -70,8 +73,12 @@ func setup(model: int, lib: AnimationLibrary, seed_value: int) -> void:
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		mi.visibility_range_end = 150.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		if _mat == null:
-			_mat = mi.get_surface_override_material(0) as ShaderMaterial
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s) as BaseMaterial3D
+			if m != null:
+				_mats.append(m)
+				_mat_alpha.append(m.albedo_color.a)
+				_mat_mode.append(m.transparency)
 	_skeleton = body.find_children("*", "Skeleton3D", true, false)[0]
 	# the hitbox: notices a car touching the person (it blocks nothing)
 	_hitbox = Area3D.new()
@@ -141,8 +148,12 @@ func play(name: String, blend: float = 0.3, rate: float = 1.0) -> void:
 ## 0 = not there yet, 1 = fully there (appearing fades in instead of popping up).
 func set_fade(f: float) -> void:
 	fade = f
-	if _mat != null:
-		_mat.set_shader_parameter("fade", f)
+	for i in _mats.size():
+		var m := _mats[i]
+		var mode: int = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH if f < 1.0 else _mat_mode[i]
+		if m.transparency != mode:
+			m.transparency = mode as BaseMaterial3D.Transparency
+		m.albedo_color.a = _mat_alpha[i] * f
 
 
 ## Starts walking along `points` from index `i` in direction `d` (+1 or -1).
@@ -328,5 +339,5 @@ func _turn_to(p: Vector3, delta: float) -> void:
 	var d := p - global_position
 	if Vector2(d.x, d.z).length() < 0.05:
 		return
-	var yaw := atan2(d.x, d.z)                                          # the mannequins face +Z
+	var yaw := atan2(d.x, d.z)                                          # the people face +Z
 	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-8.0 * delta))

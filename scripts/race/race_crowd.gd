@@ -47,9 +47,9 @@ func setup(route: RaceRoute, start_d: float, seed_value: int) -> void:
 		var npc := Npc.new()
 		npc.name = "Fan%d" % i
 		add_child(npc)
-		npc.setup(i % 2, lib, seed_value * 31 + i * 7)
+		npc.setup(seed_value + i, lib, seed_value * 31 + i * 7)
 		npc.global_position = p
-		var look := route.position_at(d) - p                     # turned to the road (the mannequins face +Z)
+		var look := route.position_at(d) - p                     # turned to the road (the people face +Z)
 		npc.rotation.y = atan2(look.x, look.z) + _rng.randf_range(-0.5, 0.5)
 		npc.state = Npc.State.STAND
 		_npcs.append(npc)

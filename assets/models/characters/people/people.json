@@ -1,0 +1,112 @@
+{
+ "eric": {
+  "sex": "m",
+  "height": 1.75,
+  "hip": 0.919,
+  "triangles": 20542,
+  "title": "Eric Rigged 001 - Rigged 3D Business Man",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/a46bc9f67aaa415bb4f3241eef900e7f",
+  "license": "CC BY 4.0"
+ },
+ "nathan": {
+  "sex": "m",
+  "height": 1.76,
+  "hip": 0.911,
+  "triangles": 21506,
+  "title": "Nathan Animated 003 - Walking 3D Man",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/143a2b1ea5eb4385ae90a73657aca3bc",
+  "license": "CC BY 4.0"
+ },
+ "manuel": {
+  "sex": "m",
+  "height": 1.72,
+  "hip": 0.869,
+  "triangles": 23406,
+  "title": "Manuel Animated 001 - 3D Dancing Man",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/e65e0fef4e0743868c8d5bff36d61116",
+  "license": "CC BY 4.0"
+ },
+ "man_polo_shorts": {
+  "sex": "m",
+  "height": 1.73,
+  "hip": 0.914,
+  "triangles": 23999,
+  "title": "Human 3D model scanned with iPhone X",
+  "author": "in3D",
+  "url": "https://sketchfab.com/3d-models/73e467dfc8a04914bb314a9410077858",
+  "license": "CC BY 4.0"
+ },
+ "man_tshirt_cargo": {
+  "sex": "m",
+  "height": 1.78,
+  "hip": 0.992,
+  "triangles": 18220,
+  "title": "3D body + head scan done with smartphone",
+  "author": "in3D",
+  "url": "https://sketchfab.com/3d-models/ba278d0f7800428a9f243d1d8b555234",
+  "license": "CC BY 4.0"
+ },
+ "man_bald_jacket": {
+  "sex": "m",
+  "height": 1.68,
+  "hip": 0.918,
+  "triangles": 24000,
+  "title": "Just man",
+  "author": "vrimen",
+  "url": "https://sketchfab.com/3d-models/e77a26778dc14b3c8f4838fe6a827dc3",
+  "license": "CC BY 4.0"
+ },
+ "sophia": {
+  "sex": "f",
+  "height": 1.64,
+  "hip": 0.837,
+  "triangles": 16475,
+  "title": "Sophia Animated 003 - Animated 3D Woman",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/dc448c3be0e74f96a55fb475a13433cf",
+  "license": "CC BY 4.0"
+ },
+ "carla": {
+  "sex": "f",
+  "height": 1.63,
+  "hip": 0.93,
+  "triangles": 19988,
+  "title": "Carla Rigged 001 - Rigged 3D Business Women",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/acf520f450d14dd799f98a6fede3edf5",
+  "license": "CC BY 4.0"
+ },
+ "claudia": {
+  "sex": "f",
+  "height": 1.6,
+  "hip": 0.915,
+  "triangles": 21492,
+  "title": "Claudia Rigged 002 - 3D Rigged Business Women",
+  "author": "Renderpeople",
+  "url": "https://sketchfab.com/3d-models/c659bd0accab47c6bbe390cf822a2b92",
+  "license": "CC BY 4.0"
+ },
+ "ariadna": {
+  "sex": "f",
+  "height": 1.62,
+  "hip": 0.928,
+  "triangles": 23999,
+  "title": "Ariadna",
+  "author": "Palooka Drake",
+  "url": "https://sketchfab.com/3d-models/019bb9695162464886824f050792a4e5",
+  "license": "CC BY 4.0"
+ },
+ "valery": {
+  "sex": "f",
+  "height": 1.66,
+  "hip": 0.883,
+  "triangles": 23999,
+  "title": "Valery tpose blender rigged woman",
+  "author": "xander.dice",
+  "url": "https://sketchfab.com/3d-models/1cce3c0410634a9497fec3afc1fb8eda",
+  "license": "CC BY 4.0"
+ }
+}

@@ -90,7 +90,7 @@ func setup(walkway_data: Array, walkway_ends: Array = []) -> void:
 		var npc := Npc.new()
 		npc.name = "Person%d" % i
 		add_child(npc)
-		npc.setup(i % 2, lib, 1000 + i * 17)
+		npc.setup(i, lib, 1000 + i * 17)
 		npc.anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL   # advanced here, less often when far
 		npc.snap_ground = true
 		npc.knocked_down.connect(_on_knocked_down)
