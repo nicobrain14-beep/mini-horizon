@@ -99,6 +99,10 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 			var e: Array = list[i]
 			var sc := float(e[5])
 			var basis := Basis(Vector3.UP, float(e[4]))
+			if e.size() > 7:                                # leaning with the ground under it (its normal's x and z)
+				var up := Vector3(float(e[6]), 0.0, float(e[7]))
+				up.y = sqrt(maxf(1.0 - up.x * up.x - up.z * up.z, 0.0))
+				basis = Basis(Quaternion(Vector3.UP, up)) * basis
 			var origin := Vector3(float(e[1]), float(e[2]), float(e[3]))
 			mm.set_instance_transform(i, Transform3D(basis.scaled_local(Vector3.ONE * sc), origin))
 			if not model_panes.is_empty() and not is_prop:

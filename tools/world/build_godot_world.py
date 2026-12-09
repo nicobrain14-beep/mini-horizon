@@ -483,9 +483,47 @@ for (mat, cx_, cz_), c in chunks.items():
         inside_ = (u >= -0.02) & (w_ >= -0.02) & (u + w_ <= 1.02) & (PX >= 0) & (PX < NA) & (PZ >= 0) & (PZ < NA)
         y_ = T_[sl, 0, 1:2] + u * (T_[sl, 1, 1:2] - T_[sl, 0, 1:2]) + w_ * (T_[sl, 2, 1:2] - T_[sl, 0, 1:2])
         np.minimum.at(low, (PZ[inside_], PX[inside_]), y_[inside_])
-carve = np.isfinite(low)
-(np.where(carve, np.minimum(HA - CARVE, low - LIFT - CARVE), HA)).astype('<f4').tofile(os.path.join(OUT, 'height_a.bin'))
-log('ground lowered under roads and sidewalks', int(carve.sum()), 'vertices')
+carve = np.isfinite(low); LOW_MESH = low                       # (`low` is used again further down)
+def game_ground():
+    """The heights Godot gets (height_a.bin): the terrain, lowered under every road and sidewalk."""
+    return np.where(carve, np.minimum(HA - CARVE, LOW_MESH - LIFT - CARVE), HA)
+game_ground().astype('<f4').tofile(os.path.join(OUT, 'height_a.bin'))
+log('ground lowered under roads and sidewalks', int(carve.sum()), 'vertices', 'below its road by more than the carve', int((carve & (LOW_MESH - LIFT < HA)).sum()))
+# What really is under a point in the game: the top of a road or sidewalk there, else the lowered ground. Street
+# props stand on it, so a cart on a corner where the sidewalk is cut stands on the ground, not 23 cm in the air.
+TRI_CELL = 4.0
+_tri = [np.array(c['pos'], np.float64)[np.array(c['idx']).reshape(-1, 3)] for (mat, cx_, cz_), c in chunks.items() if mat in ('asphalt', 'sidewalk') and c['idx']]
+TRI = np.concatenate(_tri); del _tri
+_ar = (TRI[:, 1, 0] - TRI[:, 0, 0]) * (TRI[:, 2, 2] - TRI[:, 0, 2]) - (TRI[:, 2, 0] - TRI[:, 0, 0]) * (TRI[:, 1, 2] - TRI[:, 0, 2])
+TRI = TRI[np.abs(_ar) > 1e-6]                                   # not the upright faces of the curbs
+_x0 = np.floor(TRI[:, :, 0].min(1) / TRI_CELL).astype(np.int64); _nx = np.floor(TRI[:, :, 0].max(1) / TRI_CELL).astype(np.int64) - _x0 + 1
+_z0 = np.floor(TRI[:, :, 2].min(1) / TRI_CELL).astype(np.int64); _nz = np.floor(TRI[:, :, 2].max(1) / TRI_CELL).astype(np.int64) - _z0 + 1
+_cnt = _nx * _nz; _ti = np.repeat(np.arange(len(TRI)), _cnt); _k = np.arange(_cnt.sum()) - np.repeat(np.cumsum(_cnt) - _cnt, _cnt)
+def _cell_key(cx_, cz_): return (np.asarray(cx_, np.int64) + 100000) * 200000 + (np.asarray(cz_, np.int64) + 100000)
+_keys = _cell_key(_x0[_ti] + _k % _nx[_ti], _z0[_ti] + _k // _nx[_ti]); _o = np.argsort(_keys, kind='stable')
+TRI_KEYS, TRI_IDX = _keys[_o], _ti[_o]; del _ti, _k, _keys, _o
+def mesh_top(x, z):
+    """The highest road or sidewalk surface right over x, z, or None."""
+    k = _cell_key(math.floor(x / TRI_CELL), math.floor(z / TRI_CELL))
+    lo, hi = np.searchsorted(TRI_KEYS, k), np.searchsorted(TRI_KEYS, k, 'right')
+    if lo == hi: return None
+    T_ = TRI[TRI_IDX[lo:hi]]
+    v0x, v0z = T_[:, 1, 0] - T_[:, 0, 0], T_[:, 1, 2] - T_[:, 0, 2]; v1x, v1z = T_[:, 2, 0] - T_[:, 0, 0], T_[:, 2, 2] - T_[:, 0, 2]
+    v2x, v2z = x - T_[:, 0, 0], z - T_[:, 0, 2]
+    den = v0x * v1z - v1x * v0z
+    u = (v2x * v1z - v1x * v2z) / den; w_ = (v0x * v2z - v2x * v0z) / den
+    inn = (u >= -1e-4) & (w_ >= -1e-4) & (u + w_ <= 1.0001)
+    if not inn.any(): return None
+    return float((T_[inn, 0, 1] + u[inn] * (T_[inn, 1, 1] - T_[inn, 0, 1]) + w_[inn] * (T_[inn, 2, 1] - T_[inn, 0, 1])).max())
+def ground_at(x, z):
+    """The top of what the game has at x, z: a road or sidewalk, else the ground (as lowered beside them)."""
+    m_ = mesh_top(x, z)
+    if m_ is not None: return m_
+    fx = min(max((x - AREA['x0']) / AREA['spacing'], 0.0), NA - 1.0001); fz = min(max((z - AREA['z0']) / AREA['spacing'], 0.0), NA - 1.0001)
+    ix, iz = int(fx), int(fz); tx, tz = fx - ix, fz - iz
+    def g(a, b): return min(HA[a, b] - CARVE, LOW_MESH[a, b] - LIFT - CARVE) if carve[a, b] else HA[a, b]
+    return float((g(iz, ix) * (1 - tx) + g(iz, ix + 1) * tx) * (1 - tz) + (g(iz + 1, ix) * (1 - tx) + g(iz + 1, ix + 1) * tx) * tz)
+log('surfaces for the props', len(TRI), 'triangles')
 fx, fz = D['places'][[p['id'] for p in D['places']].index('festival')]['x'], D['places'][[p['id'] for p in D['places']].index('festival')]['z']
 # spawn: on the road nearest the festival, facing along it
 best = None
@@ -572,8 +610,8 @@ def doorstep(scenes, at_, hw, width, front_, t_c):
     for role, a, off, turn, al in pick_scene(scenes):
         if role not in PROPS: continue
         yaw = front_ if turn == 0 else (heading if turn == 1 else front_ + rng.uniform(0.5, 1.2))
-        x_, z_ = at_(hw + 2.8 - off, a * width + rng.uniform(-0.15, 0.15))
-        prop(role, x_, z_, yaw + (0 if al else rng.uniform(-0.3, 0.3)), 1.0, 0.16, align=al)
+        x_, z_ = at_(hw + min(2.8 - off, SIDEWALK_W - 0.25), a * width + rng.uniform(-0.15, 0.15))
+        prop(role, x_, z_, yaw + (0 if al else rng.uniform(-0.3, 0.3)), 1.0, align=al)
 LONG_ROLES = ('bike', 'moto', 'vendor', 'yard_big', 'busstop', 'dumpster', 'bench', 'table', 'shop')
 PROP_GAP = 0.45                    # metres kept between a new prop and any other (nothing stands inside a lamp post)
 _prop_cells = {}; _prop_seen = [0]
@@ -584,8 +622,63 @@ def prop_clear(x, z, r):
     _prop_seen[0] = len(props)
     ci, cj = int(x // 2), int(z // 2)
     return not any((px_ - x) ** 2 + (pz_ - z) ** 2 < r * r for i in (ci - 1, ci, ci + 1) for j in (cj - 1, cj, cj + 1) for px_, pz_ in _prop_cells.get((i, j), ()))
-def prop(role, x, z, yaw, scale=1.0, lift=0.16, align=False):
-    """A street prop standing on the sidewalk (or the ground) at x, z. Never on the lanes of another road than
+STEP_REJ = collections.Counter()
+PROP_STEP = 0.2                    # metres: a footprint across a step (a curb, a bank) more than half this is moved off it or left out
+PROP_NUDGE = 0.75                  # metres a prop may move to stand wholly on a sidewalk or wholly beside it
+PROP_TILT = 12.0                   # degrees a bigger prop may lean to follow the slope under it (a car on a hillside yard)
+PROP_SMALL = 0.8                   # metres: things this small (a pot, a chair, a drum) stand upright on a slope instead of leaning
+POLE_ROLES = ('lamp', 'lamp_city', 'umbrella', 'sign', 'phone', 'tree', 'tree_plaza', 'planter_tree', 'utility', 'hydrant')
+def settle(x, z, yaw, mn_, mx_, scale, pole):
+    """Where and how a prop stands on what is really there: (x, z, height, ground normal x, normal z) or None.
+    Its footprint is moved (up to PROP_NUDGE) until it is all on a sidewalk or all beside it, then it leans with
+    the plane through its corners; poles (lamps, umbrellas, trees) stand straight on the point under them."""
+    cy_, sy_ = math.cos(yaw), math.sin(yaw)
+    if pole:                                                  # the foot of the post
+        offs = [(0.0, 0.0), (0.2, 0.0), (-0.2, 0.0), (0.0, 0.2), (0.0, -0.2)]
+    else:                                                     # the corners of the footprint
+        offs = [(0.0, 0.0)] + [((u * cy_ + v * sy_) * scale * 0.85, (-u * sy_ + v * cy_) * scale * 0.85) for u, v in ((mn_[0], mn_[2]), (mx_[0], mn_[2]), (mx_[0], mx_[2]), (mn_[0], mx_[2]))]
+    moved = 0.0
+    while True:
+        pts = [(x + a, z + b) for a, b in offs]
+        tops = [mesh_top(*p_) for p_ in pts]
+        on = [t_ is not None for t_ in tops]
+        if all(on) or not any(on): break
+        if moved >= PROP_NUDGE: STEP_REJ['across a curb'] += 1; return None
+        dx = np.mean([p_[0] for p_, o in zip(pts, on) if o]) - np.mean([p_[0] for p_, o in zip(pts, on) if not o])
+        dz = np.mean([p_[1] for p_, o in zip(pts, on) if o]) - np.mean([p_[1] for p_, o in zip(pts, on) if not o])
+        L = math.hypot(dx, dz)
+        if L < 1e-6: STEP_REJ['across a curb'] += 1; return None
+        k = 0.15 / L * (1.0 if 2 * sum(on) >= len(on) else -1.0)
+        x += dx * k; z += dz * k; moved += 0.15
+    ys = np.array([t_ if t_ is not None else ground_at(*p_) for t_, p_ in zip(tops, pts)])
+    if pole or max(mx_[0] - mn_[0], mx_[2] - mn_[2]) * scale <= PROP_SMALL:   # posts and small things stand upright
+        if ys.max() - ys.min() > PROP_STEP: STEP_REJ['uneven'] += 1; return None
+        return x, z, float(ys.min() + 0.25 * (ys.max() - ys.min())), 0.0, 0.0
+    A_ = np.array([[a, b, 1.0] for a, b in offs]); sol = np.linalg.lstsq(A_, ys, rcond=None)[0]
+    if np.abs(ys - A_ @ sol).max() > PROP_STEP * 0.5: STEP_REJ['uneven'] += 1; return None
+    n_ = np.array([-sol[0], 1.0, -sol[1]]); n_ /= np.linalg.norm(n_)
+    tilt = math.degrees(math.acos(min(n_[1], 1.0)))
+    if tilt > PROP_TILT: STEP_REJ['too steep'] += 1; return None
+    if tilt < 0.6: n_ = np.array([0.0, 1.0, 0.0])
+    return x, z, float(sol[2]), float(n_[0]), float(n_[2])
+_big_cells = {}                                                # 2 m cell -> footprints of the big props over it
+def _rect(x, z, yaw, mn_, mx_, scale, shrink=0.1):
+    return (x, z, math.cos(yaw), math.sin(yaw), mn_[0] * scale + shrink, mx_[0] * scale - shrink, mn_[2] * scale + shrink, mx_[2] * scale - shrink)
+def _in_rect(r_, px, pz):
+    dx, dz = px - r_[0], pz - r_[1]; u = dx * r_[2] - dz * r_[3]; v = dx * r_[3] + dz * r_[2]
+    return r_[4] < u < r_[5] and r_[6] < v < r_[7]
+def _rect_cells(r_):
+    ext = max(abs(r_[4]), abs(r_[5]), abs(r_[6]), abs(r_[7])) + 0.2
+    return [(i, j) for i in range(int((r_[0] - ext) // 2), int((r_[0] + ext) // 2) + 1) for j in range(int((r_[1] - ext) // 2), int((r_[1] + ext) // 2) + 1)]
+def inside_big(px, pz):
+    """Inside the footprint of a big prop already put (a cart, a table, a car)."""
+    return any(_in_rect(r_, px, pz) for r_ in _big_cells.get((int(px // 2), int(pz // 2)), ()))
+def covers_props(r_):
+    """A footprint with a prop already standing inside it."""
+    prop_clear(r_[0], r_[1], 0.0)                              # (brings the cells up to date)
+    return any(_in_rect(r_, px_, pz_) for c_ in _rect_cells(r_) for px_, pz_ in _prop_cells.get(c_, ()))
+def prop(role, x, z, yaw, scale=1.0, lift=0.0, align=False):
+    """A street prop standing on what is at x, z (a sidewalk, a road or the ground), `lift` metres over it. Never on the lanes of another road than
     the street it belongs to (CUR_ROAD), e.g. where a street runs into the highway at a shallow angle. With
     align=True the model's long side lies along `yaw` (a bike against a wall, a cart along the curb). Returns
     the model index, or None when nothing was put."""
@@ -593,13 +686,27 @@ def prop(role, x, z, yaw, scale=1.0, lift=0.16, align=False):
     mi = PROPS[role][rng.integers(len(PROPS[role]))]
     mn_, mx_ = MODELS[mi][2], MODELS[mi][3]
     if align and (mx_[0] - mn_[0]) > (mx_[2] - mn_[2]): yaw += math.pi / 2
+    st_ = settle(x, z, yaw, mn_, mx_, scale, role in POLE_ROLES)
+    if st_ is None: return None
+    x, z, y, nx_, nz_ = st_
     half = 2.5 if role == 'car' else max(mx_[0] - mn_[0], mx_[2] - mn_[2]) * scale * 0.5 if role in LONG_ROLES else 0.0
     spots = [(x + math.sin(yaw) * k, z + math.cos(yaw) * k) for k in ((-half, 0.0, half) if half else (0.0,))]
     if any(on_other_road(*p_) for p_ in spots): return None
     if role in ('car', 'works', 'barrier', 'vendor', 'busstop', 'dumpster') and any(on_race_route(*p_) for p_ in spots): return None
     gap = PROP_GAP * (0.55 if role == 'clutter' else 1.0)
-    if not all(prop_clear(*p_, gap) for p_ in spots): return None
-    props.append([mi, round(float(x), 2), round(float(terrain_h(x, z)) + LIFT + lift, 2), round(float(z), 2), round(float(yaw), 3), round(float(scale), 3)])
+    chk = list(spots)
+    if role not in POLE_ROLES and max(mx_[0] - mn_[0], mx_[2] - mn_[2]) * scale > PROP_SMALL:   # a big one: its corners too
+        cy_, sy_ = math.cos(yaw), math.sin(yaw)
+        chk += [(x + (u * cy_ + v * sy_) * scale * 0.85, z + (-u * sy_ + v * cy_) * scale * 0.85) for u, v in ((mn_[0], mn_[2]), (mx_[0], mn_[2]), (mx_[0], mx_[2]), (mn_[0], mx_[2]))]
+    if not all(prop_clear(*p_, gap) for p_ in chk) or any(inside_big(*p_) for p_ in chk): return None
+    big = role not in POLE_ROLES and max(mx_[0] - mn_[0], mx_[2] - mn_[2]) * scale > PROP_SMALL
+    if big:
+        r_ = _rect(x, z, yaw, mn_, mx_, scale)
+        if covers_props(r_): return None
+        for c_ in _rect_cells(r_): _big_cells.setdefault(c_, []).append(r_)
+    e_ = [mi, round(float(x), 2), round(float(y + lift), 2), round(float(z), 2), round(float(yaw), 3), round(float(scale), 3)]
+    if nx_ or nz_: e_ += [round(nx_, 3), round(nz_, 3)]       # leaning with the ground: its normal's x and z
+    props.append(e_)
     return mi
 LIB = json.load(open(os.path.join(LIB_DIR, 'library.json')))
 POOL = {}                                                      # kind -> model indices
@@ -849,7 +956,7 @@ for ri, r in enumerate(R['roads']):
                 i = min(int(np.searchsorted(along, s)), len(P) - 1)
                 if ok[i] and jd[i] > hw + 10:
                     o = hw + 1.7
-                    prop('planter_tree', P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o, rng.uniform(0, 6.283), rng.uniform(0.55, 0.7), 0.16)
+                    prop('planter_tree', P[i][0] + nrm[i][0] * side * o, P[i][2] + nrm[i][1] * side * o, rng.uniform(0, 6.283), rng.uniform(0.55, 0.7))
                 s += rng.uniform(22, 34)
         # road works now and then: cones, barriers and drums closing the outer lane for a stretch
         works = 'works' if 'works' in PROPS else 'barrier'           # cones and drums, or concrete barriers
@@ -1103,7 +1210,7 @@ for ni, (x, z) in enumerate(NODES):
             lx, lz = x + bx * (dist - 1.1), z + bz * (dist - 1.1)
             if on_other_road(lx, lz) or taken(lx, lz): continue
             a = math.atan2(lz - z, lx - x)
-            props.append([TLIGHT, round(lx, 2), round(float(terrain_h(lx, lz)) + LIFT + 0.16, 2), round(lz, 2), round(a + math.pi, 3), PROP_SCALE[TLIGHT]])
+            props.append([TLIGHT, round(lx, 2), round(ground_at(lx, lz), 2), round(lz, 2), round(a + math.pi, 3), PROP_SCALE[TLIGHT]])
             take_cell(lx, lz, 1); n_lights += 1
     if not scenes: continue
     for ox, oz, bx, bz, dist, a1 in corners:
@@ -1114,11 +1221,11 @@ for ni, (x, z) in enumerate(NODES):
         put = []
         for role, px, pz, turn in spots:
             yaw = face if turn == 0 else (math.atan2(rx, rz) if turn == 1 else face + rng.uniform(-1.2, 1.2))
-            if prop(role, px, pz, yaw, 1.0, 0.16, align=(turn == 1)) is not None: put.append((px, pz))
+            if prop(role, px, pz, yaw, 1.0, align=(turn == 1)) is not None: put.append((px, pz))
         for px, pz in put: take_cell(px, pz, 1)
         if 'sign' in PROPS and not signal and rng.random() < 0.5:  # an ALTO sign at the curb of the smaller street
             sx, sz = x + bx * (dist - 1.6), z + bz * (dist - 1.6)
-            if not on_other_road(sx, sz) and not taken(sx, sz): prop('sign', sx, sz, math.atan2(a1[1], a1[2]), 1.0, 0.16)
+            if not on_other_road(sx, sz) and not taken(sx, sz): prop('sign', sx, sz, math.atan2(a1[1], a1[2]), 1.0)
         n_corner += len(put) > 0; CSTAT['with a scene' if put else 'nothing fit'] += 1
 log('traffic lights', n_lights)
 log('town corners with a scene', n_corner, dict(CSTAT))
@@ -1176,16 +1283,18 @@ for gz in np.arange(AREA['z0'] + 3, AREA['z0'] + AREA['size'] - 3, YARD_STEP):
         put = []
         for role, px, pz in spots:
             yaw = ang + rng.choice([0.0, math.pi / 2, math.pi, -math.pi / 2]) + rng.uniform(-0.15, 0.15)
-            if prop(role, px, pz, yaw, 1.0, 0.02) is not None: put.append((role, px, pz))
+            if prop(role, px, pz, yaw, 1.0) is not None: put.append((role, px, pz))
         for role, px, pz in put: take_cell(px, pz, 2 if role in ('car', 'tinaco', 'yard_big', 'table') else 1)
         n_yard += len(put) > 0
 log('yard scenes', n_yard)
 log('life in the towns: buildings', len(buildings) - n_b, 'props', len(props) - n_p)
+log('props left out where they cannot stand', dict(STEP_REJ))
 # ---------------------------------------------------------------- the countryside: farms and houses along the roads
 # Every few hundred metres along the roads and dirt tracks outside the towns, now and then a ranch: a house (or the
 # hacienda) back from the road, a second building beside it, a pickup or two and some clutter by the door. More of
 # them by the fields, fewer up in the woods. On a hillside the house stands on a terrace cut into the slope.
 n_b0, n_p0 = len(buildings), len(props)
+HA_BEFORE_RANCH = HA.copy()                                      # the terraces change the ground under what is already there
 from scipy.ndimage import distance_transform_edt
 ROAD_D = (distance_transform_edt(~carve) * AREA['spacing']).astype(np.float32)   # metres to the nearest road mesh
 PAD = np.zeros((NA, NA), bool)
@@ -1257,8 +1366,20 @@ for r in R['roads']:
         else:
             s += 25.0
 log('ranches along the country roads', n_farms, 'buildings', len(buildings) - n_b0, 'props', len(props) - n_p0)
+# what stood on ground that a terrace then levelled goes down (or up) with it; things on roads and sidewalks stay
+_dHA = HA - HA_BEFORE_RANCH; n_moved = 0
+def _ground_change(x, z):
+    fx = min(max((x - AREA['x0']) / AREA['spacing'], 0.0), NA - 1.0001); fz = min(max((z - AREA['z0']) / AREA['spacing'], 0.0), NA - 1.0001)
+    ix, iz = int(fx), int(fz); tx, tz = fx - ix, fz - iz
+    return float((_dHA[iz, ix] * (1 - tx) + _dHA[iz, ix + 1] * tx) * (1 - tz) + (_dHA[iz + 1, ix] * (1 - tx) + _dHA[iz + 1, ix + 1] * tx) * tz)
+for lst, n0 in ((props, n_p0), (buildings, n_b0)):
+    for e in lst[:n0]:
+        dy = _ground_change(e[1], e[3])
+        if abs(dy) > 0.01 and (lst is buildings or mesh_top(e[1], e[3]) is None):
+            e[2] = round(e[2] + dy, 2); n_moved += 1
+log('moved with the ranch terraces', n_moved)
 # the terraces into the heightmap and the yards painted as packed earth
-(HA - CARVE * carve).astype('<f4').tofile(os.path.join(OUT, 'height_a.bin'))
+game_ground().astype('<f4').tofile(os.path.join(OUT, 'height_a.bin'))
 ctrl[PAD] = (np.uint32(TID['dry']) << 27) | (np.uint32(TID['dry']) << 22)
 ctrl.astype('<u4').tofile(os.path.join(OUT, 'control_a.bin'))
 log('ranch terraces', int(PAD.sum() * AREA['spacing'] ** 2), 'm2')
@@ -1343,14 +1464,20 @@ mag = np.array(mag) if mag else np.zeros((0, 2))
 rec = [np.column_stack([species[keep], VX[keep], VZ[keep]])]
 if len(mag): rec.append(np.column_stack([np.full(len(mag), VID['maguey']), mag[:, 0], mag[:, 1]]))
 rec = np.vstack(rec).astype(np.float64)
-ys = terrain_h(rec[:, 1], rec[:, 2]) - 0.08
+GG = game_ground()                                                   # the ground as the game has it (lowered beside roads)
+def game_h(x, z):
+    fx = np.clip((np.asarray(x, np.float64) - AREA['x0']) / AREA['spacing'], 0, NA - 1.0001)
+    fz = np.clip((np.asarray(z, np.float64) - AREA['z0']) / AREA['spacing'], 0, NA - 1.0001)
+    ix, iz = fx.astype(int), fz.astype(int); tx, tz = fx - ix, fz - iz
+    return (GG[iz, ix] * (1 - tx) + GG[iz, ix + 1] * tx) * (1 - tz) + (GG[iz + 1, ix] * (1 - tx) + GG[iz + 1, ix + 1] * tx) * tz
+ys = game_h(rec[:, 1], rec[:, 2]) - 0.08
 yaw = vrng.uniform(0, 2 * math.pi, len(rec))
 big = np.isin(rec[:, 0], [VID[n] for n in ('pine', 'spruce', 'broadleaf', 'palm_coco', 'palm_fan') if n in VID])
 scl = np.where(big, vrng.uniform(0.72, 1.3, len(rec)), vrng.uniform(0.8, 1.2, len(rec)))
 veg = np.column_stack([rec[:, 0], rec[:, 1], ys, rec[:, 2], yaw, scl]).astype('<f4')
 if STREET_TREES:
     st = np.array([(VID[n], x, z, sc_) for n, x, z, sc_ in STREET_TREES if n in VID], np.float64)
-    st_y = terrain_h(st[:, 1], st[:, 2]) + LIFT + 0.1                     # on the sidewalk
+    st_y = np.array([ground_at(x_, z_) for x_, z_ in st[:, 1:3]]) - 0.05     # on the sidewalk (or the ground where it is cut)
     veg = np.vstack([veg, np.column_stack([st[:, 0], st[:, 1], st_y, st[:, 2], vrng.uniform(0, 2 * math.pi, len(st)), st[:, 3]]).astype('<f4')])
     log('street trees', len(st))
 veg = veg[np.lexsort((veg[:, 1], veg[:, 3]))]                           # rows of the area together: Godot reads it chunk by chunk
