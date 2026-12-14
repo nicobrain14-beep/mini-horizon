@@ -46,7 +46,8 @@ menos triángulos, texturas de 1024 px). Licencia: https://creativecommons.org/l
 
 ## Mobiliario urbano
 - Props de calle de Poly Haven (CC0): faroles, hidrantes, botes de basura, bancas, jardineras, macetas, cajas de servicio, árboles (jacaranda, island tree, tree small), arbustos, carro tapado, cajas y bolsas. https://polyhaven.com
-- Postes de luz, postes de electricidad y semáforos: "City Kit (Roads)" de Kenney — CC0. https://kenney.nl
+- Postes de luz y postes de electricidad: "City Kit (Roads)" de Kenney — CC0. https://kenney.nl
+- Semáforos: "Traffic Light / semaforo" de NEB-ART y "Stoplight from Chile - Decayed" de Felipe Carvajal Brown (Sketchfab, CC BY 4.0; listados abajo). Cambios: escala real, texturas reducidas, una luz encendida (verde o roja) y las otras apagadas.
 
 <!-- buildings -->
 ## Edificios y carros estacionados (Sketchfab, CC BY 4.0)
@@ -93,6 +94,7 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Murphy '92 - Low poly model" por DanielZhabotinsky — https://sketchfab.com/3d-models/bae7fbb58bc04de1ab2d62cd056a4652
 - "Baroque church facade" por EduBar95 — https://sketchfab.com/3d-models/8ad6d3cad8a742c9bf6d251f5b8e8c3d
 - "High Rise Office Building" por fdgasd7 — https://sketchfab.com/3d-models/3db1659ca3984bdbb18d9d3838095bea
+- "Stoplight from Chile - Decayed" por Felipe Carvajal Brown — https://sketchfab.com/3d-models/5d41d46d0c3849e89de812f67c7de39f
 - "Wheelbarrow Construction Cart" por Gerhald — https://sketchfab.com/3d-models/c24b9d6259ea46018a55dd4190a40ed7
 - "Crown Court (Old City Hall) in Lublin old town" por HANGAR28 — https://sketchfab.com/3d-models/276d968cea0142a797ad0e9d11dd93b8
 - "A Rest House for Family while Traveling" por hericube — https://sketchfab.com/3d-models/b4c3e5dd73084bceb1ed1125e26f7f74
@@ -169,6 +171,7 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 - "Old Dumpster Low Poly" por Michele.Passerino — https://sketchfab.com/3d-models/f77c43a407244009ba49d16540a03515
 - "Game Ready Mid Poly Building" por mireubay1 — https://sketchfab.com/3d-models/dc4f6a49d8a7462b9349936b8dc7256e
 - "Rusty Wheelbarrow" por MrM0lten — https://sketchfab.com/3d-models/2be2971dbfa742c292bfff11451d5bb8
+- "Traffic Light / semaforo" por NEB-ART — https://sketchfab.com/3d-models/1e120134a77944929519d8f96a5f3998
 - "Outdoor umbrella" por ngdkh — https://sketchfab.com/3d-models/258d0f6f96274a06b806e6f0ca399a8c
 - "construction building model" por nslabs — https://sketchfab.com/3d-models/3313ce6ac16e4d86ac3b155adb98490b
 - "New York Hot Dog Cart" por outlier_spa — https://sketchfab.com/3d-models/d363905ab6db442789acf06e031e2b21

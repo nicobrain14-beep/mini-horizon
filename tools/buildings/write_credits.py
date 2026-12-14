@@ -7,7 +7,11 @@ lib += [m for m in json.load(open(os.path.join(ROOT, 'assets/models/props/librar
 lines = ['<!-- buildings -->', '## Edificios y carros estacionados (Sketchfab, CC BY 4.0)', '',
          'Modelos 3D con licencia Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).',
          'Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vueltas a guardar para Godot.', '']
+seen = set()                                                   # one line per source (a model can come in versions)
 for m in sorted(lib, key=lambda m: (m['author'].lower(), m['title'].lower())):
+    if m['url'] in seen:
+        continue
+    seen.add(m['url'])
     lines.append('- "%s" por %s — %s' % (m['title'].strip(), m['author'], m['url']))
 lines.append('<!-- /buildings -->')
 path = os.path.join(ROOT, 'CREDITS.md'); s = open(path).read()
@@ -18,4 +22,4 @@ if '<!-- buildings -->' in s:
 else:
     s = s.rstrip('\n') + '\n\n' + block + '\n'
 open(path, 'w').write(s)
-print('credits', len(lib))
+print('credits', len(seen))

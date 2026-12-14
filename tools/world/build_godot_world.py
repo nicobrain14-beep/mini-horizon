@@ -544,7 +544,8 @@ SPAWN = dict(x=round(float(P[i][0]), 2), y=round(float(terrain_h(P[i][0], P[i][2
 #   Ciudad Alta: townhouses and modern blocks on avenues and calles, townhouses, houses and barrio houses on
 #   the side streets, big blocks by the highway. San Lucero: colonial houses with tile roofs, a palace or two
 #   and the church near the plaza, barrio houses further out. Small towns: barrio houses, houses, some
-#   colonial ones and a church. Street lights, power poles and traffic lights (Kenney, CC0) line the streets.
+#   colonial ones and a church. Street lights and power poles (Kenney, CC0) line the streets; the traffic lights
+#   are real models (Sketchfab, CC BY 4.0, props library), turned to the cars that drive up to them.
 import struct, glob, re, zlib
 WATER_F = C['water'].astype(np.float32)
 KENNEY = os.path.join(ROOT, 'assets', 'models', 'kenney')
@@ -566,16 +567,17 @@ def models_of(kit, pattern):
         mn, mx = glb_bounds(f); MODELS.append(['res://assets/models/kenney/%s/%s' % (kit, os.path.basename(f)), kit, mn, mx]); out.append(len(MODELS) - 1)
     return out
 LIGHT = models_of('roads', 'light-curved.glb')[0]; POLE = models_of('roads', 'electricity-pole.glb')[0]
-TLIGHT = models_of('roads', 'traffic-light.glb')[0]
-PROP_SCALE = {LIGHT: 10.0, POLE: 15.0, TLIGHT: 11.0}
+PROP_SCALE = {LIGHT: 10.0, POLE: 15.0}
 # street props (Poly Haven, CC0; assets/models/props/library.json): role -> model indices
 PROPS = {}
 MODEL_EXTRA = {}                                               # model index -> collide / radius / view / shadow
+PROP_ID = {}                                                   # library id -> model index
 _pl = os.path.join(ROOT, 'assets', 'models', 'props', 'library.json')
 if os.path.exists(_pl):
     for e in json.load(open(_pl))['models']:
         mn, mx = glb_bounds(os.path.join(ROOT, e['path'][len('res://'):]))
         MODELS.append([e['path'], 'prop_' + e['role'], mn, mx]); PROPS.setdefault(e['role'], []).append(len(MODELS) - 1)
+        PROP_ID[e['id']] = len(MODELS) - 1
         if 'collide' in e:                                     # how the game treats it (scripts/world/town_models.gd)
             MODEL_EXTRA[len(MODELS) - 1] = {k: e[k] for k in ('collide', 'radius', 'view', 'shadow') if k in e}
 # ---------------------------------------------------------------- life in the towns (doorsteps, corners, yards)
@@ -1126,6 +1128,7 @@ YARD_SHARE = 0.75                  # share of the yard spots with a scene (times
 YARD_NEAR = 9.0                    # a yard is at most this far from a house
 SIGNAL_TOWN = 0.5                  # town mask above which a crossing of four or more streets may get traffic lights
 SIGNAL_SHARE = 0.35                # share of those crossings with traffic lights
+SIGNAL_ARM = 0.4                   # share of them with a curved arm over the street (the others: a pole at the corner)
 CORNER_SCENES = [                  # (weight, [(role, across, back from the corner, turn)]); turn 0 faces the crossing
     (4, [('bench', 0.0, 0.3, 0), ('bin', 1.4, 0.3, 0), ('planter', -1.5, 0.4, 0)]),
     (3, [('vendor', 0.0, 0.9, 1), ('umbrella', 2.2, 1.0, 0), ('chair', 1.7, 2.3, 2), ('chair', 2.8, 2.1, 2)]),
@@ -1208,11 +1211,23 @@ for ni, (x, z) in enumerate(NODES):
         corners.append((ox, oz, bx, bz, dist, a1))
     if signal and len(corners) >= 2:
         far = max(((c1, c2) for i, c1 in enumerate(corners) for c2 in corners[i + 1:]), key=lambda cc: math.hypot(cc[0][0] - cc[1][0], cc[0][1] - cc[1][1]))
+        # one kind per crossing, and one colour: the two corners face the cars of the same street, both ways
+        trng = np.random.default_rng(1000003 + ni)               # its own dice: the main sequence (houses, yards...) stays
+        arm = trng.random() < SIGNAL_ARM
+        tl = PROP_ID.get('traffic_light_%s_%s' % ('arm' if arm else 'pole', 'green' if trng.random() < 0.5 else 'red'))
         for ox, oz, bx, bz, dist, a1 in far:
             lx, lz = x + bx * (dist - 1.1), z + bz * (dist - 1.1)
-            if on_other_road(lx, lz) or taken(lx, lz): continue
-            a = math.atan2(lz - z, lx - x)
-            props.append([TLIGHT, round(lx, 2), round(ground_at(lx, lz), 2), round(lz, 2), round(a + math.pi, 3), PROP_SCALE[TLIGHT]])
+            if tl is None or on_other_road(lx, lz) or taken(lx, lz): continue
+            # which cars it is for: the corner is past the crossing on their right (a pole, as usual) or on their
+            # left (the arm then reaches over the street they drive into). The lamps face +Z, the arm +X.
+            side = -1.0 if arm else 1.0
+            best = None
+            for _, ux, uz, _hw in arms:                    # u: along the arm, away from the crossing
+                rx_, rz_ = uz, -ux                         # the right of a driver coming in (driving along -u)
+                wx, wz = -ux + side * rx_, -uz + side * rz_
+                score = (bx * wx + bz * wz) / math.hypot(wx, wz)
+                if best is None or score > best[0]: best = (score, ux, uz)
+            props.append([tl, round(lx, 2), round(ground_at(lx, lz), 2), round(lz, 2), round(math.atan2(best[1], best[2]), 3), 1.0])
             take_cell(lx, lz, 1); n_lights += 1
     if not scenes: continue
     for ox, oz, bx, bz, dist, a1 in corners:

@@ -1734,6 +1734,82 @@
    "collide": "box",
    "view": 160,
    "shadow": true
+  },
+  {
+   "id": "traffic_light_pole_green",
+   "role": "traffic_light",
+   "path": "res://assets/models/props/traffic_light/traffic_light_pole_green.gltf",
+   "size": [
+    0.47,
+    4.301,
+    0.573
+   ],
+   "tris": 12227,
+   "title": "Traffic Light / semaforo",
+   "author": "NEB-ART",
+   "url": "https://sketchfab.com/3d-models/1e120134a77944929519d8f96a5f3998",
+   "license": "CC BY 4.0",
+   "collide": "post",
+   "radius": 0.13,
+   "view": 320,
+   "shadow": true
+  },
+  {
+   "id": "traffic_light_pole_red",
+   "role": "traffic_light",
+   "path": "res://assets/models/props/traffic_light/traffic_light_pole_red.gltf",
+   "size": [
+    0.47,
+    4.301,
+    0.573
+   ],
+   "tris": 12227,
+   "title": "Traffic Light / semaforo",
+   "author": "NEB-ART",
+   "url": "https://sketchfab.com/3d-models/1e120134a77944929519d8f96a5f3998",
+   "license": "CC BY 4.0",
+   "collide": "post",
+   "radius": 0.13,
+   "view": 320,
+   "shadow": true
+  },
+  {
+   "id": "traffic_light_arm_green",
+   "role": "traffic_light",
+   "path": "res://assets/models/props/traffic_light/traffic_light_arm_green.gltf",
+   "size": [
+    2.543,
+    5.673,
+    1.974
+   ],
+   "tris": 6076,
+   "title": "Stoplight from Chile - Decayed",
+   "author": "Felipe Carvajal Brown",
+   "url": "https://sketchfab.com/3d-models/5d41d46d0c3849e89de812f67c7de39f",
+   "license": "CC BY 4.0",
+   "collide": "post",
+   "radius": 0.09,
+   "view": 320,
+   "shadow": true
+  },
+  {
+   "id": "traffic_light_arm_red",
+   "role": "traffic_light",
+   "path": "res://assets/models/props/traffic_light/traffic_light_arm_red.gltf",
+   "size": [
+    2.543,
+    5.673,
+    1.974
+   ],
+   "tris": 6076,
+   "title": "Stoplight from Chile - Decayed",
+   "author": "Felipe Carvajal Brown",
+   "url": "https://sketchfab.com/3d-models/5d41d46d0c3849e89de812f67c7de39f",
+   "license": "CC BY 4.0",
+   "collide": "post",
+   "radius": 0.09,
+   "view": 320,
+   "shadow": true
   }
  ],
  "note": "Street props from Poly Haven (CC0) and parked cars from Sketchfab (CC BY 4.0, generic designs, credited in CREDITS.md), prepared with Blender: real scale, base at the origin, front along +Z, fewer triangles. New roles carry collide (none/box/post), radius, view (metres) and shadow, read by scripts/world/town_models.gd."
