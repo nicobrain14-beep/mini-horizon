@@ -8,6 +8,7 @@ extends RigidBody3D
 signal gear_changed(gear: int)
 signal landed(impact: float)          ## all wheels back on the ground after a jump; impact 0..1
 signal car_reset                      ## teleported (R or flipped): cameras should cut, not glide
+signal crashed(impact: float)         ## hit something hard: m/s of sideways-or-forward speed lost in one step
 
 enum Drivetrain { RWD, AWD, FWD }
 
@@ -96,6 +97,10 @@ enum Drivetrain { RWD, AWD, FWD }
 ## Off: the car is driven by code (a RivalDriver) through set_ai_input instead of the keyboard.
 @export var player_controlled: bool = true
 
+## A hit counts as a crash (signal crashed) when the car loses this much flat speed (m/s) in one physics
+## step: hard braking loses about 0.1 m/s a step, a wall at 50 km/h several m/s.
+@export var crash_speed_loss: float = 1.6
+
 ## Holds the car on the brakes and ignores the pedals (race countdown, after the finish line).
 var input_locked: bool = false
 ## Where R (or the automatic reset after a flip) puts the car: a Callable that returns a Transform3D.
@@ -125,9 +130,11 @@ var _beta: float = 0.0                    # body slip angle (rad, absolute)
 var _ai: Vector4 = Vector4.ZERO           # code driving: throttle, brake, steer (+ left), handbrake (> 0.5)
 var _handbrake_was: bool = false
 var _handbrake_pulled: bool = false       # the handbrake went on this physics step
+var _flat_velocity: Vector3 = Vector3.ZERO  # last step's velocity without the vertical part (crash check)
 
 
 func _ready() -> void:
+	add_to_group(&"cars")
 	if torque_curve == null:
 		torque_curve = Curve.new()
 		torque_curve.add_point(Vector2(0.0, 0.55))
@@ -248,6 +255,11 @@ func _physics_process(delta: float) -> void:
 	var fwd: Vector3 = -basis_now.z
 	var up: Vector3 = basis_now.y
 	speed = linear_velocity.dot(fwd)
+	var flat := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
+	var lost := _flat_velocity.length() - flat.length()
+	if lost > crash_speed_loss and (_flat_velocity - flat).length() > crash_speed_loss:
+		crashed.emit(lost)
+	_flat_velocity = flat
 	_update_gearbox(delta)
 	_update_drift(delta, up)
 
@@ -526,6 +538,7 @@ func place(t: Transform3D) -> void:
 	global_transform = t
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
+	_flat_velocity = Vector3.ZERO
 	_flipped_time = 0.0
 	_steer = 0.0
 	drifting = false
@@ -536,3 +549,13 @@ func place(t: Transform3D) -> void:
 
 func speed_kmh() -> float:
 	return absf(speed) * 3.6
+
+
+## How far the body slides sideways (degrees between where it points and where it goes).
+func slip_angle_deg() -> float:
+	return rad_to_deg(_beta)
+
+
+## Seconds with no wheel on the ground (0 on the ground).
+func air_time() -> float:
+	return _air_time

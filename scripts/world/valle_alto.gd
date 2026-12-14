@@ -373,10 +373,29 @@ func _spawn_player() -> void:
 	traffic.people_path = NodePath("../People")
 	traffic.world_info = info
 	add_child(traffic)
-	var rewards := DriveRewards.new()                    # credits for driving and drifting
+	var feed := GameFeed.new()                           # notifications: discoveries, levels, challenges
+	feed.name = "Feed"
+	add_child(feed)
+	var rewards := DriveRewards.new()                    # credits for every kilometre
 	rewards.name = "DriveRewards"
 	rewards.car_path = NodePath("../Car")
 	add_child(rewards)
+	rewards.rewarded.connect(func(text: String) -> void: feed.post("RECORRIDO", text, MenuTheme.ACCENT_2))
+	var skills := SkillChain.new()                       # drifts, near misses, jumps, speed -> Fama
+	skills.name = "Skills"
+	skills.car_path = NodePath("../Car")
+	add_child(skills)
+	var skill_hud := SkillHud.new()
+	skill_hud.name = "SkillHud"
+	skill_hud.chain_path = NodePath("../Skills")
+	add_child(skill_hud)
+	var discovery := EventDiscovery.new()                # "Nuevo evento descubierto"
+	discovery.name = "Discovery"
+	discovery.car_path = NodePath("../Car")
+	add_child(discovery)
+	discovery.discovered.connect(func(e: Dictionary) -> void:
+		var type: Dictionary = MapData.TYPES.get(e.get("type", ""), MapData.TYPES["asfalto"])
+		feed.post("NUEVO EVENTO DESCUBIERTO  ·  +%d FAMA" % discovery.fame_per_event, String(e["name"]), type["color"]))
 	var races := RaceEvents.new()                        # race starts: rivals, crowd, card, the race itself
 	races.name = "Races"
 	races.car_path = NodePath("../Car")

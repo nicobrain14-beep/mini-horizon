@@ -1,13 +1,16 @@
 extends Node
 ## The player's progress, saved to user://save.json: credits, free spins, cars owned, the car in
-## use, skins bought and the skin of each car, secret-car progress and settings. Other systems
-## change it through these functions and listen to the signals.
+## use, skins bought and the skin of each car, Fama (experience and level), events discovered,
+## challenge records, missions done, secret-car progress and settings. Other systems change it through
+## these functions and listen to the signals.
 
 signal credits_changed(credits: int)
 signal spins_changed(spins: int)
 signal cars_changed
 signal selected_car_changed(car_id: String)
 signal skins_changed
+signal fame_changed(level: int, xp: int, need: int)
+signal level_up(level: int, spins: int)       ## a new Fama level (and the free spins it gave)
 
 const SAVE_PATH: String = "user://save.json"
 const VERSION: int = 1
@@ -15,6 +18,12 @@ const VERSION: int = 1
 @export var starting_credits: int = 6000
 @export var starting_spins: int = 3
 @export var starter_car: String = "hayate_sedan"
+@export_group("Fama")
+## Fama needed to go from level 1 to 2; each level after needs level_step more, up to level_max_need.
+@export var level_base: int = 3000
+@export var level_step: int = 750
+@export var level_max_need: int = 15000
+@export var spins_per_level: int = 1
 
 var data: Dictionary = {}
 
@@ -71,6 +80,10 @@ func _fresh() -> Dictionary:
 		"equipped": {},
 		"secrets": {},
 		"races": {},
+		"fame": {"level": 1, "xp": 0, "total": 0},
+		"discovered": [],
+		"challenges": {},
+		"missions": {},
 		"stats": {"spins_done": 0, "km": 0.0},
 		"settings": {"quality": 1, "fullscreen": false, "show_fps": false},
 	}
@@ -182,6 +195,82 @@ func race_record(race_id: String) -> Dictionary:
 
 func set_race_record(race_id: String, record: Dictionary) -> void:
 	(data["races"] as Dictionary)[race_id] = record
+	save_game()
+
+
+# ---------------------------------------------------------------- Fama, discoveries, challenges, missions
+func fame_level() -> int:
+	return int((data["fame"] as Dictionary).get("level", 1))
+
+
+## Fama earned inside the current level.
+func fame_xp() -> int:
+	return int((data["fame"] as Dictionary).get("xp", 0))
+
+
+## Fama needed to go from `level` to the next one.
+func level_need(level: int) -> int:
+	return mini(level_base + level_step * (level - 1), level_max_need)
+
+
+## Adds Fama; every level reached gives free spins. Returns how many levels were gained.
+func add_fame(points: int) -> int:
+	if points <= 0:
+		return 0
+	var f: Dictionary = data["fame"]
+	var level := fame_level()
+	var xp := fame_xp() + points
+	var gained := 0
+	while xp >= level_need(level):
+		xp -= level_need(level)
+		level += 1
+		gained += 1
+	f["level"] = level
+	f["xp"] = xp
+	f["total"] = int(f.get("total", 0)) + points
+	if gained > 0:
+		data["spins"] = spins() + gained * spins_per_level
+	save_game()
+	fame_changed.emit(level, xp, level_need(level))
+	if gained > 0:
+		spins_changed.emit(spins())
+		level_up.emit(level, gained * spins_per_level)
+	return gained
+
+
+func is_discovered(event_id: String) -> bool:
+	return event_id in (data["discovered"] as Array)
+
+
+## Marks an event as found; false if it already was.
+func discover(event_id: String) -> bool:
+	if is_discovered(event_id):
+		return false
+	(data["discovered"] as Array).append(event_id)
+	save_game()
+	return true
+
+
+## A challenge's record: {"best": value, "stars": 0..3, "runs": count}; empty if never done.
+func challenge_record(challenge_id: String) -> Dictionary:
+	return (data["challenges"] as Dictionary).get(challenge_id, {})
+
+
+func set_challenge_record(challenge_id: String, record: Dictionary) -> void:
+	(data["challenges"] as Dictionary)[challenge_id] = record
+	save_game()
+
+
+func mission_done(mission_id: String) -> bool:
+	return bool((data["missions"] as Dictionary).get(mission_id, {}).get("done", false))
+
+
+func mission_record(mission_id: String) -> Dictionary:
+	return (data["missions"] as Dictionary).get(mission_id, {})
+
+
+func set_mission_record(mission_id: String, record: Dictionary) -> void:
+	(data["missions"] as Dictionary)[mission_id] = record
 	save_game()
 
 
