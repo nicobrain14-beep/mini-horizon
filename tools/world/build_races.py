@@ -45,6 +45,25 @@ RACES = [
          waypoints=[{'road': 'carretera_lago', 'near': [-440, 110]}, {'road': 'ribera_sur_1', 'near': [-1016, 106]},
                     {'road': 'san_lucero_lago_1', 'near': [-1216, 560]}, {'road': 'san_lucero_lago_1', 'near': [-1100, 915]},
                     {'road': 'volcan', 'near': [-800, 826]}, {'road': 'autopista_valle', 'near': [-500, 450]}]),
+    # up from the lake shore to the Mirador de la Sierra by the hairpins of the Ribera Sur (53 m -> 205 m)
+    dict(id='sprint_sierra', event='sprint_sierra', laps=1, surface='asphalt', rivals=5, checkpoint_every=230.0,
+         desc='De la orilla del lago al Mirador de la Sierra: curvas cerradas de subida, sin respiro.',
+         waypoints=[{'road': 'ribera_sur', 'near': [-2500, 640]}, {'road': 'ribera_sur', 't': 1.0}]),
+    dict(id='bajada_mirador', event='bajada_mirador', laps=1, surface='asphalt', rivals=5, checkpoint_every=230.0,
+         desc='El mismo camino de bajada: del mirador al lago, frenando tarde en cada horquilla.',
+         waypoints=[{'road': 'ribera_sur', 't': 0.985}, {'road': 'ribera_sur', 'near': [-2440, 712]}]),
+    dict(id='brecha_rio', event='brecha_rio', laps=1, surface='dirt', rivals=5, checkpoint_every=200.0,
+         desc='Por la brecha que sigue al río entre los sembradíos, con tierra suelta en cada vuelta del cauce.',
+         waypoints=[{'road': 'rio', 't': 0.06}, {'road': 'rio', 't': 0.66}]),
+    dict(id='magueyes', event='magueyes', laps=1, surface='dirt', rivals=5, checkpoint_every=180.0,
+         desc='Tierra entre los campos de agave, de la ladera del lago al llano.',
+         waypoints=[{'road': 'brecha0', 't': 0.08}, {'road': 'brecha0', 't': 0.97}]),
+    # one rival only, very fast: opens after three asphalt wins (RaceManager)
+    dict(id='leyenda', event='leyenda', laps=1, surface='asphalt', rivals=1, checkpoint_every=300.0, legend=True,
+         unlock=dict(surface='asphalt', wins=3),
+         desc='La Leyenda te reta: del llano al Mirador de la Sierra y de bajada hasta la orilla del lago. Nadie le ha ganado.',
+         waypoints=[{'road': 'ribera_sur_1', 'near': [-620, 20]}, {'road': 'ribera_sur_1', 't': 0.0},
+                    {'road': 'ribera_sur', 'near': [-2440, 712]}]),
 ]
 
 
@@ -169,6 +188,9 @@ def main():
                     start=[round(float(v), 2) for v in start], heading=round(heading, 4),
                     pts=[[round(float(p[0]), 2), round(float(p[1]), 2), round(float(p[2]), 2)] for p in res],
                     hw=[round(float(w), 2) for w in rw])
+        for k in ('legend', 'unlock'):
+            if k in spec:
+                race[k] = spec[k]
         ev = dict(events.get(spec['event'], {})) if spec['event'] else dict(spec['new_event'], id=spec['id'])
         ev.update({k: spec[k] for k in ('name', 'desc') if k in spec})
         ev.update(pos=race['start'], length=round(race_len * spec['laps']), laps=spec['laps'], route=None)

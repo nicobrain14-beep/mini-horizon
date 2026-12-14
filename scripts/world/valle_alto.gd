@@ -396,11 +396,42 @@ func _spawn_player() -> void:
 	discovery.discovered.connect(func(e: Dictionary) -> void:
 		var type: Dictionary = MapData.TYPES.get(e.get("type", ""), MapData.TYPES["asfalto"])
 		feed.post("NUEVO EVENTO DESCUBIERTO  ·  +%d FAMA" % discovery.fame_per_event, String(e["name"]), type["color"]))
+	var challenges := ChallengeEvents.new()              # radars, zones, jumps, boards, barns, viewpoints
+	challenges.name = "Challenges"
+	challenges.car_path = NodePath("../Car")
+	challenges.skills_path = NodePath("../Skills")
+	add_child(challenges)
+	challenges.announce.connect(func(text: String, sub: String, color: Color, stars: int) -> void:
+		feed.banner(text, sub, color, 2.6, stars))
+	challenges.note.connect(feed.post)
+	var missions := MissionEvents.new()                  # the story: Mariana, Lupe, Don Chema
+	missions.name = "Missions"
+	missions.car_path = NodePath("../Car")
+	add_child(missions)
+	missions.announce.connect(func(text: String, sub: String, color: Color, stars: int) -> void:
+		feed.banner(text, sub, color, 3.0, stars))
+	missions.note.connect(feed.post)
+	var secrets := SecretHunts.new()                     # the three secret cars
+	secrets.name = "Secrets"
+	secrets.car_path = NodePath("../Car")
+	add_child(secrets)
+	secrets.announce.connect(func(text: String, sub: String, color: Color, stars: int) -> void:
+		feed.banner(text, sub, color, 3.5, stars))
+	secrets.note.connect(feed.post)
 	var races := RaceEvents.new()                        # race starts: rivals, crowd, card, the race itself
 	races.name = "Races"
 	races.car_path = NodePath("../Car")
 	races.camera_path = NodePath("../CarCamera")
 	add_child(races)
+	RaceManager.race_unlocked.connect(func(id: String) -> void:
+		var ev := RaceManager.event_of(id)
+		feed.banner("¡NUEVA CARRERA!", String(ev.get("name", id)), MapData.TYPES.get(ev.get("type", "asfalto"), MapData.TYPES["asfalto"])["color"], 3.0))
+	var busy := func(on: bool) -> void:                  # during a mission: no race cards, zones or hunts
+		races.paused = on
+		challenges.paused = on
+		secrets.paused = on
+	missions.mission_started.connect(func(_id: String) -> void: busy.call(true))
+	missions.mission_ended.connect(func(_id: String) -> void: busy.call(false))
 	var pause := PauseMenu.new()                         # Esc: continue, reset car, main menu
 	pause.name = "PauseMenu"
 	pause.car_path = NodePath("../Car")

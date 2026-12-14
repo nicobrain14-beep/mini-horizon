@@ -39,10 +39,18 @@ func _ready() -> void:
 		close())
 	_race_buttons.append(_add(col, "REINICIAR CARRERA", func() -> void:
 		close()
-		RaceManager.restart_requested.emit()))
+		var act := _activity()
+		if RaceManager.is_racing() or act == null:
+			RaceManager.restart_requested.emit()
+		else:
+			act.call(&"restart_activity")))
 	_race_buttons.append(_add(col, "SALIR DE LA CARRERA", func() -> void:
 		close()
-		RaceManager.quit_requested.emit()))
+		var act := _activity()
+		if RaceManager.is_racing() or act == null:
+			RaceManager.quit_requested.emit()
+		else:
+			act.call(&"quit_activity")))
 	_add(col, "MENÚ PRINCIPAL", func() -> void:
 		SaveManager.save_game()
 		if RaceManager.is_racing():
@@ -50,6 +58,12 @@ func _ready() -> void:
 			MapData.clear_race_route()
 		get_tree().paused = false
 		get_tree().change_scene_to_file(menu_scene))
+
+
+## A mission (or another activity) running now: it joins the group "activity" and has activity_name(),
+## restart_activity() and quit_activity().
+func _activity() -> Node:
+	return get_tree().get_first_node_in_group(&"activity")
 
 
 func _add(col: VBoxContainer, text: String, cb: Callable, accent: bool = false) -> Button:
@@ -73,8 +87,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open() -> void:
+	var act := _activity()
+	var what := "CARRERA" if RaceManager.is_racing() or act == null else String(act.call(&"activity_name"))
 	for b in _race_buttons:
-		b.visible = RaceManager.is_racing()
+		b.visible = RaceManager.is_racing() or act != null
+	_race_buttons[0].text = "REINICIAR " + what
+	_race_buttons[1].text = "SALIR DE LA " + what
 	_root.visible = true
 	get_tree().paused = true
 	_first.grab_focus()

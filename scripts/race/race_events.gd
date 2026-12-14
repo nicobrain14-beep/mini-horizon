@@ -23,6 +23,9 @@ extends Node3D
 @export var grid_side: float = 2.4               ## metres from the middle of the road to each car
 @export var join_behind_grid: float = 10.0       ## the circle: this far behind the last row
 
+## Set by others (a story mission) to keep the race cards closed for a while.
+var paused: bool = false
+
 var _car: CarController
 var _camera: Camera3D
 var _hud: RaceHud
@@ -60,7 +63,11 @@ func _ready() -> void:
 		if _session and RaceManager.is_racing():
 			_session.leave())
 	for id: String in RaceManager.races:
-		_build_marker(id)
+		if not RaceManager.is_locked(id):
+			_build_marker(id)
+	RaceManager.race_unlocked.connect(func(id: String) -> void:
+		if not _markers.has(id):
+			_build_marker(id))
 
 
 func _grid() -> Vector3:
@@ -90,7 +97,7 @@ func _build_marker(id: String) -> void:
 func _process(delta: float) -> void:
 	if _car == null:
 		return
-	if RaceManager.is_racing():
+	if RaceManager.is_racing() or paused:
 		if _card.is_open():
 			_card.close()
 		return

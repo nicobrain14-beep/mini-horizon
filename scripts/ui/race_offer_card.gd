@@ -3,6 +3,8 @@ extends CanvasLayer
 ## The card that slides in on the right when the player stops in a race's start circle: what the race is
 ## (type, name, sprint or circuit and its length, rivals, difficulty), the prize, the player's record and
 ## car, and ACEPTAR (Enter / A) or RECHAZAR (Retroceso / B).
+## Missions use the same card with their own text (open with an `info` dictionary: kicker, color, title, desc,
+## rows [[key, value], ...], accept, decline).
 
 signal accepted(race_id: String)
 signal declined(race_id: String)
@@ -10,6 +12,7 @@ signal declined(race_id: String)
 @export var width: float = 560.0
 
 var race_id: String = ""
+var _info: Dictionary = {}
 var _panel: PanelContainer
 var _tw: Tween
 var _shown: bool = false
@@ -38,11 +41,12 @@ func is_open() -> bool:
 	return _shown
 
 
-func open(id: String) -> void:
+func open(id: String, info: Dictionary = {}) -> void:
 	if _shown and id == race_id:
 		return
 	close(true)
 	race_id = id
+	_info = info
 	_shown = true
 	_build()
 	_panel.offset_left = 40.0
@@ -82,11 +86,7 @@ func _process(_delta: float) -> void:
 		declined.emit(race_id)
 
 
-func _build() -> void:
-	var r := RaceManager.race(race_id)
-	var ev := RaceManager.event_of(race_id)
-	var type_info: Dictionary = MapData.TYPES.get(ev.get("type", "asfalto"), MapData.TYPES["asfalto"])
-	var color: Color = type_info["color"]
+func _frame(color: Color) -> VBoxContainer:
 	_panel = PanelContainer.new()
 	_panel.theme = MenuTheme.theme()
 	_panel.add_theme_stylebox_override("panel", MenuTheme.box(Color(0.045, 0.05, 0.07, 0.93), 8, 0.0, color, 0, 6, 0, 0))
@@ -101,6 +101,53 @@ func _build() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	_panel.add_child(col)
+	return col
+
+
+func _buttons(col: VBoxContainer, accept_text: String, decline_text: String) -> void:
+	col.add_child(MenuTheme.spacer(false, true))
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 14)
+	col.add_child(buttons)
+	var ok := MenuTheme.button("%s  [Enter]" % accept_text, 28, true)
+	ok.focus_mode = Control.FOCUS_NONE
+	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ok.pressed.connect(func() -> void: accepted.emit(race_id))
+	buttons.add_child(ok)
+	var no := MenuTheme.button("%s  [Retroceso]" % decline_text, 28)
+	no.focus_mode = Control.FOCUS_NONE
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	no.pressed.connect(func() -> void: declined.emit(race_id))
+	buttons.add_child(no)
+
+
+## A card with the caller's own text (missions).
+func _build_info() -> void:
+	var color: Color = _info.get("color", MenuTheme.ACCENT_2)
+	var col := _frame(color)
+	col.add_child(MenuTheme.label(String(_info.get("kicker", "")).to_upper(), 22, MenuTheme.FONT_BOLD, color.lightened(0.25)))
+	var name := MenuTheme.title(String(_info.get("title", "")).to_upper(), 54)
+	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name.custom_minimum_size = Vector2(width - 40.0, 0)
+	col.add_child(name)
+	var desc := MenuTheme.label(String(_info.get("desc", "")), 22, MenuTheme.FONT_BODY, MenuTheme.TEXT_DIM)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.custom_minimum_size = Vector2(width - 40.0, 0)
+	col.add_child(desc)
+	for row: Array in _info.get("rows", []):
+		col.add_child(_row(String(row[0]), String(row[1]), row[2] if row.size() > 2 else MenuTheme.TEXT))
+	_buttons(col, String(_info.get("accept", "ACEPTAR")), String(_info.get("decline", "RECHAZAR")))
+
+
+func _build() -> void:
+	if not _info.is_empty():
+		_build_info()
+		return
+	var r := RaceManager.race(race_id)
+	var ev := RaceManager.event_of(race_id)
+	var type_info: Dictionary = MapData.TYPES.get(ev.get("type", "asfalto"), MapData.TYPES["asfalto"])
+	var color: Color = type_info["color"]
+	var col := _frame(color)
 	var tag := MenuTheme.label(String(type_info["name"]).to_upper(), 22, MenuTheme.FONT_BOLD, color.lightened(0.25))
 	col.add_child(tag)
 	var name := MenuTheme.title(String(ev.get("name", race_id)).to_upper(), 54)
@@ -127,20 +174,7 @@ func _build() -> void:
 	if not car.is_empty():
 		var st := CarCatalog.stats(car)
 		col.add_child(_row("Tu carro", "%s  ·  %s %d" % [CarCatalog.display_name(car), st["class"], int(st["rating"])]))
-	col.add_child(MenuTheme.spacer(false, true))
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 14)
-	col.add_child(buttons)
-	var ok := MenuTheme.button("ACEPTAR  [Enter]", 28, true)
-	ok.focus_mode = Control.FOCUS_NONE
-	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ok.pressed.connect(func() -> void: accepted.emit(race_id))
-	buttons.add_child(ok)
-	var no := MenuTheme.button("RECHAZAR  [Retroceso]", 28)
-	no.focus_mode = Control.FOCUS_NONE
-	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	no.pressed.connect(func() -> void: declined.emit(race_id))
-	buttons.add_child(no)
+	_buttons(col, "ACEPTAR", "RECHAZAR")
 
 
 func _row(key: String, value: String, value_color: Color = MenuTheme.TEXT) -> HBoxContainer:

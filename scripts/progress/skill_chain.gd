@@ -69,6 +69,11 @@ func _ready() -> void:
 	_car.car_reset.connect(func() -> void: _cancel_live())
 
 
+## Drift points for one step: more for a wider angle and more speed (drift zones count them the same way).
+static func drift_points(angle_deg: float, kmh: float, delta: float, per_second: float) -> float:
+	return per_second * delta * clampf(angle_deg / 30.0, 0.5, 1.6) * clampf(kmh / 80.0, 0.5, 1.5)
+
+
 func multiplier() -> int:
 	return clampi(chain_skills, 1, max_multiplier)
 
@@ -120,7 +125,7 @@ func _drift(delta: float, kmh: float) -> void:
 		return
 	_drift_t += delta
 	if on_ground:
-		_drift_pts += drift_points_per_second * delta * clampf(angle / 30.0, 0.5, 1.6) * clampf(kmh / 80.0, 0.5, 1.5)
+		_drift_pts += drift_points(angle, kmh, delta, drift_points_per_second)
 
 
 func _air(_delta: float) -> void:

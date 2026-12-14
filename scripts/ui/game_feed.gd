@@ -14,6 +14,7 @@ extends CanvasLayer
 var _cards: VBoxContainer
 var _big: Label
 var _sub: Label
+var _stars: StarRow
 var _banner_box: VBoxContainer
 var _banner_tw: Tween
 var _chime: AudioStreamPlayer
@@ -50,6 +51,9 @@ func _ready() -> void:
 	_sub = RaceHud._outline(MenuTheme.label("", 34, MenuTheme.FONT_BOLD), 6)
 	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner_box.add_child(_sub)
+	_stars = StarRow.new(3, 0, 44.0)
+	_stars.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_banner_box.add_child(_stars)
 	_chime = AudioStreamPlayer.new()
 	_chime.stream = MenuSounds._tone([659.25, 783.99, 987.77, 1318.5], 0.9, 0.4)
 	_chime.volume_db = chime_volume_db
@@ -81,11 +85,13 @@ func post(kicker: String, text: String, color: Color = MenuTheme.ACCENT_2) -> vo
 	tw.tween_callback(panel.queue_free)
 
 
-## A big title in the middle of the screen with a chime.
-func banner(text: String, sub: String = "", color: Color = MenuTheme.ACCENT_2, seconds: float = 2.6) -> void:
+## A big title in the middle of the screen with a chime (and the stars earned, 0-3, when stars >= 0).
+func banner(text: String, sub: String = "", color: Color = MenuTheme.ACCENT_2, seconds: float = 2.6, stars: int = -1) -> void:
 	_big.text = text
 	_big.add_theme_color_override("font_color", color)
 	_sub.text = sub
+	_stars.visible = stars >= 0
+	_stars.filled = maxi(stars, 0)
 	if _banner_tw:
 		_banner_tw.kill()
 	_banner_box.modulate.a = 1.0

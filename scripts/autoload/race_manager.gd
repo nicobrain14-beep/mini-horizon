@@ -10,6 +10,7 @@ signal race_started(race_id: String)
 signal race_ended(race_id: String)
 signal restart_requested                     ## pause menu: start the same race again
 signal quit_requested                        ## pause menu: leave the race
+signal race_unlocked(race_id: String)        ## a race that waited for wins (La Leyenda) is open now
 
 const RACES_PATH: String = MapData.WORLD_DIR + "races.json"
 const SURFACE_NAMES: Dictionary = {"asphalt": "Asfalto", "dirt": "Tierra"}
@@ -62,6 +63,41 @@ func _update_map_events() -> void:
 		existing["race"] = id
 		if int(SaveManager.race_record(id).get("wins", 0)) > 0:
 			existing["status"] = "completed"
+	refresh_unlocks()
+
+
+## Races that open after some wins (data "unlock": {surface, wins}): locked until then.
+func is_locked(id: String) -> bool:
+	var u: Dictionary = races.get(id, {}).get("unlock", {})
+	if u.is_empty():
+		return false
+	return wins_on(String(u.get("surface", "asphalt")), id) < int(u.get("wins", 1))
+
+
+## How many races on this surface the player has won (each race counts once).
+func wins_on(surface: String, except: String = "") -> int:
+	var n := 0
+	for id: String in races:
+		if id != except and String(races[id].get("surface", "asphalt")) == surface \
+				and int(SaveManager.race_record(id).get("wins", 0)) > 0:
+			n += 1
+	return n
+
+
+func refresh_unlocks() -> void:
+	for id: String in races:
+		if not races[id].has("unlock"):
+			continue
+		var ev := event_of(id)
+		var u: Dictionary = races[id]["unlock"]
+		if is_locked(id):
+			ev["status"] = "locked"
+			ev["requires"] = "Gana %d carreras de %s (llevas %d)" % [int(u.get("wins", 1)),
+					String(SURFACE_NAMES.get(u.get("surface", "asphalt"), "asfalto")).to_lower(), wins_on(String(u.get("surface", "asphalt")), id)]
+		elif ev.get("status", "") == "locked":
+			ev["status"] = "available"
+			ev.erase("requires")
+			race_unlocked.emit(id)
 
 
 func is_racing() -> bool:
@@ -151,6 +187,7 @@ func submit_result(id: String, time: float, place: int) -> Dictionary:
 		if not ev.is_empty():
 			ev["status"] = "completed"
 	SaveManager.set_race_record(id, rec)
+	refresh_unlocks()
 	SaveManager.add_credits(int(out["credits"]))
 	if int(out["spins"]) > 0:
 		SaveManager.add_spins(int(out["spins"]))

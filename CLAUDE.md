@@ -130,7 +130,7 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 4. [ ] Zona urbana: pueblo con piezas modulares, farolas, occlusion culling.
 5. [ ] Sistema de eventos: varias carreras en el mapa, minimapa, HUD (velocímetro, marcha, tiempo), menú de pausa.
 6. [ ] Ampliar: streaming por secciones, más mapa, ciclo día/noche, sonido de motor por capas, más carros.
-7. [ ] Avanzado: rivales IA (seguir la línea de carrera) — hecho, tráfico simple — hecho, garage/colores — hecho, fantasma de mejor vuelta.
+7. [ ] Avanzado: rivales IA (seguir la línea de carrera) — hecho, tráfico simple — hecho, garage/colores — hecho, fantasma de mejor vuelta — hecho.
 
 ## Estructura de carpetas
 - `scripts/` — código GDScript (subcarpetas: `vehicle/`, `race/`, `world/`, `ui/`, `autoload/`)
@@ -261,6 +261,14 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 - 69 carros (serie "Low poly model" de DanielZhabotinsky, CC BY, nombres propios): `tools/cars/cars.json` → `tools/cars/build_cars.py` (descarga, `prep_car.py` con bpy, texturas compartidas en `assets/models/cars/shared/`) → `assets/data/cars.json`. Fotos de tarjetas: `tools/cars/render_thumbs.gd`. Física desde la ficha: `CarTuning`.
 - Giros: Común 50 %, Raro 28 %, Épico 14 %, Legendario 6.5 %, Mítico 1.5 % (`CarGacha`); 1,500 CR o giro gratis; repetido regresa la mitad. Secretos fuera de los giros.
 - Secretos (etapa D): Ocelote de Obsidiana (borde del cráter del volcán, quieto 10 s), Fantasma del Kiosco (3 vueltas derrapando al kiosco de San Lucero sin chocar), Relámpago en Reversa (1 km de reversa sin chocar ni parar).
+- D — Hecho (pedido "agrega las misiones y haz el juego más vivo"):
+  - Fama y combos (`scripts/progress/`, `SkillHud`, `GameFeed`): cadena de habilidades estilo Horizon (derrape, casi choque con el tráfico, salto, a fondo > 170 km/h, letreros); multiplicador hasta ×10, se cobra tras 3 s sin habilidad (Fama + 10 % en CR) y se pierde con un choque (`CarController.crashed`). Niveles de Fama (`SaveManager.add_fame`, 3,000 + 750 por nivel) dan 1 giro gratis. Eventos descubiertos a 170 m (+100 Fama, "Nuevo evento descubierto").
+  - Retos del mapa (`tools/world/build_challenges.py` → `assets/world/challenges.json`, `scripts/challenges/`): 5 radares en las rectas más largas, 3 zonas de velocidad, 4 zonas de derrape, la Escalera al Cielo (subida al volcán, 3,480 m), 3 rampas de salto en terracerías rectas, 20 letreros de bonus, 3 graneros con un carro clásico adentro (se va al garage) y 4 miradores; 3 estrellas por reto, cada estrella nueva paga Fama y CR. Se arman al acercarse (650 m) y se quitan lejos. Sin aceptar: se manejan y cuentan (menos durante carreras y misiones). Texturas Poly Haven `weathered_plank_siding` y `rusty_corrugated_iron`.
+  - Misiones de historia (`tools/world/build_missions.py` → `assets/world/missions.json`, `scripts/missions/`): El Primer Día (Mariana, junto al festival: 100 km/h, frenar en el círculo, derrapar, regresar), El Mecánico (Lupe: 3 piezas por el valle), Entrega Urgente (paquete frágil de San Lucero a Ciudad Alta contra reloj), Taxi de Ciudad Alta (3 pasajeros, cada golpe baja la propina), Llega a Tiempo (de Tlacotal a la boda en la iglesia de San Lucero). Una abre la siguiente; los tiempos salen de la distancia real por carretera. Tarjeta ACEPTAR/RECHAZAR (`RaceOfferCard` con texto propio), diálogos como subtítulos (`MissionHud`), ruta GPS al objetivo, falla con REINTENTAR/SALIR, el menú de pausa reinicia o sale (grupo `activity`). Los eventos que estaban fuera del área se movieron a lugares dentro.
+  - Secretos (`SecretHunts`): los 3 de arriba, con avisos de progreso en el kiosco y en reversa.
+  - Fantasma (`RaceGhost`): se graba tu carro en cada carrera; el mejor tiempo se guarda en `user://ghosts/<carrera>.ghost` y en la siguiente corre un carro transparente con ese recorrido.
+  - Carreras nuevas (`build_races.py`): Sprint de la Sierra y Bajada del Mirador (Ribera Sur, del lago al mirador), Brecha del Río y Ruta de los Magueyes (tierra), Carrera de Leyenda (un solo rival muy rápido, "La Leyenda"; se abre al ganar 3 carreras de asfalto: `RaceManager.is_locked`/`race_unlocked`).
+  - Pruebas locales: `tools/_skill_test.gd`, `_chal_test.gd` (ONLY=tipos), `_mission_test.gd`, `_race_test.gd` (RACE=id, LOCK=1).
 - Skins universales (`CarSkins`): se compran una vez, sirven en todos los carros; libreas en el shader de pintura por espacio del carro (franjas, dos tonos, línea, degradado, carbono, flamas, camuflaje, cuadros) y acabados (metálico, brillante, mate, satinado, perlado, cromo).
 
 ## Misiones y carreras (100 ideas)
@@ -268,7 +276,7 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 ### Sistemas necesarios (construirlos en este orden)
 1. Checkpoints + cronómetro + inicio/fin (sirve para casi todas las carreras).
 2. Radar de velocidad, zona de velocidad, zona de derrape, salto largo (retos de puntuación).
-3. Fantasma de mejor vuelta y guardado de récords.
+3. Fantasma de mejor vuelta y guardado de récords. — Hecho (1, 2 y 3; también 4, 5 y 6 en parte: retos y misiones de historia).
 4. Eventos repartidos en el mapa (marcador, entrar y empezar) + condiciones (hora del día, clima).
 5. Rivales IA siguiendo la línea de carrera.
 6. Misiones con historia (objetivos, diálogos simples, entregas, pasajeros).

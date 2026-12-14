@@ -1,0 +1,481 @@
+{
+ "area": [
+  -2600.0,
+  -1200.0,
+  4000.0
+ ],
+ "missions": [
+  {
+   "id": "primer_dia",
+   "giver": "Mariana",
+   "start": {
+    "pos": [
+     -331.2,
+     85.3,
+     179.04
+    ],
+    "yaw": 2.8697,
+    "road": "carretera_lago",
+    "hw": 5.0
+   },
+   "intro": [
+    "¡Bienvenido al Festival Horizonte! Soy Mariana, la organizadora.",
+    "Antes de soltarte en el valle, enséñame cómo manejas."
+   ],
+   "steps": [
+    {
+     "type": "speed",
+     "kmh": 100,
+     "text": "Acelera hasta 100 km/h",
+     "line": "Primero lo fácil: pisa a fondo hasta los cien."
+    },
+    {
+     "type": "stop",
+     "at": {
+      "pos": [
+       -494.51,
+       97.0,
+       -241.43
+      ],
+      "yaw": -2.972,
+      "road": "carretera_lago",
+      "hw": 5.0
+     },
+     "radius": 7.0,
+     "text": "Frena y detente dentro del círculo",
+     "line": "¡Eso! Ahora frena a tiempo y párate en el círculo."
+    },
+    {
+     "type": "drift",
+     "points": 300,
+     "text": "Derrapa: frena, gira y acelera",
+     "line": "Ahora lo divertido: frena, gira y acelera para derrapar."
+    },
+    {
+     "type": "stop",
+     "at": {
+      "pos": [
+       -350.9,
+       80.57,
+       264.76
+      ],
+      "yaw": 2.9604,
+      "road": "carretera_lago",
+      "hw": 5.0
+     },
+     "radius": 10.0,
+     "text": "Regresa al festival",
+     "line": "¡Así se hace! Regrésate al festival, te están esperando."
+    }
+   ],
+   "outro": "Ya eres parte del festival. Lupe, la mecánica, quiere conocerte.",
+   "credits": 5000,
+   "fame": 1500,
+   "after": "",
+   "event_data": {
+    "id": "primer_dia",
+    "type": "historia",
+    "name": "El Primer Día",
+    "pos": [
+     -331.2,
+     85.3,
+     179.04
+    ],
+    "idea": 51,
+    "desc": "Tutorial de manejo: acelera, frena para girar y aprende a derrapar.",
+    "difficulty": 1,
+    "reward": 5000,
+    "giver": "Mariana",
+    "letter": "M",
+    "status": "available"
+   }
+  },
+  {
+   "id": "mecanico",
+   "giver": "Lupe",
+   "start": {
+    "pos": [
+     371.14,
+     71.9,
+     -1077.48
+    ],
+    "yaw": 2.4198,
+    "road": "valle_norte",
+    "hw": 5.0
+   },
+   "intro": [
+    "¿Tú eres el nuevo del festival? Yo soy Lupe.",
+    "Me faltan tres piezas para dejar este taller como nuevo. ¿Me echas la mano?"
+   ],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      {
+       "pos": [
+        -649.27,
+        113.86,
+        19.24
+       ],
+       "yaw": 2.1885,
+       "road": "ribera_sur_1",
+       "hw": 5.0,
+       "name": "Carburador"
+      },
+      {
+       "pos": [
+        1191.03,
+        19.49,
+        -40.97
+       ],
+       "yaw": 0.7854,
+       "road": "rio",
+       "hw": 3.8,
+       "name": "Juego de llantas"
+      },
+      {
+       "pos": [
+        -729.94,
+        113.15,
+        -926.8
+       ],
+       "yaw": 3.0085,
+       "road": "ribera_norte_1",
+       "hw": 5.0,
+       "name": "Radiador"
+      }
+     ],
+     "radius": 7.0,
+     "text": "Recoge las piezas de Lupe",
+     "line": "Las dejaron tiradas por el valle. Te las marco en el mapa."
+    },
+    {
+     "type": "stop",
+     "at": {
+      "pos": [
+       371.14,
+       71.9,
+       -1077.48
+      ],
+      "yaw": 2.4198,
+      "road": "valle_norte",
+      "hw": 5.0
+     },
+     "radius": 9.0,
+     "text": "Lleva las piezas al taller",
+     "line": "¡Ya las tienes todas! Tráemelas al taller."
+    }
+   ],
+   "outro": "¡Quedó de lujo! Don Chema anda buscando a alguien de confianza en San Lucero.",
+   "credits": 8000,
+   "fame": 2000,
+   "after": "primer_dia",
+   "event_data": {
+    "id": "mecanico",
+    "type": "historia",
+    "name": "El Mecánico",
+    "pos": [
+     371.14,
+     71.9,
+     -1077.48
+    ],
+    "idea": 54,
+    "desc": "Lupe necesita tres piezas para su taller. Búscalas por el valle.",
+    "difficulty": 1,
+    "reward": 8000,
+    "giver": "Lupe",
+    "letter": "L",
+    "status": "locked",
+    "requires": "Completa «El Primer Día»"
+   }
+  },
+  {
+   "id": "entrega_urgente",
+   "giver": "Don Chema",
+   "start": {
+    "pos": [
+     -1625.17,
+     69.9,
+     1673.58
+    ],
+    "yaw": -1.4646,
+    "road": "san_lucero_18",
+    "hw": 4.0
+   },
+   "intro": [
+    "Joven, necesito que este paquete llegue hoy a Ciudad Alta.",
+    "Es de cristal fino. Si se rompe, no hay pago."
+   ],
+   "steps": [
+    {
+     "type": "deliver",
+     "at": {
+      "pos": [
+       810.58,
+       43.22,
+       531.03
+      ],
+      "yaw": 0.7925,
+      "road": "ciudad_41",
+      "hw": 4.0
+     },
+     "radius": 9.0,
+     "time": 415,
+     "cargo": "Paquete",
+     "fragile": true,
+     "text": "Lleva el paquete a Santa Clara, Ciudad Alta",
+     "line": "Con cuidado en los baches, ¿eh? Y que no se te haga tarde."
+    }
+   ],
+   "outro": "Llegó entero. Oye, ¿no quieres sacar unos pesos de taxista en Ciudad Alta?",
+   "credits": 12000,
+   "fame": 2500,
+   "after": "mecanico",
+   "event_data": {
+    "id": "entrega_urgente",
+    "type": "historia",
+    "name": "Entrega Urgente",
+    "pos": [
+     -1625.17,
+     69.9,
+     1673.58
+    ],
+    "idea": 52,
+    "goal": "Lleva el paquete de San Lucero a Ciudad Alta sin dañarlo",
+    "desc": "Lleva el paquete de San Lucero a Ciudad Alta sin dañarlo",
+    "difficulty": 2,
+    "reward": 12000,
+    "giver": "Don Chema",
+    "letter": "C",
+    "status": "locked",
+    "requires": "Completa «El Mecánico»"
+   }
+  },
+  {
+   "id": "taxi",
+   "giver": "Don Chema",
+   "start": {
+    "pos": [
+     1148.23,
+     36.53,
+     480.1
+    ],
+    "yaw": -1.577,
+    "road": "avenida2",
+    "hw": 6.5
+   },
+   "intro": [
+    "Mi compadre tiene este taxi parado. Hoy es tuyo.",
+    "Tres pasajeros. Cada golpe le baja a la propina."
+   ],
+   "steps": [
+    {
+     "type": "deliver",
+     "at": {
+      "pos": [
+       963.72,
+       19.74,
+       -135.54
+      ],
+      "yaw": 1.5996,
+      "road": "ciudad_10",
+      "hw": 5.0
+     },
+     "radius": 8.0,
+     "time": 110,
+     "cargo": "Propina",
+     "fragile": false,
+     "passenger": "Doña Rosa",
+     "text": "Lleva a Doña Rosa",
+     "line": "Mijo, a la estación, que se me va el tren.",
+     "thanks": "Ay, qué bárbaro, llegamos. Dios te lo pague."
+    },
+    {
+     "type": "stop",
+     "at": {
+      "pos": [
+       1003.33,
+       19.46,
+       -140.6
+      ],
+      "yaw": 1.807,
+      "road": "ciudad_10",
+      "hw": 5.0
+     },
+     "radius": 7.0,
+     "text": "Recoge a El Profe Tacho",
+     "line": "Te toca El Profe Tacho, está a la vuelta."
+    },
+    {
+     "type": "deliver",
+     "at": {
+      "pos": [
+       1110.74,
+       50.44,
+       782.64
+      ],
+      "yaw": 1.9729,
+      "road": "ciudad_4",
+      "hw": 5.0
+     },
+     "radius": 8.0,
+     "time": 160,
+     "cargo": "Propina",
+     "fragile": false,
+     "passenger": "El Profe Tacho",
+     "text": "Lleva a El Profe Tacho",
+     "line": "A la Colonia del Faro. Y sin brincos, que traigo café.",
+     "thanks": "Bien manejado. Te pongo diez."
+    },
+    {
+     "type": "stop",
+     "at": {
+      "pos": [
+       1147.19,
+       49.27,
+       766.17
+      ],
+      "yaw": 2.0026,
+      "road": "ciudad_4",
+      "hw": 5.0
+     },
+     "radius": 7.0,
+     "text": "Recoge a Valeria",
+     "line": "Te toca Valeria, está a la vuelta."
+    },
+    {
+     "type": "deliver",
+     "at": {
+      "pos": [
+       930.69,
+       24.88,
+       145.74
+      ],
+      "yaw": -1.3847,
+      "road": "ciudad_19s1",
+      "hw": 4.0
+     },
+     "radius": 8.0,
+     "time": 115,
+     "cargo": "Propina",
+     "fragile": false,
+     "passenger": "Valeria",
+     "text": "Lleva a Valeria",
+     "line": "Al Mirador, porfa. Tengo una cita y voy tarde.",
+     "thanks": "¡Gracias! Ojalá me esperen."
+    }
+   ],
+   "outro": "Nada mal. Mariana te anda buscando: dice que es urgente.",
+   "credits": 10000,
+   "fame": 2500,
+   "after": "entrega_urgente",
+   "event_data": {
+    "id": "taxi",
+    "type": "historia",
+    "name": "Taxi de Ciudad Alta",
+    "pos": [
+     1148.23,
+     36.53,
+     480.1
+    ],
+    "idea": 53,
+    "desc": "Lleva tres pasajeros por las colonias de Ciudad Alta: cada golpe baja la propina.",
+    "difficulty": 2,
+    "reward": 10000,
+    "giver": "Don Chema",
+    "letter": "C",
+    "status": "locked",
+    "requires": "Completa «Entrega Urgente»"
+   }
+  },
+  {
+   "id": "llega_tiempo",
+   "giver": "Mariana",
+   "start": {
+    "pos": [
+     -1182.85,
+     39.35,
+     -523.17
+    ],
+    "yaw": -1.8428,
+    "road": "carretera_lago_town1",
+    "hw": 5.0
+   },
+   "intro": [
+    "¡Mi prima se casa en San Lucero y el padrino se quedó sin aventón!",
+    "Súbete, padrino. Si no llegamos antes de la misa, no hay boda."
+   ],
+   "steps": [
+    {
+     "type": "deliver",
+     "at": {
+      "pos": [
+       -1626.75,
+       72.26,
+       1335.64
+      ],
+      "yaw": -1.0192,
+      "road": "san_lucero_1",
+      "hw": 5.0
+     },
+     "radius": 12.0,
+     "time": 195,
+     "cargo": "",
+     "fragile": false,
+     "text": "Llega a la iglesia de San Lucero",
+     "line": "¡Ándale, que ya están tocando las campanas!"
+    }
+   ],
+   "outro": "¡Llegamos! Eres oficialmente parte de la familia del festival.",
+   "credits": 15000,
+   "fame": 4000,
+   "after": "taxi",
+   "event_data": {
+    "id": "llega_tiempo",
+    "type": "historia",
+    "name": "Llega a Tiempo",
+    "pos": [
+     -1182.85,
+     39.35,
+     -523.17
+    ],
+    "idea": 58,
+    "goal": "Llega de Tlacotal a la boda en San Lucero antes de que empiece la misa.",
+    "desc": "Llega de Tlacotal a la boda en San Lucero antes de que empiece la misa.",
+    "difficulty": 3,
+    "reward": 15000,
+    "giver": "Mariana",
+    "letter": "M",
+    "status": "locked",
+    "requires": "Completa «Taxi de Ciudad Alta»"
+   }
+  }
+ ],
+ "secrets": {
+  "ocelote_obsidiana": {
+   "kind": "still",
+   "pos": [
+    553.65,
+    949.42,
+    1522.31
+   ],
+   "radius": 30.0,
+   "seconds": 10.0
+  },
+  "fantasma_kiosco": {
+   "kind": "laps",
+   "pos": [
+    -1657.0,
+    69.0,
+    1368.0
+   ],
+   "radius": 130.0,
+   "laps": 3,
+   "drift_per_lap": 350
+  },
+  "relampago_reversa": {
+   "kind": "reverse",
+   "metres": 1000.0
+  }
+ }
+}

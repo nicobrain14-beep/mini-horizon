@@ -45,6 +45,9 @@ class Runner:
 @export var rating_window: int = 90
 @export var reaction_seconds: Vector2 = Vector2(0.05, 0.35)
 @export var name_tag_distance: float = 70.0
+## La Leyenda (a race with "legend"): its car's rating above the player's, and its grip share.
+@export var legend_rating_step: int = 80
+@export var legend_grip_share: float = 0.9
 @export_group("Timing")
 @export var intro_seconds: float = 3.4
 @export var countdown_seconds: float = 1.0
@@ -79,6 +82,9 @@ var _count: int = 3
 var _order_timer: float = 0.0
 var _result: Dictionary = {}
 var _event_id: String = ""
+var _ghost: RaceGhost
+var _legend: bool = false                        # La Leyenda: one rival, the best of the lot, no easing off
+var _body: Node3D
 
 
 ## Stages the race `id` near the player (called by RaceEvents).
@@ -92,6 +98,7 @@ func setup(id: String, p_player: CarController, p_camera: Camera3D, p_hud: RaceH
 	hud = p_hud
 	grid = p_grid
 	_event_id = String(data["event"])
+	_legend = bool(data.get("legend", false))
 	_start_d = float(data.get("start_d", 0.0))
 	_finish_d = float(data.get("finish_d", route.length))
 	_rng.seed = hash(id) + Time.get_ticks_msec()
@@ -110,6 +117,10 @@ func setup(id: String, p_player: CarController, p_camera: Camera3D, p_hud: RaceH
 	var spec := CarCatalog.get_car(SaveManager.selected_car())
 	_me.car_name = CarCatalog.display_name(spec) if not spec.is_empty() else "Tu carro"
 	_me.color = MenuTheme.ACCENT
+	_ghost = RaceGhost.new()
+	_ghost.name = "Ghost"
+	add_child(_ghost)
+	_body = player.get_node_or_null("Body") as Node3D
 
 
 ## Grid slot k (0 = pole): distance along the route and metres to the right.
@@ -156,6 +167,13 @@ func _pick_rivals(n: int) -> void:
 		pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return int(String(a["body"]) in tuning.dirt_bodies) > int(String(b["body"]) in tuning.dirt_bodies))
 	var picked := pool.slice(0, n)
+	if _legend:                                      # a car a good step above the player's
+		var all := CarCatalog.cars().filter(func(c: Dictionary) -> bool:
+			return c["rarity"] != "secret" and c["id"] != mine.get("id", ""))
+		all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return absi(int(CarCatalog.stats(a)["rating"]) - my_rating - legend_rating_step) \
+					< absi(int(CarCatalog.stats(b)["rating"]) - my_rating - legend_rating_step))
+		picked.assign(all.slice(0, 1))
 	picked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:    # the best cars at the front of the grid
 		return int(CarCatalog.stats(a)["rating"]) > int(CarCatalog.stats(b)["rating"]))
 	var names := Array(RaceManager.rival_names)
@@ -163,8 +181,8 @@ func _pick_rivals(n: int) -> void:
 	var skins: Array = CarSkins.SKINS.map(func(s: Dictionary) -> String: return String(s["id"]))
 	for i in picked.size():
 		var c: Dictionary = picked[i]
-		_cars_to_load.append({"spec": c, "name": String(names[i % names.size()]), "slot": i,
-				"skin": CarSkins.DEFAULT_SKIN if _rng.randf() < 0.45 else String(skins[_rng.randi() % skins.size()])})
+		_cars_to_load.append({"spec": c, "name": "La Leyenda" if _legend else String(names[i % names.size()]), "slot": i,
+				"skin": "flamas" if _legend else (CarSkins.DEFAULT_SKIN if _rng.randf() < 0.45 else String(skins[_rng.randi() % skins.size()]))})
 		ResourceLoader.load_threaded_request(String(c["scene"]))
 
 
@@ -218,6 +236,8 @@ func _spawn_when_loaded() -> void:
 		r.color = Color(String(spec.get("color", "#cccccc")))
 		r.slot = int(e["slot"])
 		var share := lerpf(rival_grip_share.y, rival_grip_share.x, float(r.slot) / maxf(count - 1, 1))
+		if _legend:
+			share = legend_grip_share
 		r.driver = RivalDriver.new(car, route, surface, float(spec.get("top_kmh", 200)) / 3.6, share)
 		r.driver.lane = slot_position(r.slot, _start_d, grid, 4.0).y * 0.5
 		var slot := slot_position(r.slot, _start_d, grid, route.half_width_at(_start_d))
@@ -281,6 +301,7 @@ func begin() -> void:
 	RaceManager.begin(race_id)
 	await hud.fade(true, 0.35)
 	_reset_runners()
+	_ghost.hide_ghost()
 	MapData.set_race_route(route.map_points(4, _finish_d), _finish_point(), _event_id)
 	_update_gates()
 	hud.hide_results()
@@ -353,6 +374,10 @@ func _go() -> void:
 	phase = Phase.RACING
 	clock = 0.0
 	hud.show_race(true)
+	_ghost.start_recording()
+	if _ghost.load_run(race_id):
+		_ghost.show_ghost()
+		hud.message("CONTRA TU FANTASMA  ·  %s" % RaceManager.format_time(_ghost.best_time), Color(0.55, 0.85, 1.0), 2.5)
 	for r in runners:
 		r.car.input_locked = false
 		if r.driver:
@@ -364,6 +389,9 @@ func _go() -> void:
 func _physics_process(delta: float) -> void:
 	if phase == Phase.RACING or phase == Phase.FINISHED:
 		clock += delta
+		_ghost.update(clock)
+		if phase == Phase.RACING and _body:
+			_ghost.record(clock, _body.global_transform)
 	if phase < Phase.RACING:
 		for r in runners:
 			if r.driver:
@@ -374,7 +402,7 @@ func _physics_process(delta: float) -> void:
 		if r.driver:
 			if phase == Phase.RACING:
 				var gap := r.progress - _me.progress
-				r.driver.pace = 1.0 - clampf(gap / catch_up_metres, 0.0, 1.0) * catch_up_ahead \
+				r.driver.pace = 1.0 - clampf(gap / catch_up_metres, 0.0, 1.0) * (0.0 if _legend else catch_up_ahead) \
 						+ clampf(-gap / catch_up_metres, 0.0, 1.0) * catch_up_behind
 			r.driver.drive(delta, r.d)
 	if phase == Phase.RACING:
@@ -512,6 +540,10 @@ func _player_finished() -> void:
 	hud.show_title("¡META!", "%dº lugar  ·  %s" % [place, RaceManager.format_time(_me.finish_time)], MenuTheme.GOOD if place == 1 else MenuTheme.TEXT)
 	hud.cheer_sound()
 	_result = RaceManager.submit_result(race_id, _me.finish_time, place)
+	if absf(float(_result.get("best", -1.0)) - _me.finish_time) < 0.0005:   # the best run so far: the new ghost
+		if _body:
+			_ghost.record(clock, _body.global_transform)
+		_ghost.save_run(race_id, _me.finish_time, SaveManager.selected_car())
 	_update_hud()
 	for g in _gates:
 		g.visible = false
@@ -553,6 +585,7 @@ func leave() -> void:
 		ended.emit(race_id)
 		return
 	phase = Phase.STAGED
+	_ghost.hide_ghost()
 	await hud.fade(true, 0.3)
 	hud.hide_results()
 	hud.show_race(false)

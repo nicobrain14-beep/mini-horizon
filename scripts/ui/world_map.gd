@@ -503,6 +503,14 @@ func _update_card() -> void:
 	if race_id != "":
 		var rec := SaveManager.race_record(race_id)
 		_stat("Récord", RaceManager.format_time(float(rec["best"])) + "  ·  %dº" % int(rec.get("best_pos", 0)) if rec.has("best") else "Sin récord")
+	elif MapData.challenges.has(str(e.get("challenge", ""))):     # a challenge: its record and stars
+		var c: Dictionary = MapData.challenges[str(e["challenge"])]
+		var crec := SaveManager.challenge_record(str(c["id"]))
+		if c.has("stars"):
+			_stat("Récord", ChallengeEvents.format_value(c, float(crec["best"])) if crec.has("best") else "Sin récord")
+			_stat("Estrellas", "%d de 3" % int(crec.get("stars", 0)))
+		elif String(c["kind"]) == "granero":
+			_stat("Adentro", CarCatalog.display_name(CarCatalog.get_car(str(c.get("car", "")))) if crec.get("found", false) else "¿?")
 	elif t in ["asfalto", "tierra", "desafio"]:
 		_stat("Récord", "Sin récord")
 	var routed: bool = MapData.has_waypoint and MapData.waypoint_event == e["id"]

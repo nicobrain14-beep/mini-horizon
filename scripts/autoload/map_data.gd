@@ -14,6 +14,10 @@ const EVENTS_PATH: String = WORLD_DIR + "events.json"
 const ZONES_PATH: String = WORLD_DIR + "zones.json"
 const ROADS_PATH: String = WORLD_DIR + "roads.json"
 const ZONE_RASTER_PATH: String = WORLD_DIR + "map/zones_1024.png"
+const CHALLENGES_PATH: String = WORLD_DIR + "challenges.json"
+const MISSIONS_PATH: String = WORLD_DIR + "missions.json"
+## Events outside the playable area (the map is bigger than the land built so far) say this.
+const OUTSIDE_TEXT: String = "Fuera del mapa jugable por ahora"
 
 ## Event categories: name, colour and blip shape (each has its own shape, so colour is never the only cue).
 const TYPES: Dictionary = {
@@ -35,6 +39,13 @@ const TYPE_ORDER: Array[String] = ["historia", "asfalto", "tierra", "desafio", "
 var WORLD_SIZE: float = 8000.0
 var events: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
+## The challenges (tools/world/build_challenges.py): id -> radar, zone, jump, board, barn or viewpoint data.
+var challenges: Dictionary = {}
+var missions: Dictionary = {}                              ## story missions (missions.json), by id
+var mission_order: Array[String] = []
+var secrets: Dictionary = {}                               ## secret car id -> where and how it is won
+## The playable land (world x, z): events outside it cannot be reached yet.
+var play_area: Rect2 = Rect2(-4000.0, -4000.0, 8000.0, 8000.0)
 var player_position: Vector2 = Vector2(-350.0, 250.0)     ## world x, z; the game updates it
 var player_heading: float = 0.0                            ## radians, 0 = north (-z), clockwise
 var player_speed: float = 0.0                              ## m/s (the minimap zooms out with it)
@@ -59,6 +70,8 @@ func _ready() -> void:
 	_add_action(&"map", KEY_M, JOY_BUTTON_BACK)
 	_load_events()
 	_load_zones()
+	_load_challenges()
+	_load_missions()
 
 
 ## The GPS follows the player: it works the route out again after a detour, and clears it on arrival.
@@ -124,6 +137,62 @@ func _load_zones() -> void:
 		_zone_image = res
 	elif res is Texture2D:
 		_zone_image = (res as Texture2D).get_image()
+
+
+## Challenges move their map events to where they really are (and add new ones); the zone is worked out again.
+func _load_challenges() -> void:
+	if not FileAccess.file_exists(CHALLENGES_PATH):
+		return
+	var data: Variant = _read_json(CHALLENGES_PATH)
+	if not data is Dictionary:
+		return
+	var a: Array = data.get("area", [])
+	if a.size() == 3:
+		play_area = Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[2]))
+	for c: Dictionary in data["challenges"]:
+		challenges[c["id"]] = c
+		var ev: Dictionary = c["event_data"]
+		var e := event_by_id(String(ev["id"]))
+		if e.is_empty():
+			e = ev.duplicate()
+			events.append(e)
+		else:
+			for k: String in ev:
+				e[k] = ev[k]
+		e["challenge"] = c["id"]
+		e["zone"] = zone_at(event_position(e))
+
+
+## Story missions move their map events to where they really start (the zone is worked out again).
+func _load_missions() -> void:
+	if not FileAccess.file_exists(MISSIONS_PATH):
+		return
+	var data: Variant = _read_json(MISSIONS_PATH)
+	if not data is Dictionary:
+		return
+	secrets = data.get("secrets", {})
+	for m: Dictionary in data["missions"]:
+		missions[m["id"]] = m
+		mission_order.append(String(m["id"]))
+		var ev: Dictionary = m["event_data"]
+		var e := event_by_id(String(m["id"]))
+		if e.is_empty():
+			e = ev.duplicate()
+			events.append(e)
+		else:
+			for k: String in ev:
+				e[k] = ev[k]
+		e["mission"] = m["id"]
+		e["zone"] = zone_at(event_position(e))
+
+
+## Events nothing can reach yet (outside the playable land) are shown locked. The world calls it once the
+## races and challenges have moved their events.
+func lock_unreachable() -> void:
+	for e in events:
+		if e.get("status", "") != "locked" and not play_area.has_point(event_position(e)):
+			e["status"] = "locked"
+			e["requires"] = OUTSIDE_TEXT
 
 
 ## The name of the zone at a world point (x, z), e.g. "Centro, Ciudad Alta". Empty over water.
