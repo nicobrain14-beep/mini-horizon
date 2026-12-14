@@ -15,6 +15,13 @@ signal knocked_down(npc: Npc)
 const LIB := "npc/"
 ## Walk styles and their speed in m/s (the animation is sped up or slowed down to match the feet).
 const WALKS: Dictionary = {"Walk": 1.3, "Walk_Formal": 1.25, "Walk_Carry": 1.1}
+## Running clips and how fast their feet go at normal playback, in m/s (measured: the planted foot slides back
+## at that speed). The clip is sped up or slowed down to the speed the person really moves, so the feet grip
+## the ground instead of sliding. Roll is not a loop: it plays once, whole.
+const RUNS: Dictionary = {"Jog_Fwd": 2.15, "Sprint": 3.0, "Roll": 2.6}
+## How fast people turn (per second, smoothed): walking, and while getting out of a car's way.
+const TURN_RATE := 8.0
+const DODGE_TURN_RATE := 16.0
 ## Things to do when stopping (looping ones last a while, the others play once).
 const ACTIVITIES: Array[String] = ["Idle", "Idle_FoldArms", "Idle_TalkingPhone", "Idle_TalkingPhone", "Consume", "Idle_Rail",
 		"Idle_Rail_Call", "Interact", "PickUp_Table", "Farm_Watering", "Fixing_Kneeling", "Crouch_Idle", "Chest_Open", "Yes", "Idle_No"]
@@ -38,6 +45,10 @@ var talk_clips: Array = []                   # gestures to take turns with while
 var lane: float = 0.0                       # metres to the right of the sidewalk's middle (passing other people)
 var lane_target: float = 0.0
 var hurrying: bool = false                   # crossing in a hurry (a car is coming)
+var hurry_speed: float = 2.2                 # m/s while hurrying across
+var style_left: float = INF                  # seconds the styled walk or run goes on (INF: until its clip ends)
+var dodge_clip: String = ""
+var dodge_speed: float = 3.0                 # m/s while getting out of a car's way
 var snap_ground: bool = false                # true: the feet follow `ground_y` (NpcManager casts a ray down now and then)
 var ground_y: float = 0.0
 var ray_t: float = 0.0                       # seconds to the next ground ray (NpcManager)
@@ -165,6 +176,8 @@ func walk_on(points: PackedVector3Array, id: int, i: int, d: int) -> void:
 	ground_y = points[i].y
 	next_i = clampi(i + d, 0, points.size() - 1)
 	state = State.WALK
+	hurrying = false
+	style_clip = ""
 	play(walk_anim, 0.2, speed / WALKS[walk_anim])
 	anim.seek(rng.randf() * anim.current_animation_length, true)
 
@@ -194,7 +207,18 @@ func walk_style(clip: String, clip_speed: float) -> void:
 		return
 	style_clip = clip
 	style_speed = clip_speed
+	style_left = INF
 	play(clip, 0.35)
+
+
+## Runs along the sidewalk for a while (`clip` from RUNS, at `move_speed` m/s), then walks on.
+func run_along(clip: String, move_speed: float, seconds: float) -> void:
+	if state != State.WALK:
+		return
+	style_clip = clip
+	style_speed = move_speed
+	style_left = seconds
+	play(clip, 0.2, move_speed / RUNS[clip])
 
 
 ## Plays a motion-capture clip once while standing (a chore, a gesture, a dance...), then idles until `seconds` pass.
@@ -205,12 +229,25 @@ func do_clip(clip: String, seconds: float) -> void:
 	play(clip, 0.3)
 
 
-func dodge(away: Vector3, close: bool) -> void:
+## Gets out of a car's way: runs a few steps to the side at `run_speed`, or dives into a roll when the car is
+## close and there is room for it. `away` (sideways) already stops short of walls (NpcManager).
+func dodge(away: Vector3, close: bool, run_speed: float) -> void:
 	state = State.DODGE
+	style_clip = ""
+	hurrying = false
 	target = global_position + away
 	face_to = target
-	timer = 0.9 if close else 1.2
-	play("Roll" if close else "Jog_Fwd", 0.1)
+	var room := Vector2(away.x, away.z).length()
+	var roll_len := anim.get_animation(LIB + "Roll").length
+	if close and room >= RUNS["Roll"] * roll_len * 0.8:
+		dodge_clip = "Roll"
+		dodge_speed = RUNS["Roll"]
+		timer = roll_len                                                # the whole roll: down, over and back up
+	else:
+		dodge_clip = "Sprint"
+		dodge_speed = run_speed
+		timer = room / run_speed + 0.1
+	play(dodge_clip, 0.1, dodge_speed / RUNS[dodge_clip])
 
 
 func cheer(car_pos: Vector3) -> void:
@@ -227,9 +264,13 @@ func cheer(car_pos: Vector3) -> void:
 func tick(delta: float) -> bool:
 	match state:
 		State.WALK:
-			if style_clip != "" and not anim.is_playing():
-				style_clip = ""                                              # the styled walk ended: back to the usual walk
-				play(walk_anim, 0.35, speed / WALKS[walk_anim])
+			if style_clip != "":
+				style_left -= delta
+				if _current != style_clip:
+					style_clip = ""                                          # something else took over (a crossing, a stop...)
+				elif not anim.is_playing() or style_left <= 0.0:
+					style_clip = ""                                          # the styled walk or run ended: back to the usual walk
+					play(walk_anim, 0.35, speed / WALKS[walk_anim])
 			lane = move_toward(lane, lane_target, delta * 0.8)
 			var seg := path[next_i] - path[clampi(next_i - dir, 0, path.size() - 1)]
 			seg.y = 0.0
@@ -251,20 +292,23 @@ func tick(delta: float) -> bool:
 		State.CROSS, State.DODGE:
 			var to := target - global_position
 			to.y = 0.0
-			var v := (3.2 if state == State.DODGE or hurrying else speed) * delta
-			if to.length() <= v:
+			var v := (dodge_speed if state == State.DODGE else (hurry_speed if hurrying else speed)) * delta
+			var arrived := to.length() <= v
+			if arrived:
 				global_position = Vector3(target.x, global_position.y, target.z)
 				if state == State.CROSS:
 					state = State.WALK
+					hurrying = false
 					play(walk_anim, 0.2, speed / WALKS[walk_anim])
 			else:
 				global_position += to.normalized() * v
 				if not snap_ground:
 					global_position.y = lerpf(global_position.y, target.y, 0.05)
-			_turn_to(face_to, delta)
+			_turn_to(face_to, delta, DODGE_TURN_RATE if state == State.DODGE else TURN_RATE)
 			if state == State.DODGE:
 				timer -= delta
-				if timer <= 0.0:
+				# a run stops where it got to (no running on the spot); a roll plays out and ends standing
+				if timer <= 0.0 or (arrived and dodge_clip != "Roll"):
 					stand("Idle_No", rng.randf_range(1.5, 2.5))           # shakes the head at the driver
 		State.RAGDOLL:
 			timer -= delta
@@ -295,6 +339,8 @@ func tick(delta: float) -> bool:
 ## Crosses the street to `to` (the start of another sidewalk), then walks on along `points`.
 func cross_to(to_point: Vector3, points: PackedVector3Array, id: int, i: int, d: int) -> void:
 	state = State.CROSS
+	hurrying = false
+	style_clip = ""
 	target = to_point
 	face_to = to_point
 	path = points
@@ -304,12 +350,13 @@ func cross_to(to_point: Vector3, points: PackedVector3Array, id: int, i: int, d:
 	play(walk_anim, 0.2, speed / WALKS[walk_anim])
 
 
-## Crosses the rest of the street at a jog (a car is coming).
-func hurry() -> void:
+## Crosses the rest of the street at a jog (a car is coming), at `jog_speed` m/s.
+func hurry(jog_speed: float) -> void:
 	if state != State.CROSS or hurrying:
 		return
 	hurrying = true
-	play("Jog_Fwd", 0.15)
+	hurry_speed = jog_speed
+	play("Jog_Fwd", 0.15, jog_speed / RUNS["Jog_Fwd"])
 
 
 ## Waits at the curb, looking at the car coming, before crossing.
@@ -335,9 +382,9 @@ func turn_around() -> void:
 	next_i = clampi(next_i + dir, 0, path.size() - 1)
 
 
-func _turn_to(p: Vector3, delta: float) -> void:
+func _turn_to(p: Vector3, delta: float, rate: float = TURN_RATE) -> void:
 	var d := p - global_position
 	if Vector2(d.x, d.z).length() < 0.05:
 		return
 	var yaw := atan2(d.x, d.z)                                          # the people face +Z
-	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-8.0 * delta))
+	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-rate * delta))

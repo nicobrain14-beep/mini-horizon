@@ -33,6 +33,13 @@ extends Node3D
 @export var dodge_half_width: float = 2.6                        ## metres either side of the car's path
 @export var dodge_chance_fast: float = 0.35                      ## chance to get away from a car over 50 km/h
 @export var cheer_drift_angle: float = 18.0                      ## degrees of slide that counts as a drift
+@export_group("Running")
+@export var dodge_run_speed: float = 3.0                         ## m/s running out of a car's way (Sprint clip)
+@export var dodge_distance: float = 3.5                          ## metres to the side they get away
+@export var dodge_wall_gap: float = 0.45                         ## they stop this far before a wall, a post or a parked car
+@export var hurry_jog_speed: float = 2.2                         ## m/s finishing a crossing at a jog
+@export var kid_run_speed: Vector2 = Vector2(2.2, 3.2)           ## m/s of someone running down the block (jog..sprint)
+@export var kid_run_seconds: Vector2 = Vector2(3.0, 7.0)
 @export_group("Smarter people")
 @export var look_before_crossing: float = 4.0                    ## seconds: a car that reaches the crossing sooner makes them wait
 @export var pass_distance: float = 2.2                           ## people walking at each other step aside within this
@@ -336,7 +343,7 @@ func _watch_car(npc: Npc, car_pos: Vector3, vel: Vector3, spd: float, slide: flo
 	if npc.state in [Npc.State.RAGDOLL, Npc.State.GET_UP]:
 		return
 	if npc.state == Npc.State.CROSS and spd > 3.0 and rel.length() < spd * 3.0 + 8.0 and rel.dot(vel) > 0.0:
-		npc.hurry()                                                   # a car is coming: finish crossing at a jog
+		npc.hurry(hurry_jog_speed)                                    # a car is coming: finish crossing at a jog
 	if spd < 2.5 and rel.length() < curious_radius and npc.state == Npc.State.WALK and _rng.randf() < 0.004:
 		npc.look_at_point(car_pos, _rng.randf_range(1.5, 3.0))      # a car stopped beside them: they look
 	if spd > 2.0 and npc.state != Npc.State.DODGE:
@@ -346,11 +353,22 @@ func _watch_car(npc: Npc, car_pos: Vector3, vel: Vector3, spd: float, slide: flo
 		if ahead > -1.0 and ahead < spd * dodge_look_ahead + 4.0 and absf(side) < dodge_half_width:
 			# people see a slow car coming; a fast one is often too quick for them
 			if spd < 14.0 or _rng.randf() < dodge_chance_fast * 0.02:
-				var away := vdir.cross(Vector3.UP) * (signf(side) if side != 0.0 else 1.0) * 3.5
-				npc.dodge(away, ahead < 7.0)
+				var out := vdir.cross(Vector3.UP) * (signf(side) if side != 0.0 else 1.0)
+				npc.dodge(out * _room(npc.global_position, out, dodge_distance), ahead < 7.0, dodge_run_speed)
 			return
 	if slide > cheer_drift_angle and spd > 9.0 and rel.length() < 25.0 and npc.state in [Npc.State.WALK, Npc.State.STAND] and _rng.randf() < 0.04:
 		npc.cheer(car_pos)
+
+
+## How far a person can run from `p` along `dir` (up to `most` metres) before a wall, a post or a parked car.
+func _room(p: Vector3, dir: Vector3, most: float) -> float:
+	var from := p + Vector3.UP * 0.9                                   # about waist high: curbs don't count
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (most + dodge_wall_gap), 1 | CarCamera.BLOCK_LAYER)
+	q.exclude = [_car.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return most
+	return maxf(from.distance_to(hit["position"]) - dodge_wall_gap, 0.0)
 
 
 ## People walking at each other on the same sidewalk each step to their right to pass.
@@ -416,5 +434,5 @@ func _random_event() -> void:
 		a.do_clip(_pick("dance"), _rng.randf_range(5.0, 9.0))
 	else:
 		# a kid in a hurry: runs to the end of the block
-		a.play("Sprint" if _rng.randf() < 0.5 else "Jog_Fwd", 0.2)
-		a.speed = 4.0
+		var run := _rng.randf_range(kid_run_speed.x, kid_run_speed.y)
+		a.run_along("Sprint" if run > 2.7 else "Jog_Fwd", run, _rng.randf_range(kid_run_seconds.x, kid_run_seconds.y))
