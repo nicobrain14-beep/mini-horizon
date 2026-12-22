@@ -114,6 +114,7 @@ var _rng := RandomNumberGenerator.new()
 var _check: float = 0.0
 var _brain: float = 0.0
 var _last_pos := Vector3.INF
+var _share: float = 1.0                           # of the usual cars (thin_out)
 var _kept_out: Dictionary = {}                    # name -> spots no car drives by for now (keep_out)
 var _arriving: float = 3.0                        # seconds left (start, fast travel) in which cars may appear in plain view
 var _age: float = 0.0
@@ -320,7 +321,7 @@ func _spawn_and_release(ppos: Vector3) -> void:
 	var cands := net.spawn_candidates(ppos, spawn_max * near)
 	var spots := cands.size() / (near * near)
 	_town = move_toward(_town, smoothstep(town_spots.x, town_spots.y, spots), 1.0 if _age < first_fill_seconds else 0.1)
-	var room := clampi(roundi(spots * lerpf(cars_per_spot.x, cars_per_spot.y, _town)), min_cars, _limit) - out
+	var room := roundi(clampi(roundi(spots * lerpf(cars_per_spot.x, cars_per_spot.y, _town)), min_cars, _limit) * _share) - out
 	if free.is_empty() or cands.is_empty() or room <= 0:
 		return
 	var first := _age < first_fill_seconds
@@ -400,6 +401,18 @@ func keep_out(key: StringName, at: Vector3, radius: float) -> void:
 	for i in n:
 		ring.append(at + Vector3(cos(TAU * i / n), 0.0, sin(TAU * i / n)) * radius)
 	_kept_out[key] = ring
+
+
+## Fewer cars for now (a chase needs room): `share` of the usual ones, 1 = back to normal. The extra ones that
+## nobody sees leave at once, the others when they are left behind.
+func thin_out(share: float) -> void:
+	_share = clampf(share, 0.0, 1.0)
+	if _share >= 1.0 or not is_inside_tree():
+		return
+	var cam := get_viewport().get_camera_3d()
+	for c in cars:
+		if c.active and _rng.randf() > _share and (cam == null or not cam.is_position_in_frustum(c.position())):
+			_release(c)
 
 
 ## Rivals waiting on a race grid fill the road: the traffic takes other streets until they leave.

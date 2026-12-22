@@ -16,6 +16,8 @@ signal lost(reason: String)
 @export var bump_share: float = 0.25              ## of the hold, for each hit
 @export var lost_seconds: float = 7.0             ## farther than `lost` for this long: it got away
 
+@export var traffic_share: float = 0.35            ## of the usual traffic while it lasts
+
 var car: CarController
 var route: RaceRoute
 var share: float = 0.0                            ## 0..1 of being caught
@@ -54,6 +56,11 @@ func setup(step: Dictionary, player: CarController) -> void:
 	add_child(car)
 	_add_sign(String(step.get("name", "")))
 	_driver.start(1.2)
+	get_tree().call_group(&"traffic", &"thin_out", traffic_share)
+
+
+func _exit_tree() -> void:
+	get_tree().call_group(&"traffic", &"thin_out", 1.0)
 
 
 ## A red arrow and the name over the car, seen from far.
