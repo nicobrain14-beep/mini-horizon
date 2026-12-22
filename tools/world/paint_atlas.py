@@ -93,6 +93,7 @@ img = blend(img, PAL['ash'], M['ash'] * 0.85)
 img = blend(img, PAL['rock'], M['rock'] * 0.7)
 img = blend(img, PAL['snow'], M['snow'])
 img = blend(img, PAL['beach'], np.clip(M['beach'] * 1.4, 0, 1))
+img = blend(img, PAL['beach'], np.clip(blur(M['lake'], 5, 2) * 5, 0, 1) * 0.8)                      # the lake's sandy edge
 HSb = blur(HS, 1, 1)
 gz, gx = np.gradient(HSb * 1.6, MPP); nl = np.sqrt(gx * gx + 1 + gz * gz)
 Lv = np.array([-0.5, 0.72, -0.5]); Lv /= np.linalg.norm(Lv)
@@ -268,6 +269,9 @@ if PAL['buildings']:
             for u, v in ((mn[0], mn[2]), (mx_[0], mn[2]), (mx_[0], mx_[2]), (mn[0], mx_[2])):
                 u *= sc; v *= sc
                 pts.append(hp(b[1] + u * cy + v * sy, b[3] - u * sy + v * cy))
+            if kind == 'casa':                              # the towns' own houses: tile, mostly, each its own shade
+                c = PAL['buildings_warm'][int(abs(b[1] * 7.3 + b[3] * 3.1)) % len(PAL['buildings_warm'])]
+                dr.polygon(pts, fill=c, outline=tuple(int(v * 0.8) for v in c)); nb += 1; continue
             if b[0] not in roof_of:
                 warm = kind in ('colonial', 'barrio', 'house', 'palace', 'hacienda', 'church', 'kiosk')
                 pal = PAL['buildings_warm'] if warm else PAL['buildings']

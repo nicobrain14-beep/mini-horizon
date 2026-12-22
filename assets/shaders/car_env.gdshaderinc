@@ -23,21 +23,22 @@ vec3 car_env(vec3 r, vec3 wp, float soft) {
 	vec3 col = mix(env_horizon.rgb, env_zenith.rgb, clamp((1.0 - exp(-up * 3.4)) * 1.05, 0.0, 1.0));
 	float cs = max(dot(r, env_sun_dir.xyz), 0.0);
 	float clear = 1.0 - env_horizon.a;
-	col += env_sun.rgb * (pow(cs, 6.0) * 0.22 + pow(cs, 48.0) * 0.5 + pow(cs, 420.0) * 1.6) * env_sun.a * env_sun_dir.a * clear;
-	vec2 uv = vec2(atan(r.x, -r.z) / 6.2831853 + env_cloud.a, acos(clamp(up, 0.0, 1.0)) / 1.5707963);
-	vec3 c = textureLod(env_clouds, uv, 1.0 + soft * 4.0).rgb;
-	col = mix(col, env_cloud.rgb * (0.55 + 0.45 * c.g), smoothstep(0.2, 0.7, c.r) * (0.35 + 0.65 * smoothstep(0.0, 0.16, up)) * mix(1.0, 0.4, env_horizon.a));
+	col += env_sun.rgb * (pow(cs, 6.0) * 0.22 + (pow(cs, 48.0) * 0.5 + pow(cs, 420.0) * 1.6) * (1.0 - soft)) * env_sun.a * env_sun_dir.a * clear;
+	vec2 uv = vec2(atan(r.x, -r.z) / 6.2831853 + env_cloud.a, pow(1.0 - asin(clamp(up, 0.0, 1.0)) / 1.5707963, 1.7));
+	vec2 c = textureLod(env_clouds, uv, soft * 3.0).rg;                 // a small blurred map: soft shapes on the lacquer
+	col = mix(col, env_cloud.rgb * (0.35 + 0.75 * c.g), c.r * 0.9 * (0.35 + 0.65 * smoothstep(0.0, 0.16, up)) * mix(1.0, 0.4, env_horizon.a));
 	// trees and walls 12 m to the side: what the ray hits there, by where it is in the world
 	vec2 h = r.xz;
 	float hl = max(length(h), 0.05);
 	vec3 p = wp + r * (12.0 / hl);
 	float along = p.x * 0.8 + p.z * 0.9;
-	float top = 1.2 + 3.6 * env_noise(along * 0.11) + 1.5 * env_noise(along * 0.43) + 0.7 * env_noise(along * 1.7);
+	float top = 1.4 + 3.4 * env_noise(along * 0.09) + 1.1 * env_noise(along * 0.31) + 0.3 * env_noise(along * 1.1);
 	float rise = r.y / hl * 12.0;
-	float e = 0.25 + soft * 2.5;
+	float e = 0.9 + soft * 2.5;
 	float wall = 1.0 - smoothstep(top - e, top + e, rise);
-	vec3 side = env_ground.rgb * mix(vec3(0.42, 0.5, 0.3), vec3(0.95, 0.8, 0.62), step(0.62, env_noise(floor(along * 0.07) + 3.0))) * (0.55 + 0.5 * env_noise(along * 0.9));
-	col = mix(col, side, wall * 0.88);
+	vec3 side = env_ground.rgb * mix(vec3(0.42, 0.5, 0.3), vec3(0.85, 0.74, 0.58), smoothstep(0.45, 0.75, env_noise(along * 0.05 + 3.0))) * (0.7 + 0.3 * env_noise(along * 0.5));
+	side = mix(side, env_horizon.rgb * 0.8, 0.25 * smoothstep(0.0, 5.0, rise));         // haze towards the tops
+	col = mix(col, side, wall * 0.75);
 	// the road: darker towards the car's own shade
 	float down = smoothstep(0.02, -0.05 - soft * 0.2, r.y);
 	col = mix(col, env_ground.rgb * mix(0.5, 0.16, smoothstep(0.0, -0.8, r.y)), down);

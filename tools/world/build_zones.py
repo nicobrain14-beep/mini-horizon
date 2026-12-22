@@ -13,6 +13,7 @@ Also adds the zone name to each event in events.json.
 import json, os
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W = os.path.join(ROOT, 'assets', os.environ.get('WORLD', 'world'))   # WORLD=world_city for Ciudad Alta
@@ -89,7 +90,10 @@ def labels(px):
     for k in TOWNS:
         s = ZONES[IDX[k] - 1]['seed']; d = np.hypot(X - s[0], Z - s[1]); b = d < best
         best[b] = d[b]; lab[b] = IDX[k]
-    if TOWNS: out[mini] = lab[mini]
+    if TOWNS:                                                  # a town keeps the shore in front of it
+        cell = SIZE / px; far = lambda m: nd.distance_transform_edt(~m) * cell
+        lake = _up(C['lake'], px) > 0.35; edge = (far(mini) < 140) & (far(lake) < 170) & ~mini
+        out[mini | edge] = lab[mini | edge]
     water = (_up(C['water'].astype(np.float32), px) > 0.5) & ((_up(C['h'], px) < 0.4) | (_up(C['lake'], px) > 0.35))
     out[water] = 0
     return out

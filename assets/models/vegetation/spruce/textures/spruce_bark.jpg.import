@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0x3usclfrvdw"
-path.s3tc="res://.godot/imported/M_TreeAtlas_metallicRoughness.png-39b6653df8ee2c543589e8ba9e605d76.s3tc.ctex"
-path.etc2="res://.godot/imported/M_TreeAtlas_metallicRoughness.png-39b6653df8ee2c543589e8ba9e605d76.etc2.ctex"
+uid="uid://bj86js5jaqky6"
+path.s3tc="res://.godot/imported/spruce_bark.jpg-f48c6e4d77800e59c167eedecac392a6.s3tc.ctex"
+path.etc2="res://.godot/imported/spruce_bark.jpg-f48c6e4d77800e59c167eedecac392a6.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/vegetation/pine/textures/M_TreeAtlas_metallicRoughness.png"
-dest_files=["res://.godot/imported/M_TreeAtlas_metallicRoughness.png-39b6653df8ee2c543589e8ba9e605d76.s3tc.ctex", "res://.godot/imported/M_TreeAtlas_metallicRoughness.png-39b6653df8ee2c543589e8ba9e605d76.etc2.ctex"]
+source_file="res://assets/models/vegetation/spruce/textures/spruce_bark.jpg"
+dest_files=["res://.godot/imported/spruce_bark.jpg-f48c6e4d77800e59c167eedecac392a6.s3tc.ctex", "res://.godot/imported/spruce_bark.jpg-f48c6e4d77800e59c167eedecac392a6.etc2.ctex"]
 
 [params]
 

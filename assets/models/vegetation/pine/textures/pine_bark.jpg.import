@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfrvd467pxniv"
-path.s3tc="res://.godot/imported/Trunk_normal.png-6a1650ea66168829b1dc17d33ebb19ce.s3tc.ctex"
-path.etc2="res://.godot/imported/Trunk_normal.png-6a1650ea66168829b1dc17d33ebb19ce.etc2.ctex"
+uid="uid://4kml4qq1asq3"
+path.s3tc="res://.godot/imported/pine_bark.jpg-d53dc06e8ea147ecb5a856de73d5517b.s3tc.ctex"
+path.etc2="res://.godot/imported/pine_bark.jpg-d53dc06e8ea147ecb5a856de73d5517b.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/vegetation/pine/textures/Trunk_normal.png"
-dest_files=["res://.godot/imported/Trunk_normal.png-6a1650ea66168829b1dc17d33ebb19ce.s3tc.ctex", "res://.godot/imported/Trunk_normal.png-6a1650ea66168829b1dc17d33ebb19ce.etc2.ctex"]
+source_file="res://assets/models/vegetation/pine/textures/pine_bark.jpg"
+dest_files=["res://.godot/imported/pine_bark.jpg-d53dc06e8ea147ecb5a856de73d5517b.s3tc.ctex", "res://.godot/imported/pine_bark.jpg-d53dc06e8ea147ecb5a856de73d5517b.etc2.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

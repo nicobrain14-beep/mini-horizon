@@ -41,7 +41,9 @@ const PAD_AXES: Dictionary = {
 
 ## 3D render scale for the quality setting (Baja, Media, Alta); FSR upscales the rest.
 @export var quality_scales: PackedFloat32Array = PackedFloat32Array([0.6, 0.77, 1.0])
+@export var fsr_softness: float = 0.9               ## 0 = sharpest (halos round everything) .. 2 = softest
 
+var arriving: bool = false                          ## the menu's Play was pressed: the world opens with the arrival flight
 var _fps_label: Label
 
 
@@ -74,12 +76,23 @@ func _process(_delta: float) -> void:
 		_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 
 
+## Apple's own upscaler, which also smooths edges and leaves over time: only on a Mac.
+func can_smooth() -> bool:
+	return RenderingServer.get_current_rendering_driver_name() == "metal"
+
+
 ## Applies the saved settings (quality, full screen, FPS counter).
 func apply_settings() -> void:
 	var q: int = clampi(int(SaveManager.setting("quality", 1)), 0, quality_scales.size() - 1)
 	var vp := get_viewport()
 	vp.scaling_3d_scale = quality_scales[q]
+	vp.fsr_sharpness = fsr_softness
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if quality_scales[q] < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	var smooth: bool = can_smooth() and bool(SaveManager.setting("metalfx", false))
+	if smooth:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_TEMPORAL
+	vp.msaa_3d = Viewport.MSAA_2X if q == 2 and not smooth else Viewport.MSAA_DISABLED      # thin edges of the car and rails
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if smooth else Viewport.SCREEN_SPACE_AA_FXAA
 	RenderingServer.directional_shadow_atlas_set_size([1536, 2048, 4096][q], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,
 			RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])

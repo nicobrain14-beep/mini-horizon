@@ -15,67 +15,55 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"Branches_M_TreeAtlas_0"
+			"name":"pine"
 		}
 	],
 	"materials":[
 		{
-			"alphaMode":"BLEND",
 			"doubleSided":true,
-			"name":"M_TreeAtlas",
-			"normalTexture":{
-				"index":0
-			},
-			"occlusionTexture":{
-				"index":1
-			},
+			"name":"bark",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":2
+					"index":0
 				},
 				"metallicFactor":0,
-				"metallicRoughnessTexture":{
-					"index":1
-				}
+				"roughnessFactor":0.8500000238418579
 			}
 		},
 		{
+			"alphaCutoff":0.4000000059604645,
+			"alphaMode":"MASK",
 			"doubleSided":true,
-			"name":"Trunk",
-			"normalTexture":{
-				"index":3
-			},
+			"name":"leaves",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":4
+					"index":1
 				},
 				"metallicFactor":0,
-				"roughnessFactor":0.981950581073761
+				"roughnessFactor":0.8500000238418579
 			}
 		}
 	],
 	"meshes":[
 		{
-			"name":"Branches_M_TreeAtlas_0",
+			"name":"pine",
 			"primitives":[
 				{
 					"attributes":{
 						"POSITION":0,
 						"NORMAL":1,
-						"TEXCOORD_0":2,
-						"TEXCOORD_1":3
+						"TEXCOORD_0":2
 					},
-					"indices":4,
+					"indices":3,
 					"material":0
 				},
 				{
 					"attributes":{
-						"POSITION":5,
-						"NORMAL":6,
-						"TEXCOORD_0":7,
-						"TEXCOORD_1":8
+						"POSITION":4,
+						"NORMAL":5,
+						"TEXCOORD_0":6
 					},
-					"indices":9,
+					"indices":7,
 					"material":1
 				}
 			]
@@ -89,188 +77,137 @@
 		{
 			"sampler":0,
 			"source":1
-		},
-		{
-			"sampler":0,
-			"source":2
-		},
-		{
-			"sampler":0,
-			"source":3
-		},
-		{
-			"sampler":0,
-			"source":4
 		}
 	],
 	"images":[
 		{
-			"mimeType":"image/png",
-			"name":"M_TreeAtlas_normal",
-			"uri":"textures/M_TreeAtlas_normal.png"
+			"mimeType":"image/jpeg",
+			"name":"pine_bark",
+			"uri":"textures/pine_bark.jpg"
 		},
 		{
 			"mimeType":"image/png",
-			"name":"M_TreeAtlas_metallicRoughness",
-			"uri":"textures/M_TreeAtlas_metallicRoughness.png"
-		},
-		{
-			"mimeType":"image/png",
-			"name":"M_TreeAtlas_baseColor",
-			"uri":"textures/M_TreeAtlas_baseColor.png"
-		},
-		{
-			"mimeType":"image/png",
-			"name":"Trunk_normal",
-			"uri":"textures/Trunk_normal.png"
-		},
-		{
-			"mimeType":"image/png",
-			"name":"Trunk_baseColor",
-			"uri":"textures/Trunk_baseColor.png"
+			"name":"pine_spray",
+			"uri":"textures/pine_spray.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":1284,
+			"count":990,
 			"max":[
-				5.437931537628174,
-				14,
-				5.287750244140625
+				2.822138786315918,
+				15.526138305664062,
+				2.512495756149292
 			],
 			"min":[
-				-5.4539690017700195,
-				2.0260064601898193,
-				-5.402517795562744
+				-2.776601552963257,
+				2.9802322387695312e-08,
+				-2.4279327392578125
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":1284,
+			"count":990,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":1284,
+			"count":990,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
-			"componentType":5126,
-			"count":1284,
-			"type":"VEC2"
+			"componentType":5123,
+			"count":3888,
+			"type":"SCALAR"
 		},
 		{
 			"bufferView":4,
-			"componentType":5123,
-			"count":4326,
-			"type":"SCALAR"
+			"componentType":5126,
+			"count":864,
+			"max":[
+				3.8932242393493652,
+				16.5,
+				3.744636297225952
+			],
+			"min":[
+				-3.9022161960601807,
+				6.26382303237915,
+				-3.388843297958374
+			],
+			"type":"VEC3"
 		},
 		{
 			"bufferView":5,
 			"componentType":5126,
-			"count":120,
-			"max":[
-				0.5166829228401184,
-				13.80774974822998,
-				0.5470760464668274
-			],
-			"min":[
-				-0.5166829228401184,
-				0,
-				-0.4862897992134094
-			],
+			"count":864,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":6,
 			"componentType":5126,
-			"count":120,
-			"type":"VEC3"
+			"count":864,
+			"type":"VEC2"
 		},
 		{
 			"bufferView":7,
-			"componentType":5126,
-			"count":120,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":8,
-			"componentType":5126,
-			"count":120,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":9,
 			"componentType":5123,
-			"count":624,
+			"count":1296,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":15408,
+			"byteLength":11880,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":15408,
-			"byteOffset":15408,
+			"byteLength":11880,
+			"byteOffset":11880,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":10272,
-			"byteOffset":30816,
+			"byteLength":7920,
+			"byteOffset":23760,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":10272,
-			"byteOffset":41088,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":8652,
-			"byteOffset":51360,
+			"byteLength":7776,
+			"byteOffset":31680,
 			"target":34963
 		},
 		{
 			"buffer":0,
-			"byteLength":1440,
-			"byteOffset":60012,
+			"byteLength":10368,
+			"byteOffset":39456,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1440,
-			"byteOffset":61452,
+			"byteLength":10368,
+			"byteOffset":49824,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":960,
-			"byteOffset":62892,
+			"byteLength":6912,
+			"byteOffset":60192,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":960,
-			"byteOffset":63852,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":1248,
-			"byteOffset":64812,
+			"byteLength":2592,
+			"byteOffset":67104,
 			"target":34963
 		}
 	],
@@ -282,7 +219,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":66060,
+			"byteLength":69696,
 			"uri":"pine.bin"
 		}
 	]

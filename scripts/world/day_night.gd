@@ -28,6 +28,8 @@ static var hour_now: float = 17.0
 @export var moon_color: Color = Color(0.56, 0.68, 1.0)
 @export_range(0.0, 1.0) var sun_height: float = 0.86      ## how high the sun gets at noon (sine)
 @export var shadow_distance: float = 220.0
+@export var shadow_blur: float = 1.4
+@export var sun_specular: float = 0.6             ## strength of the sun's own highlight (lacquer burns out at 1)
 @export_group("Sky by the hour")
 @export var hours: PackedFloat32Array = PackedFloat32Array([0.0, 5.0, 5.7, 6.3, 7.3, 9.5, 13.0, 16.0, 17.4, 18.2, 18.8, 19.7, 24.0])
 @export var zenith: PackedColorArray = PackedColorArray([Color(0.008, 0.014, 0.036), Color(0.018, 0.03, 0.08), Color(0.07, 0.11, 0.26),
@@ -43,10 +45,11 @@ static var hour_now: float = 17.0
 @export var shade_light: float = 1.35             ## sky light in the shade by day
 @export var glow: PackedFloat32Array = PackedFloat32Array([0.0, 0.2, 0.8, 1.0, 0.7, 0.35, 0.3, 0.5, 0.95, 1.15, 0.7, 0.1, 0.0])
 @export var exposure: PackedFloat32Array = PackedFloat32Array([1.15, 1.15, 1.15, 1.12, 1.1, 1.05, 1.05, 1.08, 1.12, 1.15, 1.2, 1.15, 1.15])
+@export_range(0.0, 1.0) var away_blue: float = 0.8        ## how much bluer the horizon is on the side away from the sun
 @export_group("Clouds and fog")
-@export_range(0.0, 1.0) var coverage: float = 0.8
+@export_range(0.0, 1.0) var coverage: float = 1.0
 @export var cloud_turns_per_hour: float = 0.012          ## of the game's hours
-@export var fog_density: float = 0.0003
+@export var fog_density: float = 0.0002
 @export_group("Night")
 @export var lamps_on: float = 18.3
 @export var lamps_off: float = 6.4
@@ -79,6 +82,8 @@ func _build() -> void:
 	_sky = ShaderMaterial.new()
 	_sky.shader = load("res://assets/shaders/sky.gdshader")
 	_sky.set_shader_parameter("clouds", load("res://assets/textures/sky/clouds.png"))
+	_sky.set_shader_parameter("clouds_a", load("res://assets/textures/sky/clouds_a.webp"))
+	_sky.set_shader_parameter("clouds_b", load("res://assets/textures/sky/clouds_b.webp"))
 	var sky := Sky.new()
 	sky.sky_material = _sky
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
@@ -97,9 +102,10 @@ func _build() -> void:
 	env.glow_intensity = 0.5
 	env.glow_bloom = 0.04
 	env.glow_hdr_threshold = 1.2
+	env.glow_hdr_luminance_cap = 5.0
 	env.fog_enabled = true
 	env.fog_sky_affect = 0.0
-	env.fog_aerial_perspective = 0.55
+	env.fog_aerial_perspective = 1.0                     # distant land takes the colour of the sky behind it
 	env.adjustment_enabled = true
 	env.tonemap_agx_contrast = agx_contrast
 	env.adjustment_contrast = 1.08
@@ -115,7 +121,9 @@ func _build() -> void:
 	_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	_light.directional_shadow_max_distance = shadow_distance
 	_light.directional_shadow_blend_splits = true
-	_light.light_angular_distance = 0.5
+	_light.light_angular_distance = 0.0              # a plain soft edge: the sun-sized one is grainy without temporal smoothing
+	_light.shadow_blur = shadow_blur
+	_light.light_specular = sun_specular
 	_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(_light)
 	apply_quality(int(SaveManager.setting("quality", 1)))
@@ -251,6 +259,11 @@ func refresh() -> void:
 		cd = cd.lerp(grey * 0.55, overcast)
 	_sky.set_shader_parameter("zenith_color", _v(z))
 	_sky.set_shader_parameter("horizon_color", _v(hz))
+	# away from the sun the haze is blue, not a grey mix of gold and blue
+	var haze := Color(0.52, 0.68, 0.95) * (hz.get_luminance() / 0.66)
+	var away := hz.lerp(haze, away_blue * (1.0 - overcast) * smoothstep(-0.02, 0.2, up))
+	_sky.set_shader_parameter("horizon_away", _v(away))
+	_sky.set_shader_parameter("light_dir", dir)
 	_sky.set_shader_parameter("ground_color", _v(hz.lerp(Color(0.12, 0.12, 0.1), 0.6) * 0.6))
 	_sky.set_shader_parameter("sun_dir", sun)
 	_sky.set_shader_parameter("sun_color", _v(sc))
@@ -265,7 +278,7 @@ func refresh() -> void:
 	_sky.set_shader_parameter("flash", flash)
 	var env := environment
 	env.tonemap_exposure = _value(exposure, k)
-	env.fog_light_color = hz.lerp(z, 0.2)
+	env.fog_light_color = hz.lerp(away, 0.5).lerp(z, 0.1)
 	env.fog_light_energy = lerpf(0.95, 0.8, dark)
 	env.fog_sun_scatter = 0.2 * _value(glow, k) * (1.0 - overcast)
 	env.fog_density = fog_density * (1.0 + overcast * 1.2) + mist * 0.0085

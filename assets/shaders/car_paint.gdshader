@@ -115,12 +115,14 @@ void fragment() {
 	ALBEDO = mix(t.rgb, col * shade, paint);
 	// flakes fade out where they would be smaller than a pixel (no shimmer far away)
 	vec2 fc = has_albedo_tex ? UV * flake_density : vec2(v_pos.x + v_pos.y * 0.7, v_pos.z + v_pos.y * 0.3) * flake_density * 0.7;
-	float fade = 1.0 - smoothstep(0.12, 0.5, length(fwidth(fc)));
+	float fade = 1.0 - smoothstep(0.08, 0.3, length(fwidth(fc)));
 	vec2 cell = floor(fc);
 	float f = hash(cell);
 	vec2 tilt = vec2(hash(cell + 1.3), hash(cell + 7.1)) - 0.5;
 	float flakes = paint * (1.0 - carbon) * step(0.02, paint_metallic);
-	METALLIC = mix(orm.b, mix(paint_metallic, 0.2, carbon), paint);
+	// under lacquer the paint itself has no wide white shine: the sharp glint is the lacquer's
+	METALLIC = mix(orm.b, mix(paint_metallic * mix(1.0, 0.25, clearcoat_amount * step(paint_metallic, 0.95)), 0.2, carbon), paint);
+	SPECULAR = mix(0.5, mix(0.5, 0.22, clearcoat_amount), paint);
 	ROUGHNESS = mix(orm.g, mix(paint_roughness * (1.0 + (f - 0.5) * 0.6 * fade * flakes), 0.35, carbon), paint);
 	NORMAL = normalize(NORMAL + (TANGENT * tilt.x + BINORMAL * tilt.y) * flake_strength * 0.35 * flakes * fade);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;

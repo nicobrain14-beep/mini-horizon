@@ -53,18 +53,18 @@
    "id": "ribera",
    "name": "Ribera del Lago",
    "kind": "region",
-   "x": -2683.6,
-   "z": -722.7,
-   "area_km2": 0.62
+   "x": -2566.4,
+   "z": -714.8,
+   "area_km2": 0.87
   },
   {
    "index": 7,
    "id": "monte_oscuro",
    "name": "Monte Oscuro",
    "kind": "region",
-   "x": -1293.0,
-   "z": -1918.0,
-   "area_km2": 2.46
+   "x": -1300.8,
+   "z": -1910.2,
+   "area_km2": 2.47
   },
   {
    "index": 8,
@@ -98,9 +98,9 @@
    "id": "cerros_lucero",
    "name": "Cerros del Lucero",
    "kind": "region",
-   "x": -1378.9,
+   "x": -1441.4,
    "z": 433.6,
-   "area_km2": 0.89
+   "area_km2": 1.02
   },
   {
    "index": 12,
@@ -145,7 +145,7 @@
    "kind": "region",
    "x": -2769.5,
    "z": 1355.5,
-   "area_km2": 0.68
+   "area_km2": 0.69
   },
   {
    "index": 17,
@@ -179,9 +179,9 @@
    "id": "tlacotal",
    "name": "Tlacotal",
    "kind": "pueblo",
-   "x": -1246.1,
-   "z": -707.0,
-   "area_km2": 0.38
+   "x": -1308.6,
+   "z": -691.4,
+   "area_km2": 0.5
   },
   {
    "index": 21,

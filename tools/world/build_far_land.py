@@ -10,6 +10,8 @@ h = np.fromfile(os.path.join(W, 'height_roads.bin'), '<f4').reshape(2001, 2001)[
 # Beyond the built area the coast dropped straight into the sea: the mountains and little islands stood there like
 # slabs and pillars. Out there nothing is higher than a natural slope up from the shore allows, with ridges and gullies.
 from scipy import ndimage as ndi
+lk = np.load(os.path.join(W, 'cache.npz'))['lake'][::8, ::8] > .5
+h = np.where(lk & (h < 30), 13.0, h)                                     # the lake's bed, under its new surface (fit_water.py)
 A0 = json.load(open(os.path.join(W, 'godot', 'area_a.json')))['area']
 gz, gx = np.meshgrid(np.arange(251) * 32.0 - 4000, np.arange(251) * 32.0 - 4000, indexing='ij')
 out = np.maximum.reduce([A0['x0'] - gx, gx - A0['x0'] - A0['size'], A0['z0'] - gz, gz - A0['z0'] - A0['size']])
@@ -51,12 +53,16 @@ mask = Image.new('L', im.size, 0)
 dr = ImageDraw.Draw(mask)
 mp = lambda p: ((p[0] + 4000) / 8000 * im.size[0], (p[2] + 4000) / 8000 * im.size[1])
 for r in json.load(open(os.path.join(W, 'roads.json')))['roads']:
-    if r['kind'] not in ('street', 'calle'):
-        dr.line([mp(p) for p in r['pts']], fill=255, width=5, joint='curve')
+    dr.line([mp(p) for p in r['pts']], fill=255, width=15 if r['kind'] in ('street', 'calle') else 5, joint='curve')      # a street takes its houses with it
 m = np.asarray(mask) > 0
 a = np.asarray(im).astype(float)
-near = nd.gaussian_filter((~m).astype(float), 5)
-fill = np.stack([nd.gaussian_filter(a[..., k] * ~m, 5) / np.maximum(near, 1e-3) for k in range(3)], -1)
+hy = nd.zoom(h, (im.size[1] / h.shape[0], im.size[0] / h.shape[1]), order=1)
+river = (a[..., 1] > a[..., 0] + 26) & (a[..., 2] > a[..., 0] + 26) & (hy > 6)      # and no blue band painted on a hillside
+m |= nd.binary_dilation(river, iterations=3)
+good = ~m & (hy > 1.0)                                       # the sea never bleeds into the land
+m &= hy > 1.0
+near = sum(nd.gaussian_filter(good.astype(float), s) * w for s, w in ((5, 1), (16, .02), (50, .0004)))      # wide gaps: from farther away
+fill = np.stack([sum(nd.gaussian_filter(a[..., k] * good, s) * w for s, w in ((5, 1), (16, .02), (50, .0004))) / np.maximum(near, 1e-9) for k in range(3)], -1)
 rng = np.random.default_rng(4)
 fill *= 1 + nd.gaussian_filter(rng.normal(0, 1, m.shape), 1.0)[..., None] * 0.18
 Image.fromarray(np.clip(np.where(m[..., None], fill, a), 0, 255).astype(np.uint8)).save(os.path.join(W, 'map', 'far_1024.jpg'), quality=90)

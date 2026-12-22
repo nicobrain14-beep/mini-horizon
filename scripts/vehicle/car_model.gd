@@ -7,7 +7,7 @@ extends Node3D
 ## see CarSkins) and drives the lights.
 
 const GLASS_SHADER: Shader = preload("res://assets/shaders/car_glass.gdshader")
-const CLOUDS: Texture2D = preload("res://assets/textures/sky/clouds.png")
+const CLOUDS: Texture2D = preload("res://assets/textures/sky/clouds_soft.webp")
 const WHEEL_NAMES: Array[String] = ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
 
 @export var paint_color: Color = Color(0.95, 0.72, 0.05)
@@ -61,6 +61,12 @@ func apply_skin(params: Dictionary) -> void:
 		sm.set_shader_parameter("paint_color", params.get("paint_color", paint_color))
 		for k: String in params:
 			sm.set_shader_parameter(k, params[k])
+
+
+## Turns the wheels for `metres` driven forwards (models moved along by code, without a car's own wheels).
+func roll_wheels(metres: float) -> void:
+	for w in _wheels:
+		w.rotate_object_local(Vector3.RIGHT, -metres / maxf(wheel_radius, 0.1))
 
 
 ## Takes a wheel mesh out of the model so a CarWheel can spin and steer it.

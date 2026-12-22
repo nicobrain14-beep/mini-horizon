@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d115idb4hnuan"
-path.s3tc="res://.godot/imported/TexturesCom_Shrub_NestedSpruce01_512_albedo_specularGlossiness.png-5a732ce6df2b1fc9a61d2898a895053e.s3tc.ctex"
-path.etc2="res://.godot/imported/TexturesCom_Shrub_NestedSpruce01_512_albedo_specularGlossiness.png-5a732ce6df2b1fc9a61d2898a895053e.etc2.ctex"
+uid="uid://ce2yn7mnpk0tv"
+path.s3tc="res://.godot/imported/encino_bark.jpg-5082039bf5ccb6fae90fe4540b6154cb.s3tc.ctex"
+path.etc2="res://.godot/imported/encino_bark.jpg-5082039bf5ccb6fae90fe4540b6154cb.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/vegetation/spruce/textures/TexturesCom_Shrub_NestedSpruce01_512_albedo_specularGlossiness.png"
-dest_files=["res://.godot/imported/TexturesCom_Shrub_NestedSpruce01_512_albedo_specularGlossiness.png-5a732ce6df2b1fc9a61d2898a895053e.s3tc.ctex", "res://.godot/imported/TexturesCom_Shrub_NestedSpruce01_512_albedo_specularGlossiness.png-5a732ce6df2b1fc9a61d2898a895053e.etc2.ctex"]
+source_file="res://assets/models/vegetation/encino/textures/encino_bark.jpg"
+dest_files=["res://.godot/imported/encino_bark.jpg-5082039bf5ccb6fae90fe4540b6154cb.s3tc.ctex", "res://.godot/imported/encino_bark.jpg-5082039bf5ccb6fae90fe4540b6154cb.etc2.ctex"]
 
 [params]
 

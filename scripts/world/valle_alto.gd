@@ -19,8 +19,10 @@ const ROAD: String = "res://assets/textures/road_mockup/"
 @export_group("Terrain")
 ## Texture repeats per vertex for each terrain texture, in the order of area_a.json "textures".
 @export var terrain_uv_scales: PackedFloat32Array = PackedFloat32Array([0.3, 0.4, 0.13, 0.42, 0.2, 0.16, 0.22, 0.3, 0.4, 0.5, 0.34, 0.5])
+## Tint of the loose gravel beside the roads and on the dirt roads.
+@export var road_dust: Color = Color(1.06, 0.99, 0.88)
 ## Tint for each terrain texture (real ground photos are dull; a tint keeps the detail and adds life).
-@export var terrain_tints: PackedColorArray = PackedColorArray([Color(0.86, 1.0, 0.62), Color(0.8, 1.0, 0.62), Color(1.08, 0.98, 0.88), Color(1.05, 1.0, 0.86),
+@export var terrain_tints: PackedColorArray = PackedColorArray([Color(0.95, 0.95, 0.66), Color(0.86, 0.93, 0.66), Color(1.08, 0.98, 0.88), Color(1.05, 1.0, 0.86),
 		Color(1, 1, 1), Color(1.05, 1.0, 0.92), Color(1, 1, 1), Color(1, 1, 1), Color(1, 1, 1), Color(1, 0.98, 0.92),
 		Color(0.8, 0.79, 0.78), Color(0.88, 0.87, 0.88)])
 ## Large-scale colour variation over the ground, so wide slopes are never one flat colour.
@@ -67,7 +69,27 @@ func _ready() -> void:
 	grass.name = "Grass"
 	add_child(grass)
 	grass.build(terrain as WorldTerrain, info["textures"], DIR + "grass_mask.bin", get_node("Car") as Node3D)
-	get_tree().create_timer(3.0).timeout.connect(AudioManager.start_radio)
+	_open()
+
+
+## From the menu: the arrival flight (whole the first time, a swoop afterwards), then the car. Opened directly
+## (from the editor or a test): straight into the car.
+func _open() -> void:
+	var hud := get_node("CarHud") as CarHud
+	if not GameManager.arriving:
+		hud.show_hints()
+		get_tree().create_timer(3.0).timeout.connect(AudioManager.start_radio)
+		return
+	GameManager.arriving = false
+	var full := not bool(SaveManager.stat("arrived", false))
+	SaveManager.set_stat("arrived", true)
+	var arrival := Arrival.new()
+	arrival.name = "Arrival"
+	arrival.setup(get_node("Car") as CarController, get_node("CarCamera") as CarCamera, day, weather, full,
+			[get_node("Races"), get_node("Missions"), get_node("Challenges")])
+	arrival.finished.connect(hud.show_hints)
+	add_child(arrival)
+	get_tree().create_timer(0.6).timeout.connect(AudioManager.start_radio)
 
 
 # ---------------------------------------------------------------- sky, light, weather
@@ -87,13 +109,23 @@ func _build_terrain() -> void:
 	var n := int(info["vertices"])
 	var t := WorldTerrain.new()
 	t.name = "Ground"
+	t.road_dust = road_dust
 	add_child(t)
 	t.build(area, n, FileAccess.get_file_as_bytes(DIR + "height_a.bin"), FileAccess.get_file_as_bytes(DIR + "control_a.bin"), info["textures"],
 			terrain_uv_scales, terrain_tints, macro_variation_1, macro_variation_2,
 			load(TEX_DIR + "terrain_albedo_array.webp") as TextureLayered, load(TEX_DIR + "terrain_normal_array.webp") as TextureLayered,
-			info.get("ground_chunks", []))
+			info.get("ground_chunks", []), _road_map())
 	(t.get_node("Ground") as StaticBody3D).collision_layer = 1 | NpcManager.GROUND_LAYER | CarCamera.BLOCK_LAYER   # people stand on it too
 	terrain = t
+
+
+## Where the roads run, for the ground's gravel shoulders and wheel ruts (tools/world/smooth_roads.py).
+func _road_map() -> Texture2D:
+	var img := Image.new()
+	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(DIR + "road_map.bin")) != OK:
+		return null
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 ## Ground height at a world point (x, z).
@@ -232,6 +264,12 @@ func _road_material() -> ShaderMaterial:
 	m.set_shader_parameter("wear_tex", load(ROAD + "road_wear.png"))
 	m.set_shader_parameter("crossing_tex", load(ROAD + "crossings_diff.jpg"))
 	m.set_shader_parameter("bike_tex", load(ROAD + "bike_lane_diff.jpg"))
+	var ground: ShaderMaterial = (terrain as WorldTerrain).ground_material()
+	var gravel := (info["textures"] as Array).find("gravel")
+	m.set_shader_parameter("ground_array", ground.get_shader_parameter("albedo_array"))
+	m.set_shader_parameter("gravel_layer", float(gravel))
+	var tint := (ground.get_shader_parameter("tints") as Array)[gravel] as Vector3
+	m.set_shader_parameter("gravel_tint", tint * Vector3(road_dust.r, road_dust.g, road_dust.b))
 	return m
 
 
@@ -359,6 +397,10 @@ func _build_festival() -> void:
 	side.name = "Roadside"
 	add_child(side)
 	side.build(DIR + "roadside.json")
+	var shore := LakeShore.new()
+	shore.name = "LakeShore"
+	add_child(shore)
+	shore.build(DIR + "shore.json", (get_node("People") as NpcManager).places)
 	var papel := StreetGarlands.new()
 	papel.name = "StreetGarlands"
 	add_child(papel)

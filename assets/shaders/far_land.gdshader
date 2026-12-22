@@ -33,7 +33,7 @@ void fragment() {
 	float strata = noise(vec2(v_world.y * 0.055 + broad * 2.0, broad * 3.0)) * 0.6 + noise(vec2(v_world.y * 0.19, v_world.x * 0.004)) * 0.4;
 	float gully = noise(vec2((v_world.x + v_world.z) * 0.03, v_world.y * 0.004));
 	float steep = 1.0 - smoothstep(0.62, 0.8, normalize(v_normal).y + (fine - 0.5) * 0.25);
-	c = mix(c, rock * (0.55 + 0.6 * strata) * (0.7 + 0.5 * gully), steep);
+	c = mix(c, rock * (0.5 + 0.4 * strata) * (0.7 + 0.4 * gully), steep * (0.45 + 0.4 * gully));      // half grown over: from far away bare strata looked like white stripes
 	c = mix(c, vec3(0.66, 0.58, 0.44), (1.0 - smoothstep(2.0, 6.0, v_world.y)) * (1.0 - steep));     // beaches
 	ALBEDO = c * (0.82 + 0.3 * fine) * (1.0 - 0.2 * wetness);
 	ROUGHNESS = 0.95;

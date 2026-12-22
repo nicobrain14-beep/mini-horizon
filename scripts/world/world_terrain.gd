@@ -20,6 +20,7 @@ extends Node3D
 @export var blend_sharpness: float = 0.75
 @export var normal_strength: float = 1.0
 @export var macro_scale: float = 0.0016
+@export var road_dust: Color = Color(1.06, 0.99, 0.88)      ## gravel beside the roads and on the dirt roads (set by the level)
 
 const CHUNK_CELLS: int = 128
 
@@ -33,7 +34,7 @@ var _material: ShaderMaterial
 
 func build(area: Dictionary, n: int, height_bytes: PackedByteArray, control_bytes: PackedByteArray, texture_names: Array,
 		uv_scales: PackedFloat32Array, tints: PackedColorArray, macro1: Color, macro2: Color, albedo_array: TextureLayered,
-		normal_array: TextureLayered, ground_ranges: Array = []) -> void:
+		normal_array: TextureLayered, ground_ranges: Array = [], road_map: Texture2D = null) -> void:
 	origin = Vector2(float(area["x0"]), float(area["z0"]))
 	spacing = float(area["spacing"])
 	size = n
@@ -67,6 +68,8 @@ func build(area: Dictionary, n: int, height_bytes: PackedByteArray, control_byte
 		m.set_shader_parameter("albedo_array", albedo_array)
 		m.set_shader_parameter("normal_array", normal_array)
 		m.set_shader_parameter("macro_noise", ntex)
+		m.set_shader_parameter("road_map", road_map)
+		m.set_shader_parameter("dust_tint", Vector3(road_dust.r, road_dust.g, road_dust.b))
 		m.set_shader_parameter("area_origin", origin)
 		m.set_shader_parameter("spacing", spacing)
 		m.set_shader_parameter("map_size", n)

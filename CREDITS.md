@@ -216,8 +216,6 @@ Cambios: escala real, piezas unidas, menos triángulos, texturas reducidas y vue
 ## Árboles y plantas (Sketchfab, CC BY 4.0)
 Preparados con tools/vegetation/prep_plant.py (escala real, menos triángulos, texturas más chicas, imagen lejana);
 algunos recoloreados en el juego (maguey, abeto). Licencia: https://creativecommons.org/licenses/by/4.0/
-- "Pine Tree [Game-ready]" de Oskar "K1TT3N" Adamczyk — https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478 (en el juego: pine)
-- "Low-Poly Game-Ready Spruce Tree" de Dark_Knife15 — https://sketchfab.com/3d-models/low-poly-game-ready-spruce-tree-ef06bbc949b64e81a5016e18d3263416 (en el juego: spruce)
 - "Realistic Tree" de PropShop (syedabbas0815) — https://sketchfab.com/3d-models/realistic-tree-07844825706d4d86bd36302ece765ee8 (en el juego: broadleaf)
 - "Realistic HD Common fig tree (21/30)" de PlantCatalog — https://sketchfab.com/3d-models/realistic-hd-common-fig-tree-2130-06e6138cbbf145479399c100f448890f (en el juego: fig)
 - "Realistic Palm Tree 4 Free" de Next Spring — https://sketchfab.com/3d-models/realistic-palm-tree-4-free-917c18d6b2d04d33950dea6e20bc074f (en el juego: palm_coco)

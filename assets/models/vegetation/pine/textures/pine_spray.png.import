@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://us2eua725peo"
-path.s3tc="res://.godot/imported/Trunk_baseColor.png-6aaa6309a384693fbdf474be6e1ee15b.s3tc.ctex"
-path.etc2="res://.godot/imported/Trunk_baseColor.png-6aaa6309a384693fbdf474be6e1ee15b.etc2.ctex"
+uid="uid://dwcuxa70u76y3"
+path.s3tc="res://.godot/imported/pine_spray.png-5658f10fde6224de10d1053fe994afc6.s3tc.ctex"
+path.etc2="res://.godot/imported/pine_spray.png-5658f10fde6224de10d1053fe994afc6.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/vegetation/pine/textures/Trunk_baseColor.png"
-dest_files=["res://.godot/imported/Trunk_baseColor.png-6aaa6309a384693fbdf474be6e1ee15b.s3tc.ctex", "res://.godot/imported/Trunk_baseColor.png-6aaa6309a384693fbdf474be6e1ee15b.etc2.ctex"]
+source_file="res://assets/models/vegetation/pine/textures/pine_spray.png"
+dest_files=["res://.godot/imported/pine_spray.png-5658f10fde6224de10d1053fe994afc6.s3tc.ctex", "res://.godot/imported/pine_spray.png-5658f10fde6224de10d1053fe994afc6.etc2.ctex"]
 
 [params]
 

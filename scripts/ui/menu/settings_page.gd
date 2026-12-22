@@ -22,6 +22,7 @@ var _level: OptionButton
 var _line: OptionButton
 var _aids: Dictionary = {}                      # setting -> CheckButton
 var _full: CheckButton
+var _smooth: CheckButton
 var _fps: CheckButton
 var _reset: Button
 var _sliders: Dictionary = {}                   # bus -> HSlider
@@ -48,6 +49,13 @@ func _ready() -> void:
 		SaveManager.set_setting("fullscreen", on)
 		GameManager.apply_settings())
 	col.add_child(_full)
+	_smooth = CheckButton.new()
+	_smooth.text = "Imagen suave (MetalFX)"
+	_smooth.visible = GameManager.can_smooth()
+	_smooth.toggled.connect(func(on: bool) -> void:
+		SaveManager.set_setting("metalfx", on)
+		GameManager.apply_settings())
+	col.add_child(_smooth)
 	_fps = CheckButton.new()
 	_fps.text = "Mostrar FPS"
 	_fps.toggled.connect(func(on: bool) -> void:
@@ -135,6 +143,7 @@ func refresh() -> void:
 	for bus: String in _sliders:
 		(_sliders[bus] as HSlider).set_value_no_signal(AudioManager.volume(bus))
 	_radio.set_pressed_no_signal(bool(SaveManager.setting("radio", true)))
+	_smooth.set_pressed_no_signal(bool(SaveManager.setting("metalfx", false)))
 	_fps.set_pressed_no_signal(bool(SaveManager.setting("show_fps", false)))
 
 

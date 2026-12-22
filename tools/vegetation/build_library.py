@@ -20,14 +20,13 @@ CELL = 512
 # The full model is drawn up to `near` metres: the heavier the model, the sooner the impostor takes over (the
 # Mac's GPU budget). Impostors are drawn up to FAR[name] metres. TINT recolours a plant (models and impostor
 # alike): (r, g, b, amount) of the plant's own brightness, e.g. the blue-grey of a real maguey.
-ROUND = {'jacaranda': (.62, .36), 'tabachin': (.74, .3), 'huizache': (.72, .32), 'bugambilia': (.55, .48)}     # own trees (build_trees.py): crown's middle and half height / the plant's height
-FAR = {'jacaranda': 1500, 'tabachin': 1500, 'huizache': 1300, 'bugambilia': 800, 'pine': 2200, 'spruce': 2200, 'broadleaf': 2000, 'palm_coco': 1800, 'palm_fan': 1800, 'fig': 1200,
+ROUND = {'pine': (.7, .33), 'spruce': (.6, .44), 'encino': (.66, .36), 'jacaranda': (.62, .36), 'tabachin': (.74, .3), 'huizache': (.72, .32), 'bugambilia': (.55, .48)}     # own trees (build_trees.py, build_forest.py): crown's middle and half height / the plant's height
+FAR = {'encino': 1900, 'jacaranda': 1500, 'tabachin': 1500, 'huizache': 1300, 'bugambilia': 800, 'pine': 2200, 'spruce': 2200, 'broadleaf': 2000, 'palm_coco': 1800, 'palm_fan': 1800, 'fig': 1200,
        'yucca_tall': 900, 'cactus_column': 900, 'maguey': 700, 'bush': 600, 'yucca': 400}
-TINT = {'maguey': (0.42, 0.56, 0.52, 0.6), 'spruce': (0.95, 1.4, 0.62, 0.85)}       # the model (its photo is nearly black)
-TINT_FAR = {'spruce': (0.62, 0.86, 0.44, 0.8)}                       # its far picture, where it differs
+TINT = {'maguey': (0.42, 0.56, 0.52, 0.6)}
+TINT_FAR = {}                                                        # the far picture, where it differs
 PLANTS = {
-    'pine': (0.35, 130, 0.5, 'Pine Tree [Game-ready]', 'Oskar "K1TT3N" Adamczyk', 'https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478'),
-    'spruce': (0.35, 110, 0.4, 'Low-Poly Game-Ready Spruce Tree', 'Dark_Knife15', 'https://sketchfab.com/3d-models/low-poly-game-ready-spruce-tree-ef06bbc949b64e81a5016e18d3263416'),
+    'pine': (0.35, 140, 0.45, 'Ocote (tall)', 'Mini Horizon', ''), 'spruce': (0.3, 120, 0.45, 'Ocote (young)', 'Mini Horizon', ''),      # build_forest.py
     'broadleaf': (0.3, 70, 0.7, 'Realistic Tree', 'PropShop (syedabbas0815)', 'https://sketchfab.com/3d-models/realistic-tree-07844825706d4d86bd36302ece765ee8'),
     'fig': (0.15, 50, 0.8, 'Realistic HD Common fig tree (21/30)', 'PlantCatalog', 'https://sketchfab.com/3d-models/realistic-hd-common-fig-tree-2130-06e6138cbbf145479399c100f448890f'),
     'palm_coco': (0.25, 90, 0.9, 'Realistic Palm Tree 4 Free', 'Next Spring', 'https://sketchfab.com/3d-models/realistic-palm-tree-4-free-917c18d6b2d04d33950dea6e20bc074f'),
@@ -39,6 +38,7 @@ PLANTS = {
     'bush': (0.0, 35, 0.5, 'Bush', 'KarlDufresne', 'https://sketchfab.com/3d-models/bush-7948b8511df14cf393c081bb24eac833'),
     'jacaranda': (0.25, 95, 0.6, 'Jacaranda', 'Mini Horizon', ''), 'tabachin': (0.25, 90, 0.6, 'Tabachin', 'Mini Horizon', ''),
     'huizache': (0.18, 80, 0.6, 'Huizache', 'Mini Horizon', ''), 'bugambilia': (0.0, 60, 0.6, 'Bugambilia', 'Mini Horizon', ''),
+    'encino': (0.35, 105, 0.45, 'Encino', 'Mini Horizon', ''),
 }
 
 

@@ -147,7 +147,12 @@ for ri, r in enumerate(R):
                 y = max(ground(x, z), P[a][1] - 0.9)
                 yaw = math.atan2(-T[a][0], -T[a][2])         # facing who comes along the road
                 put('sign_chevron_l' if sg > 0 else 'sign_chevron_r', x, y, z, yaw + sg * 0.35)
-                put('sign_chevron_r' if sg > 0 else 'sign_chevron_l', x - T[a][0] * -0.07, y, z - T[a][2] * -0.07, yaw + math.pi - sg * 0.35)
+                if (a - i) // step % 2: continue
+                # the ones for the other way stand 4 m on, on their own posts (back to back they cut through each other)
+                a = min(a + 1, m - 1); nx, nz = -T[a][2] * out, T[a][0] * out
+                x, z = P[a][0] + nx * (hw + 1.7), P[a][2] + nz * (hw + 1.7)
+                if sample(free, x, z) < 1.0: continue
+                put('sign_chevron_r' if sg > 0 else 'sign_chevron_l', x, max(ground(x, z), P[a][1] - 0.9), z, math.atan2(T[a][0], T[a][2]) - sg * 0.35)
             for b, way in ((i - 17, 1), (j + 17, -1)):
                 if not (0 <= b < m) or not ok[b]: continue
                 nx, nz = -T[b][2] * way, T[b][0] * way
@@ -314,5 +319,6 @@ d, i = cKDTree(P[:, [0, 2]]).query(v[:, [1, 3]], k=4)
 on = np.where(np.abs(P[i][:, :, 1] - v[:, [2]]) < 4, P[i][:, :, 3] - d, -99).max(1) > -0.3
 if on.any():
     v[~on].tofile(vf); A['vegetation']['count'] = int((~on).sum())
+    if 'wild' in A['vegetation']: A['vegetation']['wild'] = int((~on[:A['vegetation']['wild']]).sum())      # (plant_roadsides.py counts on it)
     json.dump(A, open(os.path.join(G, 'area_a.json'), 'w'), indent=1)
 print('plants taken off the roads', int(on.sum()))

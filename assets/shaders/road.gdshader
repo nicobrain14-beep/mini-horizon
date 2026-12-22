@@ -15,6 +15,9 @@ uniform sampler2D asphalt_arm : hint_default_white, filter_linear_mipmap_anisotr
 uniform sampler2D cobble_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cobble_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cobble_arm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray ground_array : source_color, filter_linear_mipmap_anisotropic, repeat_enable;     // the ground's textures: gravel strewn over the edges
+uniform float gravel_layer = 9.0;
+uniform vec3 gravel_tint = vec3(1.0);
 uniform sampler2D wear_tex : hint_default_transparent, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D crossing_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bike_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -137,6 +140,17 @@ void fragment() {
 		white = max(white, bright * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.92, 1.0, t)));
 	}
 	float paint = clamp(white + yellow, 0.0, 1.0);
+	// country roads: the edge breaks up under gravel and dust washed over it
+	float strewn = 0.0;
+	if ((style == 2 || style == 4) && abs(x) > hw - 1.1) {
+		vec4 ga = texture(ground_array, vec3(uv * 0.34, gravel_layer));
+		float ragged = vnoise2(uv * 0.55) * 0.55 + vnoise2(uv * 2.3) * 0.3 + ga.a * 0.35;
+		strewn = smoothstep(hw - 0.02, hw + 0.12, abs(x) + (ragged - 0.52) * 0.85 * smoothstep(0.0, 0.3, fade + 0.3));
+		albedo = mix(albedo, ga.rgb * gravel_tint, strewn);
+		albedo = mix(albedo, ga.rgb * gravel_tint * 0.8, 0.3 * smoothstep(hw - 1.1, hw, abs(x)) * smoothstep(0.35, 0.8, ragged) * (1.0 - strewn));
+		paint *= 1.0 - strewn;
+		arm.g = mix(arm.g, 0.95, strewn);
+	}
 	vec3 paint_col = white >= yellow ? white_paint : yellow_paint;
 	ALBEDO = mix(albedo, paint_col * mix(0.85, 1.0, arm.g), paint * 0.92);
 	AO = arm.r;

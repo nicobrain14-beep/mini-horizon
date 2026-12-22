@@ -3,10 +3,6 @@
 		"generator":"Khronos glTF Blender I/O v5.3.43",
 		"version":"2.0"
 	},
-	"extensionsUsed":[
-		"KHR_materials_specular",
-		"KHR_materials_ior"
-	],
 	"scene":0,
 	"scenes":[
 		{
@@ -19,47 +15,38 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"Object_10"
+			"name":"spruce"
 		}
 	],
 	"materials":[
 		{
-			"alphaCutoff":0.4759635627269745,
+			"doubleSided":true,
+			"name":"bark",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":0
+				},
+				"metallicFactor":0,
+				"roughnessFactor":0.8500000238418579
+			}
+		},
+		{
+			"alphaCutoff":0.4000000059604645,
 			"alphaMode":"MASK",
 			"doubleSided":true,
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularColorFactor":[
-						0.01387039478868246,
-						0.01387039478868246,
-						0.01387039478868246
-					],
-					"specularColorTexture":{
-						"index":0
-					}
-				},
-				"KHR_materials_ior":{
-					"ior":1000
-				}
-			},
-			"name":"TexturesCom_Shrub_NestedSpruce01_512_albedo",
+			"name":"leaves",
 			"pbrMetallicRoughness":{
-				"baseColorFactor":[
-					0.6340480446815491,
-					0.6340480446815491,
-					0.6340480446815491,
-					1
-				],
 				"baseColorTexture":{
 					"index":1
 				},
-				"metallicFactor":0
+				"metallicFactor":0,
+				"roughnessFactor":0.8500000238418579
 			}
 		}
 	],
 	"meshes":[
 		{
-			"name":"Object_3",
+			"name":"spruce",
 			"primitives":[
 				{
 					"attributes":{
@@ -69,6 +56,15 @@
 					},
 					"indices":3,
 					"material":0
+				},
+				{
+					"attributes":{
+						"POSITION":4,
+						"NORMAL":5,
+						"TEXCOORD_0":6
+					},
+					"indices":7,
+					"material":1
 				}
 			]
 		}
@@ -85,75 +81,133 @@
 	],
 	"images":[
 		{
-			"mimeType":"image/png",
-			"name":"TexturesCom_Shrub_NestedSpruce01_512_albedo_specularGlossiness",
-			"uri":"textures/TexturesCom_Shrub_NestedSpruce01_512_albedo_specularGlossiness.png"
+			"mimeType":"image/jpeg",
+			"name":"spruce_bark",
+			"uri":"textures/spruce_bark.jpg"
 		},
 		{
 			"mimeType":"image/png",
-			"name":"TexturesCom_Shrub_NestedSpruce01_512_albedo_diffuse",
-			"uri":"textures/TexturesCom_Shrub_NestedSpruce01_512_albedo_diffuse.png"
+			"name":"spruce_spray",
+			"uri":"textures/spruce_spray.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":2730,
+			"count":1015,
 			"max":[
-				5.710572719573975,
-				13,
-				2.05979585647583
+				2.4667458534240723,
+				10.150689125061035,
+				2.09659481048584
 			],
 			"min":[
-				-3.807389259338379,
+				-2.1446337699890137,
 				0,
-				-7.568692207336426
+				-1.9884059429168701
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":2730,
+			"count":1015,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":2730,
+			"count":1015,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":10920,
+			"count":3984,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":4,
+			"componentType":5126,
+			"count":888,
+			"max":[
+				3.4061102867126465,
+				11,
+				3.10518217086792
+			],
+			"min":[
+				-2.8637337684631348,
+				1.6436423063278198,
+				-2.6900084018707275
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":5,
+			"componentType":5126,
+			"count":888,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":6,
+			"componentType":5126,
+			"count":888,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":7,
+			"componentType":5123,
+			"count":1332,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":32760,
+			"byteLength":12180,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":32760,
-			"byteOffset":32760,
+			"byteLength":12180,
+			"byteOffset":12180,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":21840,
-			"byteOffset":65520,
+			"byteLength":8120,
+			"byteOffset":24360,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":21840,
-			"byteOffset":87360,
+			"byteLength":7968,
+			"byteOffset":32480,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":10656,
+			"byteOffset":40448,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":10656,
+			"byteOffset":51104,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":7104,
+			"byteOffset":61760,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":2664,
+			"byteOffset":68864,
 			"target":34963
 		}
 	],
@@ -165,7 +219,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":109200,
+			"byteLength":71528,
 			"uri":"spruce.bin"
 		}
 	]

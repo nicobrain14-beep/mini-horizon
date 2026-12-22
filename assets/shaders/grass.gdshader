@@ -18,13 +18,14 @@ uniform vec3 tints[16];
 uniform vec3 macro_variation_1 : source_color = vec3(0.9, 1.0, 0.85);
 uniform vec3 macro_variation_2 : source_color = vec3(1.0, 0.92, 0.82);
 uniform float macro_scale = 0.0016;
-uniform vec3 lush_tint : source_color = vec3(0.86, 1.0, 0.74);       // the meadows' patches, as in terrain.gdshader
+uniform vec3 lush_tint : source_color = vec3(0.93, 0.97, 0.8);       // the meadows' patches, as in terrain.gdshader
 uniform vec3 golden_tint : source_color = vec3(1.0, 0.95, 0.74);
 uniform vec2 area_origin;
 uniform float spacing = 2.0;
 uniform int map_size = 2000;
 // how thick (x), how tall (y), how dry (z) the grass is on each painted ground; w: flowers
 uniform vec4 kinds[16];
+uniform float verge_height = 0.75;            // how much taller the grass beside the roads is
 uniform vec2 fade_in = vec2(-1.0, 0.0);      // the far tufts appear where the near ones end
 uniform vec2 fade_out = vec2(24.0, 32.0);
 uniform vec3 car_pos = vec3(1e6);
@@ -65,11 +66,12 @@ void vertex() {
 	float free = texture(mask, (g + 0.5) / float(map_size)).r * 63.75;      // metres to the nearest road or wall
 	float patch_ = texture(macro_noise, root.xz * 0.021).r;
 	float dist = distance(root.xz, veg_camera.xz);
-	float grow = step(r1 * 0.999 + 0.001, kind.x * smoothstep(0.18, 0.55, patch_ + kind.x * 0.25));
-	grow *= smoothstep(0.35, 1.3, free) * smoothstep(0.72, 0.86, gn.y);
+	float verge = smoothstep(0.6, 1.6, free) * (1.0 - smoothstep(3.0, 5.5, free)) * step(0.25, kind.x);       // tall and thick along the roads, where nobody grazes or mows
+	float grow = step(r1 * 0.999 + 0.001, max(kind.x * smoothstep(0.18, 0.55, patch_ + kind.x * 0.25), verge * 0.85));
+	grow *= smoothstep(0.7, 1.8, free + (patch_ - 0.5) * 1.6) * smoothstep(0.72, 0.86, gn.y);
 	grow *= 1.0 - smoothstep(fade_out.x, fade_out.y, dist + r2 * 3.0);
 	grow *= smoothstep(fade_in.x, fade_in.y, dist + r2 * 3.0);
-	float size = grow * kind.y * mix(0.65, 1.35, r2) * mix(0.7, 1.15, patch_);
+	float size = grow * kind.y * mix(0.65, 1.35, r2) * mix(0.7, 1.15, patch_) * (1.0 + verge * verge_height * (0.35 + 0.65 * r1));
 	// the ground's own colour (a blurred read of its photo), a little lighter towards the tip
 	vec3 col = mix(textureLod(albedo_array, vec3(g * 0.25, float(base)), 6.0).rgb * tints[base], textureLod(albedo_array, vec3(g * 0.25, float(over)), 6.0).rgb * tints[over], blend);
 	col *= mix(macro_variation_1, macro_variation_2, texture(macro_noise, root.xz * macro_scale).r);
@@ -77,7 +79,7 @@ void vertex() {
 	float green = (base <= 1 ? 1.0 - blend : 0.0) + (over <= 1 ? blend : 0.0);
 	col *= mix(vec3(1.0), mix(lush_tint, golden_tint * 1.22, gold), green);
 	float up = UV.y;                            // 0 at the root, 1 at the tip
-	vec3 tip = mix(col * vec3(1.35, 1.42, 0.95), vec3(0.62, 0.5, 0.24), clamp(kind.z + gold * green * 0.3, 0.0, 1.0) * mix(0.35, 0.9, r1));
+	vec3 tip = mix(col * vec3(1.4, 1.36, 1.0), vec3(0.6, 0.5, 0.28), clamp(kind.z + gold * green * 0.3, 0.0, 1.0) * mix(0.35, 0.9, r1));
 	v_col = mix(col * 0.72, tip, up);
 	v_flower = 0.0;
 	if (UV2.x > 0.5) {                          // the flower's head: only a few tufts have one

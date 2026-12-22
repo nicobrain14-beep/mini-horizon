@@ -1,18 +1,24 @@
 shader_type sky;
 // The sky at any hour: a gradient and the glow around the sun (colours from DayNight, which reads them from
-// tables by the hour), stars and the moon at night, and real clouds (assets/textures/sky/clouds.png, cut out of
-// photos by tools/world/build_clouds.py) lit by the light of the moment. The clouds turn slowly with the wind.
+// tables by the hour), stars and the moon at night, and volumetric clouds rendered offline
+// (tools/world/render_clouds.py): their maps keep the light that gets to every point from above and from the four
+// sides, so they are lit here from wherever the sun is. The clouds turn slowly with the wind. On rainy days a grey
+// deck closes in (clouds.png, cut out of photos by tools/world/build_clouds.py).
 // Only a handful of texture reads: cheap for the small GPU of the development Mac.
 
-uniform sampler2D clouds : filter_linear, repeat_enable;   // R opacity, G brightness, B overcast brightness
+uniform sampler2D clouds : filter_linear, repeat_enable;   // B: brightness of the grey deck
+uniform sampler2D clouds_a : filter_linear, repeat_enable;   // light from above, from the sky (square roots), haze, A opacity
+uniform sampler2D clouds_b : filter_linear, repeat_enable;   // light from +X, -X, +Z, -Z (square roots)
 uniform vec3 zenith_color = vec3(0.1, 0.28, 0.74);
 uniform vec3 horizon_color = vec3(0.66, 0.78, 0.92);
+uniform vec3 horizon_away = vec3(0.5, 0.65, 0.9);         // opposite the sun: bluer
 uniform vec3 ground_color = vec3(0.2, 0.2, 0.18);
 uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);
 uniform vec3 sun_color = vec3(1.0, 0.95, 0.9);
 uniform float sun_glow = 0.5;                // glow around the sun (strong at sunrise and sunset)
 uniform vec3 moon_dir = vec3(0.0, 1.0, 0.0);
 uniform vec3 moon_color = vec3(0.75, 0.82, 1.0);
+uniform vec3 light_dir = vec3(0.0, 1.0, 0.0);              // what lights the clouds: the sun, then the moon
 uniform vec3 cloud_light = vec3(1.0);
 uniform vec3 cloud_dark = vec3(0.45, 0.5, 0.6);
 uniform float cloud_spin = 0.0;              // turns
@@ -47,13 +53,14 @@ void sky() {
 	vec3 d = EYEDIR;
 	float up = max(d.y, 0.0);
 	float t = 1.0 - exp(-up * 3.4);
-	vec3 col = mix(horizon_color, zenith_color, clamp(t * 1.05, 0.0, 1.0));
+	vec2 flat_d = normalize(d.xz + 1e-5);
+	vec2 flat_s = normalize(sun_dir.xz + 1e-5);
+	vec3 horizon = mix(horizon_away, horizon_color, smoothstep(-0.7, 0.75, dot(flat_d, flat_s)));
+	vec3 col = mix(horizon, zenith_color, clamp(t * 1.05, 0.0, 1.0));
 	float cs = max(dot(d, sun_dir), 0.0);
 	float above = smoothstep(-0.12, 0.02, sun_dir.y);
 	// light scattered around the sun, wider along the horizon when it is low
 	float low = 1.0 - smoothstep(0.0, 0.45, sun_dir.y);
-	vec2 flat_d = normalize(d.xz + 1e-5);
-	vec2 flat_s = normalize(sun_dir.xz + 1e-5);
 	float belt = pow(max(dot(flat_d, flat_s), 0.0), 3.0) * exp(-up * 7.0) * low;
 	vec3 glow = sun_color * (pow(cs, 6.0) * 0.22 + pow(cs, 48.0) * 0.5 + pow(cs, 420.0) * 1.6 + belt * 0.6) * sun_glow * above;
 	col += glow * (1.0 - overcast * 0.85);
@@ -75,20 +82,32 @@ void sky() {
 	}
 	// clouds
 	if (d.y > 0.0) {
-		vec2 uv = vec2(atan(d.x, -d.z) / 6.2831853 + cloud_spin, acos(clamp(d.y, -1.0, 1.0)) / 1.5707963);
-		uv.y = clamp(uv.y, 0.002, 0.995);
-		vec3 c = textureLod(clouds, uv, 0.0).rgb;
-		float a = smoothstep(1.0 - coverage, 1.0 - coverage * 0.35, c.r + 0.02);
-		vec3 lit = mix(cloud_dark, cloud_light, c.g * c.g);
-		lit += sun_color * pow(cs, 9.0) * (1.0 - a * 0.7) * 0.9 * sun_glow * above;      // edges glow against the sun
-		vec3 grey = mix(cloud_dark, cloud_light, 0.18 + c.b * 0.55) * 0.92;
-		a = mix(a, 1.0, overcast);
-		lit = mix(lit, grey, overcast) + vec3(0.8, 0.85, 1.0) * flash * (0.4 + c.b);
-		float haze = smoothstep(0.0, 0.16, d.y);                                       // far clouds sink into the haze
-		col = mix(col, lit, a * mix(0.35, 1.0, haze));
-		col = mix(horizon_color, col, mix(1.0, haze, 0.55 * overcast + 0.25));
+		float turn = cloud_spin * 6.2831853;
+		float e = asin(clamp(d.y, 0.0, 1.0)) / 1.5707963;
+		vec2 uv = vec2(atan(d.x, -d.z) / 6.2831853 + cloud_spin, clamp(pow(1.0 - e, 1.7), 0.002, 0.997));
+		if (overcast < 0.99) {
+			vec4 a = textureLod(clouds_a, uv, 0.0);
+			vec4 b = textureLod(clouds_b, uv, 0.0);
+			// the light's direction as the turned cloud map sees it
+			vec3 l = vec3(light_dir.x * cos(turn) - light_dir.z * sin(turn), light_dir.y, light_dir.z * cos(turn) + light_dir.x * sin(turn));
+			vec4 w = max(vec4(l.x, -l.x, l.z, -l.z), vec4(0.0));
+			float light = a.r * a.r * max(l.y, 0.0) * max(l.y, 0.0) + dot(b * b, w * w);
+			float cl = max(dot(d, light_dir), 0.0);
+			float phase = 0.78 + 0.45 * pow(cl, 3.0) + 1.7 * pow(cl, 9.0) * (1.0 - a.a * 0.75);      // edges glow against the sun
+			vec3 lit = cloud_light * light * phase * 1.45 + cloud_dark * a.g * a.g;
+			float far = 1.0 - exp(-a.b * 2.4);                                                    // far clouds sink into the haze
+			lit = mix(lit, horizon + sun_color * belt * 0.4 * sun_glow * above, far * 0.72);
+			col = mix(col, lit, smoothstep(1.0 - coverage, 1.0, a.a + (1.0 - coverage) * a.a) * (1.0 - overcast));
+		}
+		if (overcast > 0.01) {
+			float deck = textureLod(clouds, vec2(uv.x, clamp(1.0 - e, 0.002, 0.995)), 0.0).b;
+			vec3 grey = mix(cloud_dark, cloud_light, 0.18 + deck * 0.55) * 0.92;
+			col = mix(col, grey + vec3(0.8, 0.85, 1.0) * flash * (0.4 + deck), overcast);
+			col = mix(horizon_color, col, mix(1.0, smoothstep(0.0, 0.16, d.y), 0.8 * overcast));
+		}
 	} else {
-		col = mix(horizon_color, ground_color, smoothstep(0.0, 0.25, -d.y));
+		// under the horizon: the haze first (distant land takes its colour from here), then the ground
+		col = mix(horizon, ground_color, smoothstep(0.3, 0.85, -d.y));
 	}
 	COLOR = max(col, vec3(0.0));
 }

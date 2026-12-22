@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cofejq6su45qu"
-path.s3tc="res://.godot/imported/TexturesCom_Shrub_NestedSpruce01_512_albedo_diffuse.png-a0aee215d2ad48f84ef54d87400e11cc.s3tc.ctex"
-path.etc2="res://.godot/imported/TexturesCom_Shrub_NestedSpruce01_512_albedo_diffuse.png-a0aee215d2ad48f84ef54d87400e11cc.etc2.ctex"
+uid="uid://k2ppfqkc3ics"
+path.s3tc="res://.godot/imported/encino_spray.png-9d85c6db61def61e04f6296d5039435c.s3tc.ctex"
+path.etc2="res://.godot/imported/encino_spray.png-9d85c6db61def61e04f6296d5039435c.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/vegetation/spruce/textures/TexturesCom_Shrub_NestedSpruce01_512_albedo_diffuse.png"
-dest_files=["res://.godot/imported/TexturesCom_Shrub_NestedSpruce01_512_albedo_diffuse.png-a0aee215d2ad48f84ef54d87400e11cc.s3tc.ctex", "res://.godot/imported/TexturesCom_Shrub_NestedSpruce01_512_albedo_diffuse.png-a0aee215d2ad48f84ef54d87400e11cc.etc2.ctex"]
+source_file="res://assets/models/vegetation/encino/textures/encino_spray.png"
+dest_files=["res://.godot/imported/encino_spray.png-9d85c6db61def61e04f6296d5039435c.s3tc.ctex", "res://.godot/imported/encino_spray.png-9d85c6db61def61e04f6296d5039435c.etc2.ctex"]
 
 [params]
 

@@ -4,13 +4,13 @@
   {
    "name": "pine",
    "path": "res://assets/models/vegetation/pine/pine.gltf",
-   "height": 14.0,
-   "width": 10.89,
-   "tris": 1650,
+   "height": 16.5,
+   "width": 7.8,
+   "tris": 1728,
    "trunk": 0.35,
-   "near": 130,
+   "near": 140,
    "far": 2200,
-   "wind": 0.5,
+   "wind": 0.45,
    "tint": [
     1.0,
     1.0,
@@ -19,53 +19,61 @@
    ],
    "impostor": {
     "rect": [
-     0.0263671875,
+     0.0654296875,
      0.0,
-     0.197265625,
+     0.119140625,
      0.25
     ],
     "size": [
-     11.268,
-     14.28
+     8.021,
+     16.83
     ]
    },
-   "title": "Pine Tree [Game-ready]",
-   "author": "Oskar \"K1TT3N\" Adamczyk",
-   "url": "https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478",
-   "license": "CC BY 4.0"
+   "title": "Ocote (tall)",
+   "author": "Mini Horizon",
+   "url": "",
+   "license": "own",
+   "crown": [
+    0.7,
+    0.33
+   ]
   },
   {
    "name": "spruce",
    "path": "res://assets/models/vegetation/spruce/spruce.gltf",
-   "height": 13.0,
-   "width": 9.63,
-   "tris": 3640,
-   "trunk": 0.35,
-   "near": 110,
+   "height": 11.0,
+   "width": 6.27,
+   "tris": 1772,
+   "trunk": 0.3,
+   "near": 120,
    "far": 2200,
-   "wind": 0.4,
+   "wind": 0.45,
    "tint": [
-    0.95,
-    1.4,
-    0.62,
-    0.85
+    1.0,
+    1.0,
+    1.0,
+    0.0
    ],
    "impostor": {
     "rect": [
-     0.25,
-     0.041015625,
-     0.25,
-     0.208984375
+     0.296875,
+     0.0,
+     0.15625,
+     0.25
     ],
     "size": [
-     15.743,
-     13.16
+     7.013,
+     11.22
     ]
    },
-   "title": "Low-Poly Game-Ready Spruce Tree",
-   "author": "Dark_Knife15",
-   "url": "https://sketchfab.com/3d-models/low-poly-game-ready-spruce-tree-ef06bbc949b64e81a5016e18d3263416",
-   "license": "CC BY 4.0"
+   "title": "Ocote (young)",
+   "author": "Mini Horizon",
+   "url": "",
+   "license": "own",
+   "crown": [
+    0.6,
+    0.44
+   ]
   },
   {
    "name": "broadleaf",
@@ -510,6 +518,43 @@
    "crown": [
     0.55,
     0.48
+   ]
+  },
+  {
+   "name": "encino",
+   "path": "res://assets/models/vegetation/encino/encino.gltf",
+   "height": 8.6,
+   "width": 10.17,
+   "tris": 1458,
+   "trunk": 0.35,
+   "near": 105,
+   "far": 1900,
+   "wind": 0.45,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.75,
+     0.80078125,
+     0.25,
+     0.19921875
+    ],
+    "size": [
+     10.936,
+     8.715
+    ]
+   },
+   "title": "Encino",
+   "author": "Mini Horizon",
+   "url": "",
+   "license": "own",
+   "crown": [
+    0.66,
+    0.36
    ]
   }
  ]

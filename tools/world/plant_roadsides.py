@@ -23,8 +23,17 @@ H = np.fromfile(os.path.join(G, 'height_a.bin'), '<f4').reshape(n, n)
 gz, gx = np.gradient(H, sp); steep = np.hypot(gx, gz)
 rng = np.random.default_rng(2024)
 
+# the woods: ocote pines, with encino oaks among them on the lower slopes, in patches (by position: the same every time)
+WOODS = [KIND[k] for k in ('pine', 'spruce', 'encino')]
+tree = np.isin(veg[:, 0].astype(int), WOODS); vx, vy, vz = veg[tree, 1], veg[tree, 2], veg[tree, 3]
+dice = np.modf(np.abs(np.sin(vx * 12.9898 + vz * 78.233) * 43758.547))[0]; dice2 = np.modf(dice * 971.3)[0]
+patch = .5 + .5 * np.sin(vx * .011 + 1.3 * np.sin(vz * .007)) * np.sin(vz * .013 + 1.1 * np.sin(vx * .006))
+gap = free[np.clip(np.round((vz - ar['z0']) / sp).astype(int), 0, n - 1), np.clip(np.round((vx - ar['x0']) / sp).astype(int), 0, n - 1)]
+oak = (dice < np.clip(.62 - vy / 560, 0, .55) * 1.5 * patch) & (gap > 4.5)
+veg[tree, 0] = np.where(oak, KIND['encino'], np.where(dice2 < np.clip(.3 + vy / 1500, .3, .6), KIND['spruce'], KIND['pine']))
+
 CLEAR = {'jacaranda': 3.4, 'tabachin': 3.4, 'huizache': 2.8, 'bugambilia': 2.0, 'maguey': 1.6, 'cactus_column': 2.0, 'yucca_tall': 2.0, 'bush': 1.6, 'palm_fan': 3.0}
-GAP = {'jacaranda': 7.0, 'tabachin': 7.0, 'huizache': 5.0, 'bugambilia': 3.0, 'maguey': 1.7, 'cactus_column': 2.0, 'yucca_tall': 2.4, 'bush': 1.6, 'palm_fan': 5.0}
+GAP = {'encino': 6.0, 'jacaranda': 7.0, 'tabachin': 7.0, 'huizache': 5.0, 'bugambilia': 3.0, 'maguey': 1.7, 'cactus_column': 2.0, 'yucca_tall': 2.4, 'bush': 1.6, 'palm_fan': 5.0}
 AVOID = [(c['pos'][0], c['pos'][2], {'salto': 60.0, 'granero': 30.0, 'mirador': 26.0, 'letrero': 12.0}.get(c['kind'], 0.0))
          for c in json.load(open(os.path.join(W, 'challenges.json')))['challenges']]
 taken = {}                                                      # 8 m cells: (x, z, gap) of what stands there
@@ -95,7 +104,7 @@ for r in json.load(open(os.path.join(W, 'roads.json')))['roads']:
         p, q = pos(s), pos(min(s + 2, d[-1])); v = q - p; m = math.hypot(v[0], v[2])
         if m > .1:
             sd = rng.choice([-1, 1]); dry = p[2] < -300 or p[0] > 600
-            kind = rng.choice(['bugambilia', 'maguey', 'bush', 'cactus_column', 'yucca_tall', 'huizache'], p=[.2, .34, .16, .12, .08, .1] if dry else [.32, .28, .24, .03, .03, .1])
+            kind = rng.choice(['bugambilia', 'maguey', 'bush', 'cactus_column', 'yucca_tall', 'huizache'], p=[.1, .38, .22, .12, .08, .1] if dry else [.15, .28, .36, .04, .05, .12])
             for _ in range(rng.integers(1, 6 if kind in ('maguey', 'bugambilia', 'bush') else 3)):
                 o = r['hw'] + (6.4 if kind == 'huizache' else 3.4) + rng.uniform(0, 5.5); u = rng.uniform(-6, 6)
                 plant(kind, p[0] - v[2] / m * o * sd + v[0] / m * u, p[2] + v[0] / m * o * sd + v[2] / m * u, rng.uniform(.75, 1.25), p[1])

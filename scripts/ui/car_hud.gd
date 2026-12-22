@@ -10,6 +10,7 @@ extends CanvasLayer
 
 const KEYS: Array = [["W S", "Acelerar y frenar"], ["A D", "Girar"], ["ESPACIO", "Freno de mano"], ["R", "Rebobinar"],
 		["T", "Volver a la calle"], ["C", "Cámara"], ["M", "Mapa"], ["F", "Foto"]]
+var _root: Control
 
 
 func _ready() -> void:
@@ -28,10 +29,15 @@ func _ready() -> void:
 	dial.offset_bottom = -margin.y
 	car.gear_changed.connect(dial.set_gear)
 	dial.set_gear(car.gear)                        # signals do not replay the initial state
+	_root = root
+
+
+## The keys, the first few drives (called when the player gets the car).
+func show_hints() -> void:
 	var shown := int(SaveManager.stat("hud_hints", 0))
 	if shown < hint_drives:
 		SaveManager.set_stat("hud_hints", shown + 1, false)
-		_show_keys(root)
+		_show_keys(_root)
 
 
 func _show_keys(root: Control) -> void:

@@ -203,6 +203,7 @@ func play() -> void:
 	_loading.visible = true
 	await get_tree().process_frame
 	await get_tree().process_frame
+	GameManager.arriving = true
 	get_tree().change_scene_to_file(level_scene)
 
 

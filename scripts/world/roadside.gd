@@ -9,6 +9,8 @@ extends Node3D
 @export var cell: float = 250.0
 @export var views: Dictionary = {"guardrail": 420.0, "delineator": 190.0, "shrine": 260.0, "sign_board": 420.0, "sign_name": 320.0, "boulder": 420.0, "sign": 260.0}
 @export var text_view: float = 170.0
+@export var lava_height: float = 640.0                ## boulders above this are the volcano's
+@export var lava_tint: Color = Color(0.36, 0.36, 0.4)
 @export_group("Moving things")
 @export var turbine_speed: float = 1.1               ## rad/s
 @export var windpump_speed: float = 2.4
@@ -16,6 +18,7 @@ extends Node3D
 
 const SOLID: PackedStringArray = ["shrine", "boulder_a", "boulder_b", "boulder_c"]
 var _shapes: Dictionary = {}
+var _lava_mat: Material
 var _spin: Array[Array] = []                          # [node, rad/s]
 var _beam: Node3D
 var _beam_mat: ShaderMaterial
@@ -79,9 +82,17 @@ func _scatter(kind: String, list: Array) -> void:
 			local.append(Transform3D(t.basis, t.origin - origin))
 		var mi := KitMaterials.scatter(self, kind, local, view + cell * 0.5)
 		mi.position = origin
+		if kind.begins_with("boulder") and origin.y > lava_height:            # up the volcano: dark lava, not brown stone
+			mi.material_override = _lava()
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind in ["guardrail", "sign_board"] or kind in SOLID else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if kind in SOLID:
 			_solid(kind, spots)
+
+
+func _lava() -> Material:
+	if _lava_mat == null:
+		_lava_mat = KitMaterials.triplanar("rock_face_03", 0.42, lava_tint)
+	return _lava_mat
 
 
 ## Boulders worth a crash and the shrines are solid (small stones are not).
