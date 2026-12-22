@@ -147,6 +147,7 @@
      ],
      "radius": 7.0,
      "text": "Recoge las piezas de Lupe",
+     "model": "caja_piezas",
      "line": "Las dejaron tiradas por el valle. Te las marco en el mapa."
     },
     {
@@ -448,6 +449,1148 @@
     "letter": "M",
     "status": "locked",
     "requires": "Completa «Taxi de Ciudad Alta»"
+   }
+  },
+  {
+   "id": "avioneta",
+   "giver": "Toña",
+   "start": {
+    "pos": [
+     -488.05,
+     107.58,
+     -15.78
+    ],
+    "yaw": 0.5411,
+    "road": "avioneta",
+    "hw": 5.0
+   },
+   "intro": [
+    "¿Tú eres quien trae loco al valle? Yo soy Toña, y esa de arriba es la Golondrina.",
+    "Del festival al faro. Tú por la carretera, yo por el aire. ¡Nos vemos allá!"
+   ],
+   "steps": [
+    {
+     "type": "plane",
+     "at": {
+      "pos": [
+       -1625.79,
+       75.2,
+       1939.35
+      ],
+      "yaw": -2.3888,
+      "road": "avioneta",
+      "hw": 8.0
+     },
+     "radius": 16.0,
+     "route": "avioneta",
+     "seconds": 133.8,
+     "text": "Llega al faro antes que la avioneta",
+     "path": [
+      [
+       -479.2,
+       123.1,
+       -35.2
+      ],
+      [
+       -473.2,
+       124.3,
+       -24.9
+      ],
+      [
+       -465.9,
+       125.4,
+       -13.4
+      ],
+      [
+       -457.4,
+       126.3,
+       -0.8
+      ],
+      [
+       -447.8,
+       127.1,
+       12.7
+      ],
+      [
+       -437.4,
+       127.7,
+       26.9
+      ],
+      [
+       -426.3,
+       127.9,
+       41.5
+      ],
+      [
+       -415.0,
+       127.9,
+       56.5
+      ],
+      [
+       -403.9,
+       127.6,
+       71.8
+      ],
+      [
+       -393.5,
+       127.1,
+       87.2
+      ],
+      [
+       -384.2,
+       126.6,
+       102.9
+      ],
+      [
+       -376.4,
+       126.0,
+       118.9
+      ],
+      [
+       -370.6,
+       125.3,
+       135.0
+      ],
+      [
+       -367.0,
+       124.7,
+       151.3
+      ],
+      [
+       -366.0,
+       124.0,
+       167.7
+      ],
+      [
+       -367.6,
+       123.2,
+       183.9
+      ],
+      [
+       -371.8,
+       122.3,
+       199.8
+      ],
+      [
+       -378.8,
+       121.6,
+       215.3
+      ],
+      [
+       -388.2,
+       120.6,
+       230.2
+      ],
+      [
+       -400.0,
+       119.6,
+       244.4
+      ],
+      [
+       -413.8,
+       119.0,
+       258.0
+      ],
+      [
+       -429.2,
+       118.7,
+       271.0
+      ],
+      [
+       -446.0,
+       118.9,
+       283.5
+      ],
+      [
+       -463.8,
+       119.3,
+       295.8
+      ],
+      [
+       -482.2,
+       120.0,
+       308.1
+      ],
+      [
+       -500.9,
+       120.8,
+       320.5
+      ],
+      [
+       -519.4,
+       121.7,
+       333.4
+      ],
+      [
+       -537.6,
+       122.8,
+       346.8
+      ],
+      [
+       -555.2,
+       124.0,
+       360.9
+      ],
+      [
+       -571.9,
+       125.5,
+       375.7
+      ],
+      [
+       -587.7,
+       127.2,
+       391.3
+      ],
+      [
+       -602.3,
+       129.1,
+       407.7
+      ],
+      [
+       -615.7,
+       131.1,
+       424.8
+      ],
+      [
+       -627.8,
+       133.2,
+       442.4
+      ],
+      [
+       -638.5,
+       135.5,
+       460.5
+      ],
+      [
+       -647.8,
+       137.8,
+       479.0
+      ],
+      [
+       -655.8,
+       140.3,
+       497.7
+      ],
+      [
+       -662.4,
+       142.7,
+       516.7
+      ],
+      [
+       -667.9,
+       145.2,
+       535.8
+      ],
+      [
+       -672.3,
+       147.5,
+       555.0
+      ],
+      [
+       -676.0,
+       149.5,
+       574.3
+      ],
+      [
+       -679.2,
+       151.4,
+       593.8
+      ],
+      [
+       -682.4,
+       153.2,
+       613.4
+      ],
+      [
+       -685.8,
+       154.8,
+       633.1
+      ],
+      [
+       -689.9,
+       156.4,
+       652.9
+      ],
+      [
+       -694.7,
+       158.1,
+       672.8
+      ],
+      [
+       -700.5,
+       159.7,
+       692.8
+      ],
+      [
+       -707.2,
+       161.4,
+       712.8
+      ],
+      [
+       -714.6,
+       163.3,
+       732.9
+      ],
+      [
+       -722.6,
+       165.3,
+       753.0
+      ],
+      [
+       -730.6,
+       167.5,
+       773.0
+      ],
+      [
+       -738.3,
+       169.9,
+       793.0
+      ],
+      [
+       -745.4,
+       172.6,
+       813.0
+      ],
+      [
+       -751.4,
+       175.4,
+       832.8
+      ],
+      [
+       -756.1,
+       178.2,
+       852.5
+      ],
+      [
+       -759.4,
+       180.9,
+       871.9
+      ],
+      [
+       -761.3,
+       183.5,
+       891.2
+      ],
+      [
+       -762.1,
+       185.9,
+       910.3
+      ],
+      [
+       -761.9,
+       188.3,
+       929.2
+      ],
+      [
+       -761.3,
+       190.4,
+       948.1
+      ],
+      [
+       -760.7,
+       192.5,
+       967.0
+      ],
+      [
+       -760.5,
+       194.5,
+       985.9
+      ],
+      [
+       -761.2,
+       196.7,
+       1005.1
+      ],
+      [
+       -763.0,
+       199.0,
+       1024.5
+      ],
+      [
+       -766.1,
+       201.5,
+       1044.2
+      ],
+      [
+       -770.6,
+       204.1,
+       1064.3
+      ],
+      [
+       -776.3,
+       206.7,
+       1084.7
+      ],
+      [
+       -783.0,
+       209.1,
+       1105.5
+      ],
+      [
+       -790.7,
+       211.1,
+       1126.5
+      ],
+      [
+       -799.1,
+       212.8,
+       1147.7
+      ],
+      [
+       -808.0,
+       214.0,
+       1169.1
+      ],
+      [
+       -817.2,
+       214.9,
+       1190.7
+      ],
+      [
+       -826.7,
+       215.4,
+       1212.3
+      ],
+      [
+       -836.3,
+       215.6,
+       1233.9
+      ],
+      [
+       -846.2,
+       215.6,
+       1255.4
+      ],
+      [
+       -856.3,
+       215.2,
+       1276.8
+      ],
+      [
+       -866.8,
+       214.7,
+       1297.8
+      ],
+      [
+       -877.7,
+       214.0,
+       1318.5
+      ],
+      [
+       -889.2,
+       213.3,
+       1338.7
+      ],
+      [
+       -901.3,
+       212.9,
+       1358.4
+      ],
+      [
+       -914.3,
+       213.1,
+       1377.4
+      ],
+      [
+       -928.0,
+       214.4,
+       1395.8
+      ],
+      [
+       -942.5,
+       217.0,
+       1413.5
+      ],
+      [
+       -957.7,
+       220.7,
+       1430.7
+      ],
+      [
+       -973.4,
+       225.4,
+       1447.5
+      ],
+      [
+       -989.5,
+       230.6,
+       1464.1
+      ],
+      [
+       -1005.6,
+       235.4,
+       1480.6
+      ],
+      [
+       -1021.7,
+       239.3,
+       1497.1
+      ],
+      [
+       -1037.4,
+       241.8,
+       1514.0
+      ],
+      [
+       -1052.7,
+       242.7,
+       1531.3
+      ],
+      [
+       -1067.3,
+       241.9,
+       1549.1
+      ],
+      [
+       -1081.3,
+       239.4,
+       1567.4
+      ],
+      [
+       -1094.7,
+       235.4,
+       1586.3
+      ],
+      [
+       -1107.6,
+       230.4,
+       1605.5
+      ],
+      [
+       -1119.9,
+       224.9,
+       1625.0
+      ],
+      [
+       -1131.9,
+       219.6,
+       1644.8
+      ],
+      [
+       -1143.5,
+       214.9,
+       1664.6
+      ],
+      [
+       -1154.8,
+       211.2,
+       1684.4
+      ],
+      [
+       -1165.9,
+       208.3,
+       1704.0
+      ],
+      [
+       -1176.4,
+       205.9,
+       1723.6
+      ],
+      [
+       -1186.5,
+       203.8,
+       1742.9
+      ],
+      [
+       -1195.8,
+       201.8,
+       1762.0
+      ],
+      [
+       -1204.3,
+       199.8,
+       1780.9
+      ],
+      [
+       -1212.0,
+       197.8,
+       1799.4
+      ],
+      [
+       -1218.9,
+       195.8,
+       1817.5
+      ],
+      [
+       -1225.1,
+       193.7,
+       1834.9
+      ],
+      [
+       -1230.8,
+       191.4,
+       1851.6
+      ],
+      [
+       -1236.5,
+       188.7,
+       1867.2
+      ],
+      [
+       -1242.4,
+       185.7,
+       1881.7
+      ],
+      [
+       -1248.7,
+       182.4,
+       1894.9
+      ],
+      [
+       -1255.8,
+       179.0,
+       1906.7
+      ],
+      [
+       -1263.8,
+       175.6,
+       1917.3
+      ],
+      [
+       -1272.5,
+       172.2,
+       1926.6
+      ],
+      [
+       -1281.9,
+       168.8,
+       1935.0
+      ],
+      [
+       -1292.0,
+       165.3,
+       1942.7
+      ],
+      [
+       -1302.4,
+       161.7,
+       1949.9
+      ],
+      [
+       -1313.2,
+       158.0,
+       1956.7
+      ],
+      [
+       -1324.3,
+       153.7,
+       1963.1
+      ],
+      [
+       -1335.9,
+       149.6,
+       1969.2
+      ],
+      [
+       -1348.2,
+       145.8,
+       1974.8
+      ],
+      [
+       -1361.3,
+       142.3,
+       1979.7
+      ],
+      [
+       -1375.4,
+       138.9,
+       1983.7
+      ],
+      [
+       -1390.7,
+       135.6,
+       1986.6
+      ],
+      [
+       -1407.2,
+       132.3,
+       1988.3
+      ],
+      [
+       -1424.9,
+       128.9,
+       1988.5
+      ],
+      [
+       -1443.5,
+       125.6,
+       1987.4
+      ],
+      [
+       -1462.9,
+       122.4,
+       1984.7
+      ],
+      [
+       -1482.7,
+       119.2,
+       1980.6
+      ],
+      [
+       -1502.6,
+       115.8,
+       1975.0
+      ],
+      [
+       -1522.2,
+       112.3,
+       1968.0
+      ],
+      [
+       -1541.3,
+       108.6,
+       1959.5
+      ],
+      [
+       -1559.5,
+       104.7,
+       1949.6
+      ],
+      [
+       -1576.6,
+       100.9,
+       1938.4
+      ],
+      [
+       -1592.3,
+       97.1,
+       1926.2
+      ],
+      [
+       -1606.7,
+       95.3,
+       1913.0
+      ],
+      [
+       -1619.5,
+       95.9,
+       1899.4
+      ],
+      [
+       -1630.7,
+       96.8,
+       1885.6
+      ],
+      [
+       -1640.5,
+       98.1,
+       1872.0
+      ],
+      [
+       -1648.8,
+       99.8,
+       1859.0
+      ],
+      [
+       -1655.7,
+       101.9,
+       1847.1
+      ]
+     ],
+     "every": 24.0,
+     "line": "¡Motor a fondo! La Golondrina no espera a nadie."
+    }
+   ],
+   "outro": "¡Me ganaste por abajo! Mariana anda hecha un nervio en el festival: algo pasó con el trofeo.",
+   "credits": 18000,
+   "fame": 3500,
+   "after": "llega_tiempo",
+   "event_data": {
+    "type": "especial",
+    "name": "Contra la Avioneta",
+    "difficulty": 3,
+    "reward": 18000,
+    "giver": "Toña",
+    "letter": "T",
+    "idea": 36,
+    "desc": "Del festival al faro contra la avioneta de Toña: ella vuela sobre la carretera, tú vas por abajo.",
+    "id": "avioneta",
+    "pos": [
+     -488.05,
+     107.58,
+     -15.78
+    ]
+   }
+  },
+  {
+   "id": "ladron",
+   "giver": "Mariana",
+   "start": {
+    "pos": [
+     -493.06,
+     97.79,
+     -229.5
+    ],
+    "yaw": -3.0555,
+    "road": "ladron",
+    "hw": 5.0
+   },
+   "intro": [
+    "¡Se llevaron el trofeo del festival! Va en ese carro negro, rumbo a Tlacotal.",
+    "Pégatele hasta que no le quede de otra que pararse."
+   ],
+   "steps": [
+    {
+     "type": "chase",
+     "route": "ladron",
+     "car": "jaguarundi_sombra",
+     "skin": "negro_obsidiana",
+     "name": "El Ladrón",
+     "ahead": 75.0,
+     "reach": 13.0,
+     "hold": 5.0,
+     "lost": 420.0,
+     "text": "Alcanza al ladrón y no te le despegues",
+     "line": "¡Ahí va! ¡No lo pierdas de vista!"
+    },
+    {
+     "type": "stop",
+     "at": {
+      "ref": "chase",
+      "pos": [
+       0,
+       0,
+       0
+      ]
+     },
+     "radius": 22.0,
+     "text": "Detente junto a su carro",
+     "line": "¡Ya se paró! Recoge el trofeo."
+    }
+   ],
+   "outro": "¡El trofeo está de regreso! Oye, Nadia, la fotógrafa del festival, necesita que la subas al volcán. De madrugada.",
+   "credits": 20000,
+   "fame": 3500,
+   "after": "avioneta",
+   "event_data": {
+    "type": "historia",
+    "name": "Alto al Ladrón",
+    "difficulty": 3,
+    "reward": 20000,
+    "giver": "Mariana",
+    "letter": "M",
+    "idea": 49,
+    "desc": "Se robaron el trofeo del festival. Alcanza al carro que se lo lleva antes de que se pierda en San Lucero.",
+    "id": "ladron",
+    "pos": [
+     -493.06,
+     97.79,
+     -229.5
+    ]
+   }
+  },
+  {
+   "id": "amanecer",
+   "giver": "Nadia",
+   "start": {
+    "pos": [
+     -746.28,
+     243.99,
+     1466.55
+    ],
+    "yaw": 2.589,
+    "road": "volcan_1",
+    "hw": 5.0
+   },
+   "intro": [
+    "Soy Nadia. Quiero la foto del sol saliendo detrás del mar, desde el volcán.",
+    "Todavía está oscuro. Si subimos ya, alcanzamos."
+   ],
+   "weather": "clear",
+   "steps": [
+    {
+     "type": "deliver",
+     "at": {
+      "pos": [
+       553.65,
+       949.42,
+       1522.31
+      ],
+      "yaw": 1.921,
+      "road": "crater_t1",
+      "hw": 3.8
+     },
+     "radius": 14.0,
+     "time": 375,
+     "cargo": "",
+     "fragile": false,
+     "hour": 5.0,
+     "hour_to": 5.95,
+     "text": "Llega a la cima antes de que amanezca",
+     "line": "Con cuidado en la terracería: abajo no hay nada.",
+     "fail": "Salió el sol sin nosotros"
+    },
+    {
+     "type": "photo",
+     "at": {
+      "pos": [
+       553.65,
+       949.42,
+       1522.31
+      ],
+      "yaw": 1.921,
+      "road": "crater_t1",
+      "hw": 3.8
+     },
+     "radius": 60.0,
+     "hour": 6.3,
+     "text": "Toma la foto del amanecer (tecla F, Modo Foto)",
+     "line": "¡Mira nomás esa luz! Busca el sol y toma la foto."
+    }
+   ],
+   "outro": "Qué chulada. Va a ser la portada del festival. Don Chema dice que anoche vio una luz rara por el río.",
+   "credits": 16000,
+   "fame": 3500,
+   "after": "ladron",
+   "event_data": {
+    "type": "historia",
+    "name": "Amanecer en la Cima",
+    "difficulty": 2,
+    "reward": 16000,
+    "giver": "Nadia",
+    "letter": "N",
+    "idea": 74,
+    "desc": "Sube al volcán antes de que salga el sol y toma la foto del amanecer.",
+    "id": "amanecer",
+    "pos": [
+     -746.28,
+     243.99,
+     1466.55
+    ]
+   }
+  },
+  {
+   "id": "cometa",
+   "giver": "Don Chema",
+   "start": {
+    "pos": [
+     -1258.2,
+     39.71,
+     -499.4
+    ],
+    "yaw": -1.448,
+    "road": "san_lucero_lago_3",
+    "hw": 5.0
+   },
+   "intro": [
+    "Joven, quédese quieto tantito y mire para arriba.",
+    "Mi abuelo decía que si alcanzas la luz antes de que se apague, te concede uno."
+   ],
+   "weather": "clear",
+   "steps": [
+    {
+     "type": "comet",
+     "at": {
+      "pos": [
+       858.42,
+       37.72,
+       -249.76
+      ],
+      "yaw": 2.3015,
+      "road": "rio",
+      "hw": 3.8
+     },
+     "land": [
+      851.55,
+      38.06,
+      -257.43
+     ],
+     "path": [
+      [
+       -1848.5,
+       1088.9,
+       642.6
+      ],
+      [
+       -1511.0,
+       915.7,
+       469.4
+      ],
+      [
+       -1173.5,
+       750.9,
+       310.6
+      ],
+      [
+       -836.0,
+       595.6,
+       166.8
+      ],
+      [
+       -498.5,
+       450.8,
+       39.5
+      ],
+      [
+       -161.0,
+       318.2,
+       -70.1
+      ],
+      [
+       176.5,
+       200.4,
+       -159.5
+      ],
+      [
+       514.0,
+       102.2,
+       -225.1
+      ],
+      [
+       851.5,
+       38.9,
+       -257.4
+      ]
+     ],
+     "seconds": 17.0,
+     "time": 180,
+     "radius": 15.0,
+     "hour": 22.4,
+     "text": "Sigue al cometa hasta donde cae",
+     "line": "¡Ahí viene! ¡Ándele, sígalo!",
+     "fail": "La luz se apagó"
+    }
+   ],
+   "outro": "Todavía está caliente... Pida su deseo, joven. Yo ya pedí el mío.",
+   "credits": 25000,
+   "fame": 4000,
+   "after": "amanecer",
+   "event_data": {
+    "id": "cometa",
+    "type": "especial",
+    "name": "El Cometa",
+    "pos": [
+     -1258.2,
+     39.71,
+     -499.4
+    ],
+    "idea": 38,
+    "desc": "Una luz cruza la noche y cae en el valle. Llega a ella antes de que se apague.",
+    "difficulty": 2,
+    "reward": 25000,
+    "status": "locked",
+    "requires": "Completa la historia",
+    "giver": "Don Chema",
+    "letter": "C"
+   }
+  },
+  {
+   "id": "gran_noche",
+   "giver": "Mariana",
+   "start": {
+    "pos": [
+     -494.86,
+     107.46,
+     -105.83
+    ],
+    "yaw": -3.124,
+    "road": "carretera_lago",
+    "hw": 5.0
+   },
+   "intro": [
+    "Hoy se acaba el festival, y todo el valle viene a ver el cielo.",
+    "Los coheteros dejaron las cajas en tres lugares. Sin ellas no hay noche."
+   ],
+   "weather": "clear",
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      {
+       "pos": [
+        -1110.21,
+        35.14,
+        -833.38
+       ],
+       "yaw": -2.2836,
+       "road": "tlacotal_0",
+       "hw": 5.0,
+       "name": "Cohetes de Tlacotal"
+      },
+      {
+       "pos": [
+        -1291.75,
+        142.12,
+        444.81
+       ],
+       "yaw": 1.8587,
+       "road": "ribera_sur_1",
+       "hw": 5.0,
+       "name": "Cohetes de la ribera"
+      },
+      {
+       "pos": [
+        -350.9,
+        80.57,
+        264.76
+       ],
+       "yaw": 2.9604,
+       "road": "carretera_lago",
+       "hw": 5.0,
+       "name": "Cohetes del llano"
+      }
+     ],
+     "radius": 7.0,
+     "model": "caja_cohetes",
+     "word": "CAJA",
+     "time": 325,
+     "hour": 18.2,
+     "hour_to": 19.6,
+     "text": "Junta las tres cajas de cohetes",
+     "line": "Te las marco en el mapa. ¡Córrele, que ya se mete el sol!",
+     "fail": "Empezó la noche sin cohetes"
+    },
+    {
+     "type": "deliver",
+     "at": {
+      "pos": [
+       -494.86,
+       107.46,
+       -105.83
+      ],
+      "yaw": -3.124,
+      "road": "carretera_lago",
+      "hw": 5.0
+     },
+     "radius": 11.0,
+     "time": 70,
+     "cargo": "Cohetes",
+     "fragile": true,
+     "hour": 19.6,
+     "hour_to": 20.4,
+     "text": "Lleva los cohetes al festival",
+     "line": "¡Son todos! Tráelos con cuidado: un buen golpe y truenan aquí mismo.",
+     "fail": "El público se fue a su casa"
+    },
+    {
+     "type": "show",
+     "seconds": 24.0,
+     "rockets": 46,
+     "hour": 20.6,
+     "text": "Disfruta el espectáculo",
+     "line": "Lo lograste. Apaga el motor y mira para arriba."
+    }
+   ],
+   "outro": "Este festival ya es tan tuyo como mío. Las llaves del prototipo están en tu garage. ¡Hasta la próxima, leyenda!",
+   "credits": 40000,
+   "fame": 8000,
+   "car": "quetzal_prototipo",
+   "after": "cometa",
+   "event_data": {
+    "type": "historia",
+    "name": "La Gran Noche",
+    "difficulty": 3,
+    "reward": 40000,
+    "giver": "Mariana",
+    "letter": "M",
+    "idea": 60,
+    "desc": "La última noche del festival: junta los cohetes de los tres pueblos y tráelos antes del espectáculo.",
+    "id": "gran_noche",
+    "pos": [
+     -494.86,
+     107.46,
+     -105.83
+    ]
    }
   }
  ],

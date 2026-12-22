@@ -106,12 +106,15 @@ static func radar(hw: float) -> Node3D:
 
 
 ## The start (or end) of a zone: a gate across the road with the zone's name over it.
-static func zone_gate(hw: float, text: String) -> Node3D:
+## `back`: what it says to those who come the other way ("" = nothing).
+static func zone_gate(hw: float, text: String, back: String = "") -> Node3D:
 	var root := Node3D.new()
 	root.name = "ZoneGate"
 	var g := RaceProps.gate(hw * 2.0 + 1.0, PURPLE)
 	root.add_child(g)
 	_sign_text(text, 90, Color.WHITE, Vector3(0.0, 5.4, 0.0), root, PI)
+	if back != "":
+		_sign_text(back, 90, Color.WHITE, Vector3(0.0, 5.4, 0.0), root, 0.0)
 	root.add_child(line(hw * 2.0, PURPLE))
 	return root
 
@@ -157,9 +160,9 @@ static func board() -> Node3D:
 		_post(3.2, 0.09, Vector3(side, 0.0, 0.0), wood, root)
 	_box(Vector3(3.2, 1.7, 0.12), Vector3(0.0, 2.25, 0.0), RaceProps.solid_material(RaceProps.FESTIVAL_PINK, 0.5), root)
 	_box(Vector3(3.0, 0.32, 0.13), Vector3(0.0, 1.62, 0.0), RaceProps.solid_material(RaceProps.FESTIVAL_ORANGE, 0.7), root)
-	_sign_text("FESTIVAL\nHORIZONTE", 70, Color.WHITE, Vector3(0.0, 2.38, 0.07), root)
+	_sign_text("FESTIVAL\nHORIZONTE", 58, Color.WHITE, Vector3(0.0, 2.46, 0.07), root)
 	_sign_text("BONUS", 40, Color(0.1, 0.05, 0.1), Vector3(0.0, 1.62, 0.075), root)
-	_sign_text("FESTIVAL\nHORIZONTE", 70, Color.WHITE, Vector3(0.0, 2.38, -0.07), root, PI)
+	_sign_text("FESTIVAL\nHORIZONTE", 58, Color.WHITE, Vector3(0.0, 2.46, -0.07), root, PI)
 	return root
 
 

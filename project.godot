@@ -52,6 +52,30 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 
 [shader_globals]
 
+env_zenith={
+"type": "vec4",
+"value": Vector4(0.1, 0.27, 0.7, 0)
+}
+env_horizon={
+"type": "vec4",
+"value": Vector4(0.6, 0.72, 0.88, 0)
+}
+env_sun={
+"type": "vec4",
+"value": Vector4(1, 0.9, 0.75, 0.5)
+}
+env_sun_dir={
+"type": "vec4",
+"value": Vector4(0.4, 0.7, 0.4, 1)
+}
+env_cloud={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 0)
+}
+env_ground={
+"type": "vec4",
+"value": Vector4(0.5, 0.45, 0.36, 0)
+}
 veg_camera={
 "type": "vec3",
 "value": Vector3(0, 0, 0)

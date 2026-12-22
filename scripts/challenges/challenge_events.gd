@@ -149,13 +149,14 @@ func _pos(c: Dictionary) -> Vector3:
 
 
 func _yaw_of(c: Dictionary, at_end: bool = false) -> float:
-	if c.has("pts"):
-		var pts: Array = c["pts"]
-		var i := pts.size() - 2 if at_end else 0
-		var a: Array = pts[i]
-		var b: Array = pts[i + 1]
-		return atan2(float(b[0]) - float(a[0]), float(b[2]) - float(a[2]))
-	return float(c.get("yaw", 0.0))
+	return _yaw_along(c["pts"], at_end) if c.has("pts") else float(c.get("yaw", 0.0))
+
+
+static func _yaw_along(pts: Array, at_end: bool) -> float:
+	var i := pts.size() - 2 if at_end else 0
+	var a: Array = pts[i]
+	var b: Array = pts[i + 1]
+	return atan2(float(b[0]) - float(a[0]), float(b[2]) - float(a[2]))
 
 
 ## The ground (terrain, road, sidewalk) under a point, or its own height if nothing is found.
@@ -186,7 +187,8 @@ func _build(c: Dictionary) -> void:
 				var a: Array = (c["pts"] as Array)[-1 if end else 0]
 				var p := Vector3(float(a[0]), float(a[1]), float(a[2]))
 				p.y = _ground_at(p, 3.0)
-				var g := ChallengeProps.zone_gate(hw, "META" if end else title)
+				var both := kind != "cumbre"                     # speed and drift zones are driven either way
+				var g := ChallengeProps.zone_gate(hw, "META" if end else title, (title if end else "META") if both else "")
 				root.add_child(g)
 				g.global_transform = Transform3D(Basis(Vector3.UP, _yaw_of(c, end)), p)
 		"salto":
@@ -260,9 +262,14 @@ func _physics_process(delta: float) -> void:
 					_score(c, _car.speed_kmh())
 			"zona_vel", "derrape", "cumbre":
 				if _run.is_empty():
-					var a: Array = (c["pts"] as Array)[0]
-					if _crossed(_prev, p, Vector3(float(a[0]), float(a[1]), float(a[2])), _yaw_of(c), float(c.get("hw", 5.0)) + 2.0) > 0:
-						_start_run(c)
+					var way: Array = c["pts"]
+					if _crosses_start(way, p, c):
+						_start_run(c, way)
+					elif String(c["kind"]) != "cumbre":
+						way = way.duplicate()
+						way.reverse()
+						if _crosses_start(way, p, c):
+							_start_run(c, way)
 			"salto":
 				_check_jump(c, delta)
 			"letrero":
@@ -294,8 +301,14 @@ static func _crossed(a: Vector3, b: Vector3, center: Vector3, yaw: float, half: 
 
 
 # ---------------------------------------------------------------- zones
-func _start_run(c: Dictionary) -> void:
-	_run = {"id": c["id"], "c": c, "t": 0.0, "i": 0, "top": 0, "off": 0.0, "score": 0.0}
+func _crosses_start(way: Array, p: Vector3, c: Dictionary) -> bool:
+	var a: Array = way[0]
+	return _crossed(_prev, p, Vector3(float(a[0]), float(a[1]), float(a[2])), _yaw_along(way, false), float(c.get("hw", 5.0)) + 2.0) > 0
+
+
+## `way`: the zone's points in the order they are being driven.
+func _start_run(c: Dictionary, way: Array) -> void:
+	_run = {"id": c["id"], "c": c, "pts": way, "t": 0.0, "i": 0, "top": 0, "off": 0.0, "score": 0.0}
 	_hud.show_run(TITLES[c["kind"]])
 	note.emit("RETO", "%s: ¡empieza!" % (MapData.event_by_id(String(c["id"])).get("name", TITLES[c["kind"]])), ChallengeProps.PURPLE)
 
@@ -311,7 +324,7 @@ func _cancel_run(why: String) -> void:
 
 func _update_run(delta: float, p: Vector3) -> void:
 	var c: Dictionary = _run["c"]
-	var pts: Array = c["pts"]
+	var pts: Array = _run["pts"]
 	var kind := String(c["kind"])
 	_run["t"] = float(_run["t"]) + delta
 	# where along the zone: the nearest point a little around the last one
@@ -333,7 +346,7 @@ func _update_run(delta: float, p: Vector3) -> void:
 		_cancel_run("Te saliste del tramo")
 		return
 	if (int(_run["top"]) - best_i) * step > back_metres:
-		_cancel_run("Ibas en sentido contrario")
+		_cancel_run("Te regresaste")
 		return
 	if float(_run["t"]) > float(c.get("length", 400.0)) / (min_zone_kmh / 3.6):
 		_cancel_run("Se acabó el tiempo")
@@ -356,7 +369,7 @@ func _update_run(delta: float, p: Vector3) -> void:
 	_hud.set_run(format_value(c, value), stars, next, float(best_i) / maxf(pts.size() - 1, 1))
 	# the end gate
 	var e: Array = pts[-1]
-	if best_i > pts.size() * 0.8 and _crossed(_prev, p, Vector3(float(e[0]), float(e[1]), float(e[2])), _yaw_of(c, true), float(c.get("hw", 5.0)) + 2.0) > 0:
+	if best_i > pts.size() * 0.8 and _crossed(_prev, p, Vector3(float(e[0]), float(e[1]), float(e[2])), _yaw_along(pts, true), float(c.get("hw", 5.0)) + 2.0) > 0:
 		var final := _run_value(c)
 		_run.clear()
 		_hud.hide_run()

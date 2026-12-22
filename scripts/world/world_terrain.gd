@@ -130,8 +130,8 @@ func build(area: Dictionary, n: int, height_bytes: PackedByteArray, control_byte
 				mi.set_instance_shader_parameter(&"chunk_centre", pos + mi.custom_aabb.get_center())
 				mi.visibility_range_begin = ranges[l][0]
 				mi.visibility_range_end = ranges[l][1]
-				mi.visibility_range_begin_margin = 20.0 if l > 0 else 0.0
-				mi.visibility_range_end_margin = 20.0
+				# no margins: with them neither level showed near the switching distance right after a teleport or a
+				# spawn (a hole in the ground with the sky in it); the geomorphing already hides the change
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if l < 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(mi)
 			var shape := HeightMapShape3D.new()

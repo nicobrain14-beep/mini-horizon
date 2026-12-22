@@ -28,6 +28,10 @@ Complementos:
   "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding
   from NSF EIA-0196217." Free for research and commercial use. http://mocap.cs.cmu.edu
 
+- Suelos del mapa (`tools/world/pack_terrain_textures.py`): forrest_ground_01, brown_mud_leaves_01, rock_face_03, withered_grass,
+  brown_mud_02, aerial_beach_01, snow_02, burned_ground_01, gravel_floor. Corteza de los árboles propios: bark_brown_02.
+  Todas de Poly Haven (CC0). El asfalto (`asphalt_02`) se usa sin sus grietas (`tools/world/clean_asphalt.py`).
+
 ## Personas del pueblo (Sketchfab, CC BY 4.0)
 Preparadas con tools/people/prep_person.py y build_people.py (estatura real, esqueleto de las animaciones del juego,
 menos triángulos, texturas de 1024 px). Licencia: https://creativecommons.org/licenses/by/4.0/
@@ -326,6 +330,13 @@ CC0 (OpenGameArt, https://opengameart.org/content/...):
   puestos, camiones de comida, globos, banderas, vallas, barreras y las letras gigantes de los pueblos. Papel picado: `assets/textures/festival/`.
 - Orillas de los caminos (`tools/festival/build_roadside.py`): barreras metálicas, postes con reflejante, señales, letreros verdes, nichos,
   rocas, gasolinera Colibrí, faro, antena de radio, aerogeneradores y papalotes de rancho.
+
+- Historia, capítulo 2 (`tools/festival/build_story.py`): avioneta con su manta, el cometa caído y las cajas de piezas y cohetes.
+- Casas mexicanas (`tools/buildings/build_casas_textures.py`, `build_casas.py` → `assets/models/casas/`): 200 casas coloniales, de teja,
+  de colonia popular y quintas, con sus texturas, rótulos y murales hechos para este juego.
+- Edificios de las plazas (`tools/buildings/build_iglesias.py`): parroquia, capilla, palacios municipales y quiosco.
+- Árboles (`tools/vegetation/build_trees.py`): jacaranda, tabachín, huizache y bugambilia.
+- Placas de los carros (`tools/cars/build_plates.py`): "Valle Alto", estado inventado.
 
 ## Fuentes
 - Barlow Condensed (Medium, SemiBold, Bold Italic, ExtraBold Italic) — The Barlow Project Authors (https://github.com/jpt/barlow),

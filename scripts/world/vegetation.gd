@@ -268,6 +268,11 @@ func _foliage_material(src: Material, p: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter(&"tint", Vector4(tint[0], tint[1], tint[2], tint[3]))
 	m.set_shader_parameter(&"wind_amount", float(p["wind"]))
 	m.set_shader_parameter(&"plant_height", float(p["height"]))
+	if p.has("crown"):
+		var crown: Array = p["crown"]
+		var h := float(p["height"])
+		m.set_shader_parameter(&"round_crown", true)
+		m.set_shader_parameter(&"crown", Vector3(float(crown[0]) * h, float(crown[1]) * h, float(p["width"]) * 0.5))
 	m.set_shader_parameter(&"near_dist", float(p["near"]) * near_scale)
 	m.set_shader_parameter(&"crossfade", crossfade)
 	return m

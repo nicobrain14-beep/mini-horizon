@@ -95,7 +95,7 @@ func _build_marker(id: String) -> void:
 	root.name = "Mission_" + id
 	add_child(root)
 	root.global_transform = MissionRun.start_transform(m["start"], 0.05)
-	root.add_child(RaceProps.beacon(_color, 260.0 if not SaveManager.mission_done(id) else 60.0))
+	root.add_child(RaceProps.beacon(_color, 170.0 if not SaveManager.mission_done(id) else 60.0))
 	root.add_child(RaceProps.ring(_color, join_radius))
 	_markers[id] = root
 
@@ -135,6 +135,8 @@ func _offer(id: String) -> Dictionary:
 	var done := SaveManager.mission_done(id)
 	var credits := int(m.get("credits", 0))
 	var reward := "%s CR  ·  %s FAMA" % [MenuTheme.format_credits(credits), MenuTheme.format_credits(int(m.get("fame", 0)))]
+	if m.has("car"):
+		reward += "  ·  " + CarCatalog.display_name(CarCatalog.get_car(String(m["car"])))
 	if done:
 		reward = "%s CR (repetición)" % MenuTheme.format_credits(_replay_credits(credits))
 	var diff := int(e.get("difficulty", 1))
@@ -212,8 +214,16 @@ func _on_finished(success: bool, reason: String) -> void:
 	var sub := "+%s CR" % MenuTheme.format_credits(credits)
 	if fame > 0:
 		sub += "  ·  +%s FAMA" % MenuTheme.format_credits(fame)
+	if first and m.has("car"):
+		var prize := String(m["car"])
+		if SaveManager.add_car(prize):
+			sub += "  ·  %s" % CarCatalog.display_name(CarCatalog.get_car(prize)).to_upper()
+			note.emit("CARRO NUEVO EN TU GARAGE", CarCatalog.display_name(CarCatalog.get_car(prize)), MenuTheme.ACCENT)
+		else:
+			SaveManager.add_spins(3)
+			sub += "  ·  +3 GIROS GRATIS"
 	announce.emit("MISIÓN COMPLETADA", sub, _color, -1)
-	_end(id)
+	_end(id, true)
 	if first:
 		refresh_status()
 		var k := MapData.mission_order.find(id)
@@ -224,8 +234,8 @@ func _on_finished(success: bool, reason: String) -> void:
 			note.emit("HISTORIA", "¡Terminaste la historia del festival!", _color)
 
 
-func _end(id: String) -> void:
-	_run.stop()
+func _end(id: String, done: bool = false) -> void:
+	_run.stop(done)
 	current = ""
 	remove_from_group(&"activity")
 	for mid: String in _markers:

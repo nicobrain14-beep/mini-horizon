@@ -27,6 +27,7 @@ const SURFACE_NAMES: Dictionary = {"asphalt": "Asfalto", "dirt": "Tierra"}
 		"Memo", "La Güera", "Paco", "Nayeli", "Beto", "Citlali", "Chuy", "Fer", "Quique", "Marisol", "Don Fito", "Yaz"])
 
 var races: Dictionary = {}                   # race id -> data from races.json
+var lines: Dictionary = {}                   # lines along the roads that are not races (story missions), by id
 var step: float = 3.0
 var current: String = ""                     # the race running now ("" in free roam)
 var _routes: Dictionary = {}
@@ -44,6 +45,8 @@ func _ready() -> void:
 	step = float(data.get("step", 3.0))
 	for r: Dictionary in data["races"]:
 		races[r["id"]] = r
+	for r: Dictionary in data.get("routes", []):
+		lines[r["id"]] = r
 	_update_map_events()
 
 

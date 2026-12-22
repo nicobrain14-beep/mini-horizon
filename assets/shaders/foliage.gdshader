@@ -23,7 +23,11 @@ uniform float crossfade = 8.0;
 uniform float saturation = 0.76;                          // photo textures lit by a strong sun look neon at full colour
 uniform float backlight = 0.3;                           // light through the leaves
 
+uniform bool round_crown = false;                        // our own trees: cards that take the normals of the crown's ball
+uniform vec3 crown = vec3(6.0, 3.0, 4.0);                 // its middle's height, half height and half width, in metres
+
 varying float v_fade;
+varying float v_shade;
 
 float bayer4(vec2 p) {
 	int x = int(mod(p.x, 4.0));
@@ -36,6 +40,11 @@ void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float scale = length(MODEL_MATRIX[1].xyz);
 	float h = clamp((VERTEX.y - root.y) / max(plant_height * scale, 0.5), 0.0, 1.0);
+	v_shade = 1.0;
+	if (round_crown) {                                    // shaded inside, brighter towards the outside and the top
+		vec3 q = (VERTEX - root) / max(scale, 0.01) - vec3(0.0, crown.x, 0.0);
+		v_shade = mix(0.42, 1.0, smoothstep(0.35, 1.05, length(q / crown.zyz) + q.y / crown.y * 0.18));
+	}
 	float t = TIME * veg_wind.w;
 	float phase = dot(root.xz, vec2(0.071, 0.113));
 	float gust = sin(t * 0.37 + root.x * 0.004) * 0.5 + 0.5;
@@ -57,6 +66,7 @@ void fragment() {
 	vec4 c = albedo_color;
 	if (has_albedo_tex) {
 		c *= texture(albedo_tex, UV);
+		c.a *= 1.0 + max(textureQueryLod(albedo_tex, UV).x, 0.0) * 0.28;      // smaller mipmaps lose leaves: give them back
 	}
 	if (alpha_cut > 0.0 && c.a < alpha_cut) {
 		discard;
@@ -66,6 +76,12 @@ void fragment() {
 	ALBEDO = max(mix(vec3(dot(ALBEDO, vec3(0.3, 0.59, 0.11))), ALBEDO, saturation), vec3(0.0));
 	ROUGHNESS = roughness;
 	SPECULAR = 0.25;
+	if (round_crown && alpha_cut > 0.0) {
+		if (!FRONT_FACING) {
+			NORMAL = -NORMAL;                              // both faces of a card are the outside of the crown
+		}
+		ALBEDO *= v_shade;
+	}
 	if (has_normal_tex) {
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
 	}

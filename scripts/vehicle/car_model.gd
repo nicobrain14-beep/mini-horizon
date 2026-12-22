@@ -6,6 +6,8 @@ extends Node3D
 ## CarWheel nodes, repaints the body with the clear-coat flake shader (and the skin's livery,
 ## see CarSkins) and drives the lights.
 
+const GLASS_SHADER: Shader = preload("res://assets/shaders/car_glass.gdshader")
+const CLOUDS: Texture2D = preload("res://assets/textures/sky/clouds.png")
 const WHEEL_NAMES: Array[String] = ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
 
 @export var paint_color: Color = Color(0.95, 0.72, 0.05)
@@ -15,6 +17,7 @@ const WHEEL_NAMES: Array[String] = ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_R
 @export var paint_material_names: PackedStringArray = PackedStringArray(["car-body", "Paint"])
 @export var tail_material_names: PackedStringArray = PackedStringArray(["Glass_-_Red", "Glass_-_Red_-_Rough", "TailLight"])
 @export var head_material_names: PackedStringArray = PackedStringArray(["Glass_-_Clear_-_Bumps", "HeadLight"])
+@export var glass_material_names: PackedStringArray = PackedStringArray(["UCB_Lights_and_Glass_Transperent", "glass"])
 @export var tail_energy: float = 1.2
 @export var brake_energy: float = 5.0
 @export var head_energy: float = 2.5
@@ -137,6 +140,7 @@ func _setup_materials(mi: MeshInstance3D) -> void:
 			sm.set_shader_parameter("orm_tex", src.roughness_texture if src.roughness_texture else src.metallic_texture)
 			sm.set_shader_parameter("normal_tex", src.normal_texture)
 			sm.set_shader_parameter("paint_color", paint_color)
+			sm.set_shader_parameter("env_clouds", CLOUDS)
 			if body_aabb.size != Vector3.ZERO:
 				var inv: Transform3D = _to_model(mi).affine_inverse()
 				var box: AABB = inv * body_aabb          # in this mesh's own space
@@ -144,6 +148,14 @@ func _setup_materials(mi: MeshInstance3D) -> void:
 				sm.set_shader_parameter("box_max", box.end)
 			mi.set_surface_override_material(i, sm)
 			_paint_mats.append(sm)
+		elif n in glass_material_names:
+			var g := ShaderMaterial.new()
+			g.shader = GLASS_SHADER
+			g.set_shader_parameter("albedo_tex", src.albedo_texture)
+			g.set_shader_parameter("tint", Color(src.albedo_color, 1.0))
+			g.set_shader_parameter("opacity", src.albedo_color.a)
+			g.set_shader_parameter("env_clouds", CLOUDS)
+			mi.set_surface_override_material(i, g)
 		elif n in tail_material_names:
 			var m := src.duplicate() as StandardMaterial3D
 			m.emission_enabled = true

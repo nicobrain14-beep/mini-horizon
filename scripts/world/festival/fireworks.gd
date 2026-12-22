@@ -18,6 +18,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	add_to_group(&"fireworks")
 	_rng.randomize()
 	for i in 4:
 		_bursts.append(_make_burst())

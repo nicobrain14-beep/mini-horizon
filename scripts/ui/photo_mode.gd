@@ -45,6 +45,7 @@ var _busy: bool = false
 
 
 func _ready() -> void:
+	add_to_group(&"photo_mode")
 	layer = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false

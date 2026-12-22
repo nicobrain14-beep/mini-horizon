@@ -20,9 +20,11 @@ CELL = 512
 # The full model is drawn up to `near` metres: the heavier the model, the sooner the impostor takes over (the
 # Mac's GPU budget). Impostors are drawn up to FAR[name] metres. TINT recolours a plant (models and impostor
 # alike): (r, g, b, amount) of the plant's own brightness, e.g. the blue-grey of a real maguey.
-FAR = {'pine': 2200, 'spruce': 2200, 'broadleaf': 2000, 'palm_coco': 1800, 'palm_fan': 1800, 'fig': 1200,
+ROUND = {'jacaranda': (.62, .36), 'tabachin': (.74, .3), 'huizache': (.72, .32), 'bugambilia': (.55, .48)}     # own trees (build_trees.py): crown's middle and half height / the plant's height
+FAR = {'jacaranda': 1500, 'tabachin': 1500, 'huizache': 1300, 'bugambilia': 800, 'pine': 2200, 'spruce': 2200, 'broadleaf': 2000, 'palm_coco': 1800, 'palm_fan': 1800, 'fig': 1200,
        'yucca_tall': 900, 'cactus_column': 900, 'maguey': 700, 'bush': 600, 'yucca': 400}
-TINT = {'maguey': (0.42, 0.56, 0.52, 0.6), 'spruce': (0.36, 0.5, 0.3, 0.5)}
+TINT = {'maguey': (0.42, 0.56, 0.52, 0.6), 'spruce': (0.95, 1.4, 0.62, 0.85)}       # the model (its photo is nearly black)
+TINT_FAR = {'spruce': (0.62, 0.86, 0.44, 0.8)}                       # its far picture, where it differs
 PLANTS = {
     'pine': (0.35, 130, 0.5, 'Pine Tree [Game-ready]', 'Oskar "K1TT3N" Adamczyk', 'https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478'),
     'spruce': (0.35, 110, 0.4, 'Low-Poly Game-Ready Spruce Tree', 'Dark_Knife15', 'https://sketchfab.com/3d-models/low-poly-game-ready-spruce-tree-ef06bbc949b64e81a5016e18d3263416'),
@@ -35,6 +37,8 @@ PLANTS = {
     'yucca': (0.0, 30, 0.2, 'Realistic HD Beaked yucca (26/30)', 'PlantCatalog', 'https://sketchfab.com/3d-models/realistic-hd-beaked-yucca-2630-091ee06326c24326acc65344ad4dd4cf'),
     'cactus_column': (0.25, 50, 0.0, 'Realistic HD Saguaro cactus (16/30)', 'PlantCatalog', 'https://sketchfab.com/3d-models/realistic-hd-saguaro-cactus-1630-5b3c008df0bb4410b1596b5483605a8b'),
     'bush': (0.0, 35, 0.5, 'Bush', 'KarlDufresne', 'https://sketchfab.com/3d-models/bush-7948b8511df14cf393c081bb24eac833'),
+    'jacaranda': (0.25, 95, 0.6, 'Jacaranda', 'Mini Horizon', ''), 'tabachin': (0.25, 90, 0.6, 'Tabachin', 'Mini Horizon', ''),
+    'huizache': (0.18, 80, 0.6, 'Huizache', 'Mini Horizon', ''), 'bugambilia': (0.0, 60, 0.6, 'Bugambilia', 'Mini Horizon', ''),
 }
 
 
@@ -69,7 +73,7 @@ for i, n in enumerate(names):
     k = min(CELL / im.width, CELL / im.height); im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
     x0 = (i % cols) * CELL + (CELL - im.width) // 2; y0 = (i // cols) * CELL + (CELL - im.height)
     if n in TINT:
-        a = np.asarray(im).astype(np.float32); tr, tg, tb, amt = TINT[n]
+        a = np.asarray(im).astype(np.float32); tr, tg, tb, amt = TINT_FAR.get(n, TINT[n])
         lum = (a[..., 0] * 0.3 + a[..., 1] * 0.59 + a[..., 2] * 0.11)[..., None] * 2.0
         a[..., :3] = a[..., :3] * (1 - amt) + lum * np.array([tr, tg, tb]) * amt
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
@@ -81,7 +85,8 @@ for i, n in enumerate(names):
                               tint=list(TINT.get(n, (1.0, 1.0, 1.0, 0.0))),
                               impostor=dict(rect=[x0 / W, y0 / H, im.width / W, im.height / H],
                                             size=[round(info['impostor']['w'], 3), round(info['impostor']['h'], 3)]),
-                              title=title, author=author, url=url, license='CC BY 4.0'))
+                              title=title, author=author, url=url, license='CC BY 4.0' if url else 'own'))
+    if n in ROUND: lib['plants'][-1]['crown'] = list(ROUND[n])
 bleed(atlas).save(os.path.join(VEG, 'impostors', 'atlas.png'), optimize=True)
 json.dump(lib, open(os.path.join(VEG, 'library.json'), 'w'), indent=1)
 print(len(names), 'plants, atlas', W, 'x', H)

@@ -7,6 +7,7 @@ transparent background, used for the plants far away (two crossed quads in Godot
 usage: python prep_plant.py SRC.gltf OUT_DIR NAME '{"h": 14, "max_tris": 4000, "tex_max": 1024, "decimate": ["Trunk"]}'
   h          height in metres
   max_tris   triangle budget; only materials listed in "decimate" (solid parts) are reduced to reach it
+  even       true for crowns made of cards with round normals: the leaves' picture keeps an even light (Godot adds the round one)
   drop       materials to remove (e.g. tiny fruit or needles that cost a lot and are not seen from a car)
 Writes OUT_DIR/NAME/NAME.gltf (+ .bin, textures), OUT_DIR/impostors/NAME.png and OUT_DIR/NAME/info.json.
 """
@@ -127,6 +128,21 @@ camo = bpy.data.objects.new('c', cam); sc.collection.objects.link(camo); sc.came
 camo.location = (0, -200, h_m / 2); camo.rotation_euler = (math.radians(90), 0, 0)
 cam.clip_end = 1000
 os.makedirs(os.path.join(out_dir, 'impostors'), exist_ok=True)
+if opts.get('even'):
+    sc.view_settings.view_transform = 'Standard'
+    for mat in me.materials:
+        nt = mat.node_tree; tex = next(n for n in nt.nodes if n.type == 'TEX_IMAGE'); out_n = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+        if not tex.image.name.split('.')[0].endswith('_spray'): continue
+        em = nt.nodes.new('ShaderNodeEmission'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader')
+        cut = nt.nodes.new('ShaderNodeMath'); cut.operation = 'GREATER_THAN'; cut.inputs[1].default_value = .4
+        # darker towards the inside and the bottom of the crown
+        geo = nt.nodes.new('ShaderNodeNewGeometry'); sub = nt.nodes.new('ShaderNodeVectorMath'); sub.operation = 'SUBTRACT'; sub.inputs[1].default_value = (0, 0, h_m * .68)
+        ln = nt.nodes.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'
+        mp = nt.nodes.new('ShaderNodeMapRange'); mp.inputs[1].default_value = w_m * .12; mp.inputs[2].default_value = w_m * .42; mp.inputs[3].default_value = .45; mp.inputs[4].default_value = 1.0
+        nt.links.new(geo.outputs['Position'], sub.inputs[0]); nt.links.new(sub.outputs[0], ln.inputs[0]); nt.links.new(ln.outputs['Value'], mp.inputs[0])
+        nt.links.new(tex.outputs['Color'], em.inputs['Color']); nt.links.new(mp.outputs[0], em.inputs['Strength'])
+        nt.links.new(tex.outputs['Alpha'], cut.inputs[0]); nt.links.new(cut.outputs[0], mx.inputs[0])
+        nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out_n.inputs['Surface'])
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.render.filepath = os.path.join(out_dir, 'impostors', name + '.png')
 bpy.ops.render.render(write_still=True)

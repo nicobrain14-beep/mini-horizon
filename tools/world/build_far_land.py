@@ -7,6 +7,22 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W = os.path.join(ROOT, 'assets', 'world')
 h = np.fromfile(os.path.join(W, 'height_roads.bin'), '<f4').reshape(2001, 2001)[::8, ::8]
+# Beyond the built area the coast dropped straight into the sea: the mountains and little islands stood there like
+# slabs and pillars. Out there nothing is higher than a natural slope up from the shore allows, with ridges and gullies.
+from scipy import ndimage as ndi
+A0 = json.load(open(os.path.join(W, 'godot', 'area_a.json')))['area']
+gz, gx = np.meshgrid(np.arange(251) * 32.0 - 4000, np.arange(251) * 32.0 - 4000, indexing='ij')
+out = np.maximum.reduce([A0['x0'] - gx, gx - A0['x0'] - A0['size'], A0['z0'] - gz, gz - A0['z0'] - A0['size']])
+k = np.clip(out / 420.0, 0, 1); k = k * k * (3 - 2 * k)               # 0 at the built area's edge .. 1 out there
+rng0 = np.random.default_rng(11)
+rough = sum(ndi.zoom(rng0.normal(0, 1, (n, n)), 251 / n, order=3)[:251, :251] * a for n, a in ((9, .5), (19, .32), (41, .2)))
+ridge = 1.0 - np.abs(np.clip(sum(ndi.zoom(rng0.normal(0, 1, (n, n)), 251 / n, order=3)[:251, :251] * a for n, a in ((15, .6), (33, .4), (70, .2))), -1, 1))
+shore = ndi.distance_transform_edt(h > 0.5) * 32.0
+cap = 6 + shore * (.42 + .16 * np.clip(rough, -1, 1)) * (.72 + .5 * ridge ** 2)
+low = np.minimum(h, cap)
+low = np.where(low > 4, ndi.gaussian_filter(low, .8), low)
+low += np.where(low > 60, (ridge - .6) * np.minimum(low, 500) * .16, 0)
+h = np.where(h > 0.5, h * (1 - k) + low * k, h)
 print(h.shape, h.min(), h.max())
 (np.clip(h + 64.0, 0, 2047) * 32).astype('<u2').tofile(os.path.join(W, 'godot', 'height_far.bin'))
 A = json.load(open(os.path.join(W, 'godot', 'area_a.json')))['area']

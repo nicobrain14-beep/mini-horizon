@@ -32,13 +32,13 @@ static var hour_now: float = 17.0
 @export var hours: PackedFloat32Array = PackedFloat32Array([0.0, 5.0, 5.7, 6.3, 7.3, 9.5, 13.0, 16.0, 17.4, 18.2, 18.8, 19.7, 24.0])
 @export var zenith: PackedColorArray = PackedColorArray([Color(0.008, 0.014, 0.036), Color(0.018, 0.03, 0.08), Color(0.07, 0.11, 0.26),
 		Color(0.13, 0.23, 0.5), Color(0.13, 0.29, 0.64), Color(0.09, 0.27, 0.7), Color(0.08, 0.25, 0.7), Color(0.1, 0.27, 0.66),
-		Color(0.13, 0.25, 0.54), Color(0.12, 0.17, 0.4), Color(0.05, 0.075, 0.22), Color(0.012, 0.02, 0.055), Color(0.008, 0.014, 0.036)])
+		Color(0.12, 0.27, 0.62), Color(0.12, 0.2, 0.48), Color(0.05, 0.08, 0.24), Color(0.012, 0.02, 0.055), Color(0.008, 0.014, 0.036)])
 @export var horizon: PackedColorArray = PackedColorArray([Color(0.022, 0.034, 0.07), Color(0.07, 0.075, 0.14), Color(0.4, 0.26, 0.28),
-		Color(0.9, 0.56, 0.38), Color(0.8, 0.72, 0.62), Color(0.58, 0.72, 0.88), Color(0.56, 0.71, 0.9), Color(0.7, 0.73, 0.76),
-		Color(0.95, 0.66, 0.42), Color(0.95, 0.42, 0.24), Color(0.34, 0.18, 0.25), Color(0.045, 0.05, 0.1), Color(0.022, 0.034, 0.07)])
+		Color(0.9, 0.56, 0.38), Color(0.74, 0.74, 0.72), Color(0.55, 0.72, 0.9), Color(0.53, 0.71, 0.92), Color(0.6, 0.72, 0.84),
+		Color(0.8, 0.7, 0.62), Color(0.86, 0.5, 0.38), Color(0.36, 0.22, 0.32), Color(0.045, 0.05, 0.1), Color(0.022, 0.034, 0.07)])
 @export var sunlight: PackedColorArray = PackedColorArray([Color(1, 0.4, 0.2), Color(1, 0.4, 0.2), Color(1, 0.42, 0.22),
-		Color(1, 0.54, 0.3), Color(1, 0.78, 0.56), Color(1, 0.93, 0.83), Color(1, 0.96, 0.9), Color(1, 0.86, 0.66),
-		Color(1, 0.7, 0.42), Color(1, 0.46, 0.22), Color(1, 0.36, 0.18), Color(1, 0.4, 0.2), Color(1, 0.4, 0.2)])
+		Color(1, 0.54, 0.3), Color(1, 0.78, 0.56), Color(1, 0.93, 0.83), Color(1, 0.96, 0.9), Color(1, 0.88, 0.7),
+		Color(1, 0.76, 0.5), Color(1, 0.55, 0.3), Color(1, 0.36, 0.18), Color(1, 0.4, 0.2), Color(1, 0.4, 0.2)])
 @export var agx_contrast: float = 1.28            ## more crushes the shade to black
 @export var shade_light: float = 1.35             ## sky light in the shade by day
 @export var glow: PackedFloat32Array = PackedFloat32Array([0.0, 0.2, 0.8, 1.0, 0.7, 0.35, 0.3, 0.5, 0.95, 1.15, 0.7, 0.1, 0.0])
@@ -103,7 +103,7 @@ func _build() -> void:
 	env.adjustment_enabled = true
 	env.tonemap_agx_contrast = agx_contrast
 	env.adjustment_contrast = 1.08
-	env.adjustment_saturation = 1.14
+	env.adjustment_saturation = 1.2
 	environment = env
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
@@ -172,6 +172,11 @@ func release() -> void:
 	if _hold >= 0.0:
 		_hold = -1.0
 		set_hour(_before_hold)
+
+
+## The event is over but its hour stays: the clock goes on from there.
+func let_go() -> void:
+	_hold = -1.0
 
 
 ## "17:45"
@@ -262,7 +267,7 @@ func refresh() -> void:
 	env.tonemap_exposure = _value(exposure, k)
 	env.fog_light_color = hz.lerp(z, 0.2)
 	env.fog_light_energy = lerpf(0.95, 0.8, dark)
-	env.fog_sun_scatter = 0.12 * _value(glow, k) * (1.0 - overcast)
+	env.fog_sun_scatter = 0.2 * _value(glow, k) * (1.0 - overcast)
 	env.fog_density = fog_density * (1.0 + overcast * 1.2) + mist * 0.0085
 	env.ambient_light_color = Color(0.2, 0.27, 0.5)
 	env.ambient_light_sky_contribution = lerpf(1.0, 0.72, dark)      # a little blue so the night is never pitch black
@@ -272,6 +277,14 @@ func refresh() -> void:
 	night = clampf(maxf(dark, smoothstep(0.1, -0.02, up)) + overcast * 0.35 * float(up < 0.5), 0.0, 1.0)
 	hour_now = hour
 	RenderingServer.global_shader_parameter_set(&"night_glow", night)
+	# what the cars' lacquer and glass mirror (car_env.gdshaderinc)
+	RenderingServer.global_shader_parameter_set(&"env_zenith", Vector4(z.r, z.g, z.b, 0.0))
+	RenderingServer.global_shader_parameter_set(&"env_horizon", Vector4(hz.r, hz.g, hz.b, overcast))
+	RenderingServer.global_shader_parameter_set(&"env_sun", Vector4(sc.r, sc.g, sc.b, _value(glow, k)))
+	RenderingServer.global_shader_parameter_set(&"env_sun_dir", Vector4(sun.x, sun.y, sun.z, smoothstep(-0.12, 0.02, up)))
+	RenderingServer.global_shader_parameter_set(&"env_cloud", Vector4(cl.r, cl.g, cl.b, _spin))
+	var lit := sc * (_light.light_energy * 0.11 * clampf(up * 1.6 + 0.35, 0.0, 1.0) if by_day else 0.0)
+	RenderingServer.global_shader_parameter_set(&"env_ground", Vector4(lit.r + hz.r * 0.3, lit.g + hz.g * 0.3, lit.b + hz.b * 0.3, dark))
 	if (night > 0.35) != _was_night:
 		_was_night = night > 0.35
 		night_changed.emit(_was_night)

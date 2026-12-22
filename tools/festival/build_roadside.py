@@ -50,6 +50,14 @@ def flat(k, pts, z, color, mat='solid'):
     k.add(mat, V, [(0, i + 1, (i + 1) % len(pts) + 1) for i in range(len(pts))], color)
 
 
+def tin(k, y, w, h, z, m=None):
+    """The bare metal back of a sign, with its two rails."""
+    args = dict(m=m) if m is not None else {}
+    k.box('solid', (0, 0 if m is not None else y, z), (w - 0.012, h - 0.012, 0.012), '#8b9196', metal=0.6, **args)
+    for g in (-0.25, 0.25):
+        if m is None: k.box('solid', (0, y + g * h, z - 0.016), (w * 0.86, 0.045, 0.022), '#767c81', metal=0.6)
+
+
 def signs():
     for side, s in (('l', -1), ('r', 1)):
         k = Kit()                                          # chevron: turn this way
@@ -60,6 +68,7 @@ def signs():
             q = [(s * x, 1.35 + y) for x, y in q]
             if s > 0: q = q[::-1]
             flat(k, q, 0.022, SIGN_K)
+        tin(k, 1.35, 0.66, 0.8, -0.012)
         k.export('sign_chevron_' + side, OUT)
         k = Kit()                                          # warning: a bend ahead
         post(k, 2.0)
@@ -72,6 +81,7 @@ def signs():
             k.add('solid', v, [(0, 1, 2, 3)], SIGN_K)
         h = [(s * 0.1, 2.26), (s * 0.23, 2.17), (s * 0.1, 2.08)]
         flat(k, h if s < 0 else h[::-1], 0.03, SIGN_K)
+        tin(k, 0, 0.744, 0.744, -0.008, T(0, 2.05, 0) @ RZ(math.pi / 4))
         k.export('sign_curve_' + side, OUT)
     for v in (40, 80, 110):
         k = Kit()
@@ -83,16 +93,19 @@ def signs():
         flat(k, ring(0.262), 0.021, WHITE)
         k.text('solid', str(v), 0.3 if v < 100 else 0.25, 0.006, SIGN_K, m=T(0, 2.02 if v < 100 else 2.04, 0.022), font=FONT_UP, fatten=0.006)
         k.text('solid', 'km/h', 0.13, 0.006, SIGN_K, m=T(0, 1.64, 0.018), font=FONT_UP)
+        tin(k, 2.05, 0.78, 0.95, -0.012)
         k.export('sign_speed_%d' % v, OUT)
     k = Kit()                                              # the green direction board (its text is put on in the game)
     for x in (-1.55, 1.55): post(k, 3.5, x, -0.08, 0.06)
     k.box('solid', (0, 2.75, 0), (4.4, 1.7, 0.05), WHITE, r=0.02)
     k.box('solid', (0, 2.75, 0.014), (4.3, 1.6, 0.04), SIGN_G)
+    tin(k, 2.75, 4.4, 1.7, -0.022)
     k.export('sign_board', OUT)
     k = Kit()                                              # the small one with a place's name
     for x in (-0.9, 0.9): post(k, 1.9, x, -0.05, 0.045)
     k.box('solid', (0, 1.65, 0), (2.6, 0.72, 0.04), WHITE, r=0.015)
     k.box('solid', (0, 1.65, 0.012), (2.52, 0.64, 0.032), SIGN_G)
+    tin(k, 1.65, 2.6, 0.72, -0.017)
     k.export('sign_name', OUT)
 
 

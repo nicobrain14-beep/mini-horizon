@@ -18,11 +18,11 @@ const ROAD: String = "res://assets/textures/road_mockup/"
 
 @export_group("Terrain")
 ## Texture repeats per vertex for each terrain texture, in the order of area_a.json "textures".
-@export var terrain_uv_scales: PackedFloat32Array = PackedFloat32Array([0.25, 0.22, 0.12, 0.16, 0.16, 0.2, 0.14, 0.14, 0.2, 0.22, 0.34, 0.5])
+@export var terrain_uv_scales: PackedFloat32Array = PackedFloat32Array([0.3, 0.4, 0.13, 0.42, 0.2, 0.16, 0.22, 0.3, 0.4, 0.5, 0.34, 0.5])
 ## Tint for each terrain texture (real ground photos are dull; a tint keeps the detail and adds life).
-@export var terrain_tints: PackedColorArray = PackedColorArray([Color(0.62, 0.86, 0.5), Color(0.72, 0.86, 0.62), Color(1, 1, 1), Color(1, 0.96, 0.9),
-		Color(0.9, 0.95, 0.8), Color(1, 1, 1), Color(1, 1, 1), Color(0.85, 0.85, 0.85), Color(1, 1, 1), Color(0.95, 0.95, 0.92),
-		Color(0.8, 0.84, 0.9), Color(0.9, 0.9, 0.95)])
+@export var terrain_tints: PackedColorArray = PackedColorArray([Color(0.86, 1.0, 0.62), Color(0.8, 1.0, 0.62), Color(1.08, 0.98, 0.88), Color(1.05, 1.0, 0.86),
+		Color(1, 1, 1), Color(1.05, 1.0, 0.92), Color(1, 1, 1), Color(1, 1, 1), Color(1, 1, 1), Color(1, 0.98, 0.92),
+		Color(0.8, 0.79, 0.78), Color(0.95, 0.9, 0.88)])
 ## Large-scale colour variation over the ground, so wide slopes are never one flat colour.
 @export var macro_variation_1: Color = Color(0.9, 1.0, 0.85)
 @export var macro_variation_2: Color = Color(1.0, 0.92, 0.82)
@@ -223,9 +223,9 @@ func _colors(f: PackedFloat32Array) -> PackedColorArray:
 func _road_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://assets/shaders/road.gdshader")
-	m.set_shader_parameter("asphalt_albedo", load(PH + "asphalt_02/asphalt_02_diff_2k.jpg"))
-	m.set_shader_parameter("asphalt_normal", load(PH + "asphalt_02/asphalt_02_nor_gl_2k.jpg"))
-	m.set_shader_parameter("asphalt_arm", load(PH + "asphalt_02/asphalt_02_arm_2k.jpg"))
+	m.set_shader_parameter("asphalt_albedo", load("res://assets/textures/road_clean/asphalt_diff.jpg"))
+	m.set_shader_parameter("asphalt_normal", load("res://assets/textures/road_clean/asphalt_nor_gl.jpg"))
+	m.set_shader_parameter("asphalt_arm", load("res://assets/textures/road_clean/asphalt_arm.jpg"))
 	m.set_shader_parameter("cobble_albedo", load(PH + "cobblestone_floor_08/cobblestone_floor_08_diff_1k.jpg"))
 	m.set_shader_parameter("cobble_normal", load(PH + "cobblestone_floor_08/cobblestone_floor_08_nor_gl_1k.jpg"))
 	m.set_shader_parameter("cobble_arm", load(PH + "cobblestone_floor_08/cobblestone_floor_08_arm_1k.jpg"))
@@ -358,6 +358,10 @@ func _build_festival() -> void:
 	side.name = "Roadside"
 	add_child(side)
 	side.build(DIR + "roadside.json")
+	var papel := StreetGarlands.new()
+	papel.name = "StreetGarlands"
+	add_child(papel)
+	papel.build(MapData.WORLD_DIR + "garlands.json")
 	var ends := ClosedRoads.new()
 	ends.name = "ClosedRoads"
 	add_child(ends)

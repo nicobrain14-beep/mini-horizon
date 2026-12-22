@@ -175,5 +175,10 @@ func release() -> void:
 		start(_before, true)
 
 
+## The event is over but its weather stays, until it changes by itself.
+func let_go() -> void:
+	_held = ""
+
+
 func text() -> String:
 	return String(KINDS[kind]["text"])

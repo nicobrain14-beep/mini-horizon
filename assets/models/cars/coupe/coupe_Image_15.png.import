@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvmnmbdhpghjl"
-path="res://.godot/imported/coupe_Image_15.png-76e3364c94747486e067bd7046957698.ctex"
+path.s3tc="res://.godot/imported/coupe_Image_15.png-76e3364c94747486e067bd7046957698.s3tc.ctex"
+path.etc2="res://.godot/imported/coupe_Image_15.png-76e3364c94747486e067bd7046957698.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6b410881e02704edb8355ab7dd3105f0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cars/coupe/coupe_Image_15.png"
-dest_files=["res://.godot/imported/coupe_Image_15.png-76e3364c94747486e067bd7046957698.ctex"]
+dest_files=["res://.godot/imported/coupe_Image_15.png-76e3364c94747486e067bd7046957698.s3tc.ctex", "res://.godot/imported/coupe_Image_15.png-76e3364c94747486e067bd7046957698.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

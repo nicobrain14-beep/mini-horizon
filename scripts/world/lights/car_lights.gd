@@ -5,9 +5,11 @@ extends Node3D
 ## They turn on at dusk and in the rain.
 
 @export var car_path: NodePath
-@export var beam_energy: float = 9.0
+@export var beam_energy: float = 22.0
 @export var beam_range: float = 75.0
 @export var beam_angle: float = 38.0
+@export var plain_energy: float = 34.0            ## without the picture of the two beams (Baja and Media)
+@export var plain_angle: float = 32.0
 @export var beam_color: Color = Color(1.0, 0.95, 0.86)
 @export var other_lights: int = 4
 @export var other_reach: float = 75.0
@@ -20,14 +22,16 @@ var _others: Array[SpotLight3D] = []
 var _glares: MultiMesh
 var _node: MultiMeshInstance3D
 var _on: float = 0.0
+var _energy: float = 9.0
+var _projector: ImageTexture
 
 
 func _ready() -> void:
 	_car = get_node(car_path) as CarController
 	_beam = _spot(beam_range, beam_energy)
-	_beam.light_projector = _beam_texture()
-	_beam.shadow_enabled = int(SaveManager.setting("quality", 1)) >= 2
 	_beam.shadow_bias = 0.06
+	add_to_group(&"quality")
+	apply_quality(int(SaveManager.setting("quality", 1)))
 	for i in other_lights:
 		_others.append(_spot(34.0, 4.0))
 	_glares = MultiMesh.new()
@@ -44,6 +48,19 @@ func _ready() -> void:
 	_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_node)
+
+
+## The two-beam picture needs the light's shadow (without it Godot projects nothing: the road stayed black), so only
+## "Alta" has it; below, a plain cone, stronger because it spreads its light.
+func apply_quality(q: int) -> void:
+	var full := q >= 2
+	if full and _projector == null:
+		_projector = _beam_texture()
+	_beam.shadow_enabled = full
+	_beam.light_projector = _projector if full else null
+	_beam.spot_angle = beam_angle if full else plain_angle
+	_beam.spot_angle_attenuation = 0.8 if full else 1.4
+	_energy = beam_energy if full else plain_energy
 
 
 func _spot(reach: float, energy: float) -> SpotLight3D:
@@ -91,7 +108,7 @@ func _process(delta: float) -> void:
 				l.visible = false
 		return
 	_beam.visible = _on > 0.0
-	_beam.light_energy = beam_energy * _on * lerpf(0.25, 1.0, DayNight.night)
+	_beam.light_energy = _energy * _on * lerpf(0.25, 1.0, DayNight.night)
 	var t := _car.get_global_transform_interpolated()
 	_beam.global_transform = t * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-3.5)), Vector3(0.0, 0.62, -_car.half_length() - 0.05))
 	_beam.reset_physics_interpolation()

@@ -84,6 +84,7 @@ func apply_settings() -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,
 			RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
 	get_tree().call_group(&"day_night", &"apply_quality", q)
+	get_tree().call_group(&"quality", &"apply_quality", q)
 	var full: bool = bool(SaveManager.setting("fullscreen", false))
 	var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
 	if full and mode != DisplayServer.WINDOW_MODE_FULLSCREEN:

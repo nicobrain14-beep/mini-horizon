@@ -144,6 +144,15 @@ RACES = [
          waypoints=[{'road': 'autopista_valle', 'near': [600, -40]}, {'road': 'autopista_valle', 'near': [-1144, 1816]}, {'road': 'autopista_valle', 't': 0.02}]),
 ]
 
+# Lines along the roads that are not races: a chase or a flight over the road in a story mission (build_missions.py)
+ROUTES = [
+    dict(id='ladron', surface='asphalt', avoid={'street': 6.0, 'dirt': 8.0, 'calle': 2.5},
+         waypoints=[[-497, -75], [-1070, -420], [-1900, 560], [-2230, 996], [-1950, 1700]]),
+    dict(id='avioneta', surface='asphalt', avoid={'street': 4.0, 'dirt': 8.0, 'calle': 2.5}, waypoints=[[-497, -75], [-1690, 1990]]),
+]
+for _r in ROUTES:
+    _r.update(event=None, laps=1, rivals=0, checkpoint_every=400.0, route_only=True, new_event=dict(name=_r['id']))
+
 
 def main():
     data = json.load(open(os.path.join(W, 'roads.json')))
@@ -227,8 +236,8 @@ def main():
             out.append(prev[out[-1]])
         return out[::-1]
 
-    out_races, debug = [], []
-    for spec in RACES:
+    out_races, routes, debug = [], [], []
+    for spec in RACES + ROUTES:
         mult = {k: 1.0 for k in set(kind)}
         mult.update(spec.get('avoid', {}))
         allowed = np.array([mult[k] <= 1.0 for k in kind])
@@ -283,12 +292,16 @@ def main():
         ev.update(pos=race['start'], length=round(race_len * spec['laps']), laps=spec['laps'], route=None)
         ev['status'] = ev.get('status', 'available')
         race['event_data'] = {k: v for k, v in ev.items() if v is not None}
-        out_races.append(race)
+        if spec.get('route_only'):
+            routes.append({k: race[k] for k in ('id', 'step', 'surface', 'circuit', 'length', 'start_d', 'finish_d', 'pts', 'hw')})
+        else:
+            out_races.append(race)
         print('%-16s %-8s laps %d  route %6.0f m  race %6.0f m  %3d checkpoints  %4d pts  sharpest %3.0f deg/6m  kept on the road %3d  surfaces %s' % (
             spec['id'], spec['surface'], spec['laps'], length, race_len * spec['laps'], len(cps), len(res), turn, pushed,
             sorted({kind[i] for i in ids})))
         debug.append((spec['id'], res, cps, start_d, circuit))
-    json.dump(dict(step=STEP, races=out_races), open(os.path.join(W, 'races.json'), 'w'), separators=(',', ':'))
+    json.dump(dict(step=STEP, races=out_races, routes=routes), open(os.path.join(W, 'races.json'), 'w'), separators=(',', ':'))
+    clear_streets(out_races + routes)
     print('wrote assets/world/races.json:', len(out_races), 'races')
     if len(sys.argv) > 1:
         draw(sys.argv[1], roads, debug)
@@ -470,6 +483,45 @@ def sharpest_turns(p, closed):
     if np.degrees(turn[i]) > 100.0:
         print('   sharp turn at x %.0f z %.0f (point %d)' % (p[i + 1, 0], p[i + 1, 2], i + 1))
     return float(np.degrees(turn[i]))
+
+
+def clear_streets(races, reach=3.0, post_reach=1.9):
+    """No parking where a race goes by: takes away the parked cars, stalls and tables of the towns (area_a.json, from
+    build_godot_world.py) with a corner within `reach` m of a race's line, and any other solid thing (a lamp on the
+    corner the line cuts) within `post_reach` m. Run this script again after that one."""
+    from collections import Counter
+    from scipy.spatial import cKDTree
+    f = os.path.join(W, 'godot', 'area_a.json')
+    if not os.path.exists(f):
+        return
+    A = json.load(open(f)); kits = ('prop_car', 'prop_works', 'prop_barrier', 'prop_cafe', 'prop_cart', 'prop_picnic')
+    soft = ('prop_clutter', 'prop_pot', 'prop_shrub', 'prop_chair')                     # these fly away when hit
+    line = []
+    for r in races:
+        q = np.array(r['pts'], float)
+        if r['circuit']:
+            q = np.vstack([q, q[:1]])
+        for t in np.linspace(0, 1, 7)[:-1]:                                             # every half metre
+            line.append(q[:-1] + (q[1:] - q[:-1]) * t)
+    line = np.concatenate(line); tree = cKDTree(line[:, [0, 2]])
+    keep, gone = [], Counter()
+    for e in A['props']:
+        m = A['models'][e[0]]; kit = m['kit']; near = reach if kit in kits else post_reach
+        if tree.query([e[1], e[3]])[0] < 12 and kit not in soft and m.get('collide') != 'none':
+            if kit in kits or m.get('collide') == 'box':
+                mn, mx = np.array(m['min']) * e[5], np.array(m['max']) * e[5]; c, s = math.cos(e[4]), math.sin(e[4])
+                q = np.array([[e[1] + u * c + v * s, e[3] - u * s + v * c] for u in np.linspace(mn[0], mx[0], 4) for v in np.linspace(mn[2], mx[2], 6)])
+            else:
+                q = np.array([[e[1], e[3]]])
+            d, i = tree.query(q)
+            if ((d < near) & (np.abs(line[i, 1] - e[2]) < 4)).any():
+                gone[kit] += 1
+                continue
+        keep.append(e)
+    print('taken off the race streets', dict(gone))
+    if gone:
+        A['props'] = keep
+        json.dump(A, open(f, 'w'), indent=1)
 
 
 def draw(folder, roads, debug):

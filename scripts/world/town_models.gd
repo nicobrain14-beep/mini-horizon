@@ -41,6 +41,20 @@ extends Node3D
 		Color(0.86, 0.66, 0.42), Color(0.66, 0.55, 0.78)])
 @export_range(0.0, 1.0) var white_share: float = 0.18   ## houses left white
 @export_range(0.0, 1.0) var paint_amount: float = 0.85
+@export_group("Own houses")
+## The game's own Mexican houses (assets/models/casas/) take their wall colour from the palette of the place.
+@export var vivid_colors: PackedColorArray = PackedColorArray([Color(0.93, 0.67, 0.24), Color(0.85, 0.32, 0.26), Color(0.92, 0.5, 0.25),
+		Color(0.2, 0.42, 0.62), Color(0.9, 0.47, 0.53), Color(0.93, 0.89, 0.8), Color(0.47, 0.66, 0.5), Color(0.74, 0.24, 0.24),
+		Color(0.95, 0.77, 0.42), Color(0.36, 0.6, 0.66), Color(0.8, 0.42, 0.3), Color(0.62, 0.42, 0.6)])     ## San Lucero: all colours
+@export var village_colors: PackedColorArray = PackedColorArray([Color(0.93, 0.91, 0.85), Color(0.94, 0.92, 0.87), Color(0.93, 0.9, 0.82),
+		Color(0.95, 0.93, 0.89), Color(0.93, 0.89, 0.78), Color(0.92, 0.72, 0.4), Color(0.5, 0.68, 0.76), Color(0.9, 0.58, 0.45)])   ## the villages: mostly whitewash with a red band
+@export var city_colors: PackedColorArray = PackedColorArray([Color(0.9, 0.86, 0.76), Color(0.88, 0.74, 0.52), Color(0.83, 0.54, 0.38),
+		Color(0.92, 0.9, 0.85), Color(0.72, 0.76, 0.74), Color(0.86, 0.63, 0.38), Color(0.78, 0.4, 0.32), Color(0.55, 0.65, 0.72),
+		Color(0.93, 0.8, 0.6), Color(0.68, 0.74, 0.6), Color(0.88, 0.66, 0.6)])                             ## Ciudad Alta
+@export_range(0.0, 0.6) var sun_bleach: float = 0.2       ## how faded the paint is
+@export var vivid_centre: Vector2 = Vector2(-1700.0, 1450.0)
+@export var vivid_radius: float = 950.0
+@export var city_west_edge: float = 200.0           ## east of this it is the city
 @export_group("Foundations")
 ## A stone plinth under every building, as wide as its walls where they meet the ground
 ## (assets/models/buildings/footprints.json, from tools/buildings/footprints.py). Where the ground runs lower than
@@ -56,6 +70,8 @@ const GLASS_SHADER := preload("res://assets/shaders/window_glass.gdshader")
 const FOOTPRINTS_PATH := "res://assets/models/buildings/footprints.json"
 const LIBRARY_PATH := "res://assets/models/buildings/library.json"
 const PAINT_SHADER := preload("res://assets/shaders/house_paint.gdshader")
+const CASA_DIR := "res://assets/models/casas/"          ## the game's own houses (tools/buildings/build_casas.py)
+const CASA_TEXTURES := "res://assets/textures/casas/"
 const STONE_ALBEDO := "res://assets/textures/polyhaven/stone_wall/stone_wall_diff_1k.jpg"
 const STONE_NORMAL := "res://assets/textures/polyhaven/stone_wall/stone_wall_nor_gl_1k.jpg"
 
@@ -74,6 +90,7 @@ var _meshes: Dictionary = {}                  # model index -> Mesh
 var _shapes: Dictionary = {}                  # model index -> ConcavePolygonShape3D (the building's real shape)
 var _glass_material: ShaderMaterial
 var _stone_material: StandardMaterial3D
+var _casa_mat: ShaderMaterial
 var _paint: Dictionary = {}                   # model path -> name of its wall material to paint
 
 
@@ -123,7 +140,8 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
 		var painted := _paint.has(String(m["path"]))
-		mm.use_custom_data = painted
+		var own := String(m["path"]).begins_with(CASA_DIR)
+		mm.use_custom_data = painted or own
 		mm.instance_count = list.size()
 		var ck := Vector2i(key.y, key.z)
 		var bk := Vector3i(ck.x, ck.y, 1 if is_prop else 0)
@@ -151,7 +169,9 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 				basis = Basis(Quaternion(Vector3.UP, up)) * basis
 			var origin := Vector3(float(e[1]), float(e[2]), float(e[3]))
 			mm.set_instance_transform(i, Transform3D(basis.scaled_local(Vector3.ONE * sc), origin))
-			if painted:
+			if own:
+				mm.set_instance_custom_data(i, _own_look(m["look"]) if m.has("look") else _casa_look(origin))
+			elif painted:
 				mm.set_instance_custom_data(i, _paint_for(origin))
 			if not is_prop and foundation_depth > 0.0:
 				if not plinths.has(glass_key):
@@ -199,6 +219,12 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 					shape.transform = Transform3D(basis.scaled_local(Vector3.ONE * sc), origin)
 				if not is_prop and not boxes.has(ck):
 					boxes[ck] = []
+				if own:                                          # its own boxes, a little inside the walls
+					for q: Array in m.get("shadows", []):
+						for c in 8:
+							(boxes[ck] as Array).append(origin + basis * (Vector3(float(q[3] if c & 1 else q[0]), float(q[1]) if c & 2 else float(mn[1]), float(q[4] if c & 4 else q[2])) * sc))
+					body.add_child(shape)
+					continue
 				var lo := Vector3(float(mn[0]), float(mn[1]), float(mn[2])) * sc
 				var hi := Vector3(float(mx[0]), float(mn[1]) + (float(mx[1]) - float(mn[1])) * shadow_box_height, float(mx[2])) * sc
 				for c in (8 if not is_prop else 0):          # props cast their own shadows
@@ -226,6 +252,39 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 		add_child(_glass_panes(PackedVector3Array(glass[gk]), gk))
 	for pk: Vector3i in plinths:
 		add_child(_plinths(PackedVector3Array(plinths[pk]), pk))
+
+
+## The one material of all the game's own houses.
+static func casa_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://assets/shaders/casa.gdshader")
+	m.set_shader_parameter("albedo_array", load(CASA_TEXTURES + "casas_albedo.jpg"))
+	m.set_shader_parameter("normal_array", load(CASA_TEXTURES + "casas_normal.webp"))
+	m.set_shader_parameter("signs", load(CASA_TEXTURES + "rotulos.jpg"))
+	m.set_shader_parameter("murals", load(CASA_TEXTURES + "murales.jpg"))
+	return m
+
+
+## One of the game's own houses: its wall colour (rgb, linear) and its seed (a), from which the shader draws the rest.
+func _casa_look(p: Vector3) -> Color:
+	var h := absf(sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453)
+	var set_ := village_colors
+	if Vector2(p.x, p.z).distance_to(vivid_centre) < vivid_radius:
+		set_ = vivid_colors
+	elif p.x > city_west_edge:
+		set_ = city_colors
+	var c := set_[int(fposmod(h * 13.7, 1.0) * set_.size()) % set_.size()]
+	c = c.lerp(Color(0.9, 0.86, 0.78), sun_bleach * lerpf(0.4, 1.6, fposmod(h * 5.1, 1.0))) * lerpf(0.94, 1.05, fposmod(h * 3.3, 1.0))
+	c = c.srgb_to_linear()
+	c.a = fposmod(h * 7.77, 1.0)
+	return c
+
+
+## The buildings of the plazas have a colour of their own: [r, g, b, seed] from casas.json.
+func _own_look(look: Array) -> Color:
+	var c := Color(float(look[0]), float(look[1]), float(look[2])).srgb_to_linear()
+	c.a = float(look[3])
+	return c
 
 
 ## One house's paint (rgb) and how much of it (a), the same every time for the same spot.
@@ -433,6 +492,10 @@ func _mesh(index: int, path: String) -> Mesh:
 		var mis := node.find_children("*", "MeshInstance3D", true, false)
 		if not mis.is_empty():
 			mesh = (mis[0] as MeshInstance3D).mesh
+			if path.begins_with(CASA_DIR):
+				if _casa_mat == null:
+					_casa_mat = casa_material()
+				mesh.surface_set_material(0, _casa_mat)
 			if _paint.has(path) and mesh is ArrayMesh:
 				mesh = _painted(mesh, String(_paint[path]))
 		node.free()

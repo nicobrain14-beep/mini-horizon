@@ -18,6 +18,8 @@ uniform vec3 tints[16];
 uniform vec3 macro_variation_1 : source_color = vec3(0.9, 1.0, 0.85);
 uniform vec3 macro_variation_2 : source_color = vec3(1.0, 0.92, 0.82);
 uniform float macro_scale = 0.0016;
+uniform vec3 lush_tint : source_color = vec3(0.86, 1.0, 0.74);       // the meadows' patches, as in terrain.gdshader
+uniform vec3 golden_tint : source_color = vec3(1.0, 0.95, 0.74);
 uniform vec2 area_origin;
 uniform float spacing = 2.0;
 uniform int map_size = 2000;
@@ -71,8 +73,11 @@ void vertex() {
 	// the ground's own colour (a blurred read of its photo), a little lighter towards the tip
 	vec3 col = mix(textureLod(albedo_array, vec3(g * 0.25, float(base)), 6.0).rgb * tints[base], textureLod(albedo_array, vec3(g * 0.25, float(over)), 6.0).rgb * tints[over], blend);
 	col *= mix(macro_variation_1, macro_variation_2, texture(macro_noise, root.xz * macro_scale).r);
+	float gold = smoothstep(0.36, 0.64, texture(macro_noise, root.xz * 0.0085 + 0.21).r * 0.65 + texture(macro_noise, root.zx * 0.031).r * 0.35);
+	float green = (base <= 1 ? 1.0 - blend : 0.0) + (over <= 1 ? blend : 0.0);
+	col *= mix(vec3(1.0), mix(lush_tint, golden_tint * 1.22, gold), green);
 	float up = UV.y;                            // 0 at the root, 1 at the tip
-	vec3 tip = mix(col * vec3(1.35, 1.42, 0.95), vec3(0.62, 0.5, 0.24), kind.z * mix(0.35, 0.9, r1));
+	vec3 tip = mix(col * vec3(1.35, 1.42, 0.95), vec3(0.62, 0.5, 0.24), clamp(kind.z + gold * green * 0.3, 0.0, 1.0) * mix(0.35, 0.9, r1));
 	v_col = mix(col * 0.72, tip, up);
 	v_flower = 0.0;
 	if (UV2.x > 0.5) {                          // the flower's head: only a few tufts have one

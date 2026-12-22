@@ -9,6 +9,12 @@ Story (in order, each one opens the next):
 - Taxi de Ciudad Alta (Don Chema): three passengers between the colonias in the west of the city; every
   hit lowers the tip.
 - Llega a Tiempo (Mariana): from Tlacotal to the wedding at the church of San Lucero before it starts.
+Second chapter:
+- Contra la Avioneta (Toña, the pilot): from the festival to the lighthouse against a light plane that follows the road.
+- Alto al Ladrón (Mariana): a car runs away with the festival's trophy; stay on its tail to stop it.
+- Amanecer en la Cima (Nadia): to the top of the volcano before the sun comes up, and a photo there.
+- El Cometa (Don Chema): a light crosses the night and falls; get to it before it goes out.
+- La Gran Noche (Mariana): three crates of fireworks around the valley, and the show at the festival. Its prize is a car.
 Each place snaps to the nearest calm road (no motorway, no ring road) inside the playable area; time limits
 come from the real road distance (the road graph) at an average speed per mission.
 
@@ -18,6 +24,7 @@ Secrets (cars that are never in the spins):
 - Relámpago en Reversa: a kilometre in reverse without crashing or stopping.
 
 The map events move to where the missions really start (ids stay). Writes assets/world/missions.json; the
+the lines of the plane and the thief come from races.json ("routes": run build_races.py first). The
 game reads it in MapData (events) and MissionEvents / SecretHunts. Deterministic.
 """
 import heapq, json, math, os
@@ -44,6 +51,12 @@ CHURCH = (-1641.0, 1313.0)          # the church of San Lucero (couvent), Plaza 
 KIOSK = (-1657.0, 1368.0)
 VOLCANO_ROAD_END = (554.0, 1522.0)  # the highest point the road up the volcano reaches
 
+DAWN_START = (-820.0, 1420.0)       # the road up the volcano, west side
+COMET_START = (-1183.0, -470.0)     # Tlacotal, the lake road
+COMET_FALL = (800.0, -300.0)        # the track along the river
+FIREWORK_SPOTS = [(-1110.0, -833.0), (-1300.0, 420.0), (-450.0, 420.0)]
+FIREWORK_NAMES = ['Cohetes de Tlacotal', 'Cohetes de la ribera', 'Cohetes del llano']
+
 PART_NAMES = ['Carburador', 'Juego de llantas', 'Radiador']
 
 
@@ -54,6 +67,121 @@ def log(*a):
 def inside(x, z, m=MARGIN):
     x0, z0, s = AREA
     return x0 + m <= x <= x0 + s - m and z0 + m <= z <= z0 + s - m
+
+
+def second_chapter(missions, snap, along, limit, spawn, events):
+    """The missions after the wedding (see the top of this file)."""
+    from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+    routes = json.load(open(os.path.join(W, 'races.json')))
+    step = routes['step']; routes = {r['id']: r for r in routes['routes']}
+    A = json.load(open(os.path.join(W, 'godot', 'area_a.json'))); n, ar = A['vertices'], A['area']
+    H = np.fromfile(os.path.join(W, 'godot', 'height_a.bin'), '<f4').reshape(n, n)
+    ground = lambda x, z: float(H[int(np.clip(round((z - ar['z0']) / ar['spacing']), 0, n - 1)), int(np.clip(round((x - ar['x0']) / ar['spacing']), 0, n - 1))])
+
+    def on_route(r, d):
+        """A place on a route, facing along it."""
+        P = r['pts']; i = int(np.clip(round(d / r['step']), 0, len(P) - 1)); a, b = P[max(i - 2, 0)], P[min(i + 2, len(P) - 1)]
+        return dict(pos=P[i], yaw=round(math.atan2(b[0] - a[0], b[2] - a[2]), 4), road=r['id'], hw=r['hw'][i])
+
+    # ---------------------------------------------------------------- Contra la Avioneta
+    r = routes['avioneta']; P = np.array(r['pts'], float)
+    k = int(24 / r['step']); s_ = 115.0 / r['step']
+    air = np.stack([gaussian_filter1d(P[:, 0], s_, mode='nearest'), P[:, 1], gaussian_filter1d(P[:, 2], s_, mode='nearest')], 1)
+    under = np.array([max([ground(x + dx, z + dz) for dx in (-24, 0, 24) for dz in (-24, 0, 24)] + [y]) for x, y, z in air])
+    clear = np.interp(np.arange(len(P)) * r['step'], [0, 60, 420, r['finish_d'] - 420, r['finish_d'], r['length']], [13, 15, 27, 27, 13, 32])
+    air[:, 1] = gaussian_filter1d(maximum_filter1d(under, int(90 / r['step'])), 60 / r['step'], mode='nearest') + clear
+    log('avioneta: lowest over the ground %.0f m' % (air[:, 1] - under).min())
+    fin = on_route(r, r['finish_d'])
+    race = r['finish_d'] - r['start_d']
+    missions.append(dict(
+        id='avioneta', giver='Toña', start=on_route(r, r['start_d']),
+        event=dict(type='especial', name='Contra la Avioneta', difficulty=3, reward=18000, giver='Toña', letter='T', idea=36,
+                   desc='Del festival al faro contra la avioneta de Toña: ella vuela sobre la carretera, tú vas por abajo.'),
+        intro=['¿Tú eres quien trae loco al valle? Yo soy Toña, y esa de arriba es la Golondrina.',
+               'Del festival al faro. Tú por la carretera, yo por el aire. ¡Nos vemos allá!'],
+        steps=[dict(type='plane', at=fin, radius=16.0, route='avioneta', seconds=round(race / 23.5, 1), text='Llega al faro antes que la avioneta',
+                    path=[[round(float(v), 1) for v in q] for q in air[::k]], every=k * r['step'],
+                    line='¡Motor a fondo! La Golondrina no espera a nadie.')],
+        outro='¡Me ganaste por abajo! Mariana anda hecha un nervio en el festival: algo pasó con el trofeo.',
+        credits=18000, fame=3500))
+
+    # ---------------------------------------------------------------- Alto al Ladrón
+    r = routes['ladron']
+    missions.append(dict(
+        id='ladron', giver='Mariana', start=on_route(r, r['start_d'] + 95.0),
+        event=dict(type='historia', name='Alto al Ladrón', difficulty=3, reward=20000, giver='Mariana', letter='M', idea=49,
+                   desc='Se robaron el trofeo del festival. Alcanza al carro que se lo lleva antes de que se pierda en San Lucero.'),
+        intro=['¡Se llevaron el trofeo del festival! Va en ese carro negro, rumbo a Tlacotal.',
+               'Pégatele hasta que no le quede de otra que pararse.'],
+        steps=[dict(type='chase', route='ladron', car='jaguarundi_sombra', skin='negro_obsidiana', name='El Ladrón', ahead=75.0, reach=13.0, hold=5.0,
+                    lost=420.0, text='Alcanza al ladrón y no te le despegues', line='¡Ahí va! ¡No lo pierdas de vista!'),
+               dict(type='stop', at=dict(ref='chase', pos=[0, 0, 0]), radius=22.0, text='Detente junto a su carro', line='¡Ya se paró! Recoge el trofeo.')],
+        outro='¡El trofeo está de regreso! Oye, Nadia, la fotógrafa del festival, necesita que la subas al volcán. De madrugada.',
+        credits=20000, fame=3500))
+
+    # ---------------------------------------------------------------- Amanecer en la Cima
+    foot = snap(*DAWN_START, kinds=('road',)); top = snap(*VOLCANO_ROAD_END, kinds=('road', 'dirt', 'calle', 'street', 'avenue'))
+    L, t = limit(foot, top, 58.0, 25.0)
+    log('amanecer', round(L), 'm', t, 's', foot['pos'], top['pos'])
+    missions.append(dict(
+        id='amanecer', giver='Nadia', start=foot,
+        event=dict(type='historia', name='Amanecer en la Cima', difficulty=2, reward=16000, giver='Nadia', letter='N', idea=74,
+                   desc='Sube al volcán antes de que salga el sol y toma la foto del amanecer.'),
+        intro=['Soy Nadia. Quiero la foto del sol saliendo detrás del mar, desde el volcán.',
+               'Todavía está oscuro. Si subimos ya, alcanzamos.'],
+        weather='clear',
+        steps=[dict(type='deliver', at=top, radius=14.0, time=t, cargo='', fragile=False, hour=5.0, hour_to=5.95, text='Llega a la cima antes de que amanezca',
+                    line='Con cuidado en la terracería: abajo no hay nada.', fail='Salió el sol sin nosotros'),
+               dict(type='photo', at=top, radius=60.0, hour=6.3, text='Toma la foto del amanecer (tecla F, Modo Foto)',
+                    line='¡Mira nomás esa luz! Busca el sol y toma la foto.')],
+        outro='Qué chulada. Va a ser la portada del festival. Don Chema dice que anoche vio una luz rara por el río.',
+        credits=16000, fame=3500))
+
+    # ---------------------------------------------------------------- El Cometa
+    go = along(snap(*COMET_START, kinds=('road', 'calle')), 60.0); fall = snap(*COMET_FALL, kinds=('dirt', 'road'))
+    a = fall['yaw']; side = (math.cos(a), -math.sin(a)); best = None
+    for sg in (1, -1):                                       # beside the road, on the flatter side
+        x, z = fall['pos'][0] + side[0] * sg * (fall['hw'] + 6.5), fall['pos'][2] + side[1] * sg * (fall['hw'] + 6.5)
+        g = [ground(x + dx, z + dz) for dx in (-4, 0, 4) for dz in (-4, 0, 4)]
+        if best is None or max(g) - min(g) < best[0]: best = (max(g) - min(g), x, float(np.mean(g)), z)
+    land = [round(v, 2) for v in best[1:]]
+    L, t = limit(go, fall, 74.0, 32.0)
+    log('cometa', round(L), 'm', t, 's falls at', land, 'uneven %.1f m' % best[0])
+    path = []
+    for i in range(9):
+        q = 1 - i / 8                                        # from high over the west, bending down to the ground
+        path.append([round(land[0] - 2700 * q, 1), round(land[1] + 1050 * q ** 1.35 + 0.8, 1), round(land[2] + 900 * q ** 1.6, 1)])
+    missions.append(dict(
+        id='cometa', giver='Don Chema', start=go,
+        event=dict(type='especial', name='El Cometa', difficulty=2, reward=25000, giver='Don Chema', letter='C', idea=38,
+                   desc='Una luz cruza la noche y cae en el valle. Llega a ella antes de que se apague.'),
+        intro=['Joven, quédese quieto tantito y mire para arriba.', 'Mi abuelo decía que si alcanzas la luz antes de que se apague, te concede uno.'],
+        weather='clear',
+        steps=[dict(type='comet', at=fall, land=land, path=path, seconds=17.0, time=t, radius=15.0, hour=22.4, text='Sigue al cometa hasta donde cae',
+                    line='¡Ahí viene! ¡Ándele, sígalo!', fail='La luz se apagó')],
+        outro='Todavía está caliente... Pida su deseo, joven. Yo ya pedí el mío.',
+        credits=25000, fame=4000))
+
+    # ---------------------------------------------------------------- La Gran Noche
+    home = along(spawn, 32.0)
+    boxes = [dict(snap(x, z, kinds=('road', 'calle', 'street')), name=n_) for n_, (x, z) in zip(FIREWORK_NAMES, FIREWORK_SPOTS)]
+    order = [home] + boxes
+    L = sum(limit(a_, b_, 60.0, 0.0)[0] for a_, b_ in zip(order, order[1:])); t = int(math.ceil((L / (62.0 / 3.6) + 50.0) / 5.0) * 5)
+    Lb, tb = limit(boxes[-1], home, 60.0, 40.0)
+    log('gran noche', round(L), 'm', t, 's, back', round(Lb), 'm', tb, 's')
+    missions.append(dict(
+        id='gran_noche', giver='Mariana', start=home,
+        event=dict(type='historia', name='La Gran Noche', difficulty=3, reward=40000, giver='Mariana', letter='M', idea=60,
+                   desc='La última noche del festival: junta los cohetes de los tres pueblos y tráelos antes del espectáculo.'),
+        intro=['Hoy se acaba el festival, y todo el valle viene a ver el cielo.', 'Los coheteros dejaron las cajas en tres lugares. Sin ellas no hay noche.'],
+        weather='clear',
+        steps=[dict(type='collect', items=boxes, radius=7.0, model='caja_cohetes', word='CAJA', time=t, hour=18.2, hour_to=19.6, text='Junta las tres cajas de cohetes',
+                    line='Te las marco en el mapa. ¡Córrele, que ya se mete el sol!', fail='Empezó la noche sin cohetes'),
+               dict(type='deliver', at=home, radius=11.0, time=tb, cargo='Cohetes', fragile=True, hour=19.6, hour_to=20.4, text='Lleva los cohetes al festival',
+                    line='¡Son todos! Tráelos con cuidado: un buen golpe y truenan aquí mismo.', fail='El público se fue a su casa'),
+               dict(type='show', seconds=24.0, rockets=46, hour=20.6, text='Disfruta el espectáculo', line='Lo lograste. Apaga el motor y mira para arriba.')],
+        outro='Este festival ya es tan tuyo como mío. Las llaves del prototipo están en tu garage. ¡Hasta la próxima, leyenda!',
+        credits=40000, fame=8000, car='quetzal_prototipo'))
 
 
 def main():
@@ -188,7 +316,7 @@ def main():
                'Me faltan tres piezas para dejar este taller como nuevo. ¿Me echas la mano?'],
         steps=[
             dict(type='collect', items=parts, radius=7.0, text='Recoge las piezas de Lupe',
-                 line='Las dejaron tiradas por el valle. Te las marco en el mapa.'),
+                 model='caja_piezas', line='Las dejaron tiradas por el valle. Te las marco en el mapa.'),
             dict(type='stop', at=shop, radius=9.0, text='Lleva las piezas al taller',
                  line='¡Ya las tienes todas! Tráemelas al taller.'),
         ],
@@ -250,10 +378,12 @@ def main():
         outro='¡Llegamos! Eres oficialmente parte de la familia del festival.',
         credits=15000, fame=4000))
 
+    second_chapter(missions, snap, along, limit, spawn, events)
+
     order = [m['id'] for m in missions]
     for k, m in enumerate(missions):
         m['after'] = order[k - 1] if k else ''
-        ev = dict(events[m['id']])
+        ev = dict(events.get(m['id'], {}), **m.pop('event', {}), id=m['id'])
         ev['pos'] = m['start']['pos']
         ev.pop('zone', None)
         if m['id'] == 'llega_tiempo':

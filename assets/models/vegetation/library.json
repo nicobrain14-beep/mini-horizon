@@ -45,10 +45,10 @@
    "far": 2200,
    "wind": 0.4,
    "tint": [
-    0.36,
-    0.5,
-    0.3,
-    0.5
+    0.95,
+    1.4,
+    0.62,
+    0.85
    ],
    "impostor": {
     "rect": [
@@ -363,6 +363,154 @@
    "author": "KarlDufresne",
    "url": "https://sketchfab.com/3d-models/bush-7948b8511df14cf393c081bb24eac833",
    "license": "CC BY 4.0"
+  },
+  {
+   "name": "jacaranda",
+   "path": "res://assets/models/vegetation/jacaranda/jacaranda.gltf",
+   "height": 8.8,
+   "width": 8.98,
+   "tris": 1206,
+   "trunk": 0.25,
+   "near": 95,
+   "far": 1500,
+   "wind": 0.6,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.75,
+     0.513671875,
+     0.25,
+     0.236328125
+    ],
+    "size": [
+     9.486,
+     8.967
+    ]
+   },
+   "title": "Jacaranda",
+   "author": "Mini Horizon",
+   "url": "",
+   "license": "own",
+   "crown": [
+    0.62,
+    0.36
+   ]
+  },
+  {
+   "name": "tabachin",
+   "path": "res://assets/models/vegetation/tabachin/tabachin.gltf",
+   "height": 6.6,
+   "width": 8.37,
+   "tris": 1164,
+   "trunk": 0.25,
+   "near": 90,
+   "far": 1500,
+   "wind": 0.6,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.0,
+     0.8125,
+     0.25,
+     0.1875
+    ],
+    "size": [
+     8.904,
+     6.678
+    ]
+   },
+   "title": "Tabachin",
+   "author": "Mini Horizon",
+   "url": "",
+   "license": "own",
+   "crown": [
+    0.74,
+    0.3
+   ]
+  },
+  {
+   "name": "huizache",
+   "path": "res://assets/models/vegetation/huizache/huizache.gltf",
+   "height": 4.6,
+   "width": 5.66,
+   "tris": 1260,
+   "trunk": 0.18,
+   "near": 80,
+   "far": 1300,
+   "wind": 0.6,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.25,
+     0.806640625,
+     0.25,
+     0.193359375
+    ],
+    "size": [
+     6.051,
+     4.68
+    ]
+   },
+   "title": "Huizache",
+   "author": "Mini Horizon",
+   "url": "",
+   "license": "own",
+   "crown": [
+    0.72,
+    0.32
+   ]
+  },
+  {
+   "name": "bugambilia",
+   "path": "res://assets/models/vegetation/bugambilia/bugambilia.gltf",
+   "height": 2.7,
+   "width": 3.09,
+   "tris": 1200,
+   "trunk": 0.0,
+   "near": 60,
+   "far": 800,
+   "wind": 0.6,
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "impostor": {
+    "rect": [
+     0.5,
+     0.7890625,
+     0.25,
+     0.2109375
+    ],
+    "size": [
+     3.24,
+     2.734
+    ]
+   },
+   "title": "Bugambilia",
+   "author": "Mini Horizon",
+   "url": "",
+   "license": "own",
+   "crown": [
+    0.55,
+    0.48
+   ]
   }
  ]
 }

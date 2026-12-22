@@ -8,6 +8,8 @@ shader_type spatial;
 // flames, camo, checker; and a finish: metallic, matte, pearl (colour shifts with the angle), chrome.
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
+#include "res://assets/shaders/car_env.gdshaderinc"
+
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_albedo_tex = false;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;   // glTF: G roughness, B metallic
@@ -28,6 +30,7 @@ uniform vec3 box_max = vec3(1.0, 1.4, 2.2);
 
 varying vec3 v_pos;        // body space
 varying vec3 v_nrm;
+varying vec3 v_world;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -47,6 +50,7 @@ float band(float d, float w) {
 void vertex() {
 	v_pos = VERTEX;
 	v_nrm = NORMAL;
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 // x: share of the second colour; y: carbon weave (0 = none)
@@ -92,6 +96,7 @@ vec2 livery(vec3 q, vec3 n) {
 }
 
 void fragment() {
+	vec3 smooth_n = normalize(NORMAL);           // the lacquer is smooth: no flakes in it
 	vec4 t = has_albedo_tex ? texture(albedo_tex, UV) : vec4(1.0);
 	vec4 orm = texture(orm_tex, UV);
 	float paint = has_albedo_tex ? smoothstep(0.08, 0.25, t.r - max(t.g, t.b)) : 1.0;
@@ -119,6 +124,15 @@ void fragment() {
 	ROUGHNESS = mix(orm.g, mix(paint_roughness * (1.0 + (f - 0.5) * 0.6 * fade * flakes), 0.35, carbon), paint);
 	NORMAL = normalize(NORMAL + (TANGENT * tilt.x + BINORMAL * tilt.y) * flake_strength * 0.35 * flakes * fade);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
+	// the lacquer's reflections
+	float nv = dot(smooth_n, VIEW);
+	vec3 r = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, smooth_n), 0.0)).xyz;
+	float soft = clamp((1.0 - clearcoat_gloss) * 3.0, 0.0, 1.0);
+	float mirror = mix(car_fresnel(nv, 0.055), 0.75, step(0.95, paint_metallic));          // chrome finish
+	vec3 env = car_env(r, v_world, soft);
+	EMISSION = env * mirror * clearcoat_amount * paint * (1.0 - soft * 0.6);
+	// under it, coloured metal gives back a blurred sky
+	EMISSION += car_env(r, v_world, 1.0) * ALBEDO * paint_metallic * 0.38 * paint * (1.0 - carbon);
 	CLEARCOAT = clearcoat_amount * paint;
 	CLEARCOAT_ROUGHNESS = 1.0 - clearcoat_gloss;
 }

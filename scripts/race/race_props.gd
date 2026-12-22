@@ -14,8 +14,8 @@ const FESTIVAL_ORANGE: Color = Color(1.0, 0.45, 0.1)
 static var _mats: Dictionary = {}
 
 
-static func glow_material(color: Color, strength: float = 1.0, pulse: float = 0.0, bands: float = 0.0, height_fade: float = 1.6) -> ShaderMaterial:
-	var key := "%s_%.2f_%.2f_%.2f_%.2f" % [color.to_html(), strength, pulse, bands, height_fade]
+static func glow_material(color: Color, strength: float = 1.0, pulse: float = 0.0, bands: float = 0.0, height_fade: float = 1.6, near_fade: float = 0.0) -> ShaderMaterial:
+	var key := "%s_%.2f_%.2f_%.2f_%.2f_%.1f" % [color.to_html(), strength, pulse, bands, height_fade, near_fade]
 	if _mats.has(key):
 		return _mats[key]
 	var m := ShaderMaterial.new()
@@ -25,6 +25,7 @@ static func glow_material(color: Color, strength: float = 1.0, pulse: float = 0.
 	m.set_shader_parameter("pulse", pulse)
 	m.set_shader_parameter("bands", bands)
 	m.set_shader_parameter("height_fade", height_fade)
+	m.set_shader_parameter("near_fade", near_fade)
 	_mats[key] = m
 	return m
 
@@ -62,7 +63,7 @@ static func checker_material() -> StandardMaterial3D:
 
 
 ## A column of light, `height` metres tall, seen from far away (it fades at the top).
-static func beacon(color: Color, height: float = 260.0, radius: float = 2.6) -> MeshInstance3D:
+static func beacon(color: Color, height: float = 170.0, radius: float = 1.5) -> MeshInstance3D:
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = radius * 0.7
 	cyl.bottom_radius = radius
@@ -74,7 +75,7 @@ static func beacon(color: Color, height: float = 260.0, radius: float = 2.6) -> 
 	var mi := MeshInstance3D.new()
 	mi.name = "Beacon"
 	mi.mesh = cyl
-	mi.material_override = glow_material(color, 1.6, 0.0, 6.0, 1.4)
+	mi.material_override = glow_material(color, 0.62, 0.0, 6.0, 2.2, 45.0)
 	mi.position.y = height * 0.5
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 4000.0
@@ -96,7 +97,7 @@ static func ring(color: Color, radius: float = 6.0) -> Node3D:
 	wall.cap_bottom = false
 	var w := MeshInstance3D.new()
 	w.mesh = wall
-	w.material_override = glow_material(color, 1.3, 0.8, 0.0, 1.2)
+	w.material_override = glow_material(color, 1.3, 0.8, 0.0, 1.2, 10.0)
 	w.position.y = 0.7
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(w)
