@@ -22,6 +22,7 @@ GameManager="*res://scripts/autoload/game_manager.gd"
 MapData="*res://scripts/autoload/map_data.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 RaceManager="*res://scripts/autoload/race_manager.gd"
+AudioManager="*res://scripts/autoload/audio_manager.gd"
 
 [display]
 
@@ -58,4 +59,16 @@ veg_camera={
 veg_wind={
 "type": "vec4",
 "value": Vector4(1, 0.4, 1, 1)
+}
+night_glow={
+"type": "float",
+"value": 0.0
+}
+wetness={
+"type": "float",
+"value": 0.0
+}
+rain_amount={
+"type": "float",
+"value": 0.0
 }

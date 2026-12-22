@@ -24,6 +24,7 @@ var _cam_dist: float = 8.0
 var _cam_dist_target: float = 8.0
 var _yaw_velocity: float = 0.0
 var _user_turn_time: float = 0.0
+var _pending_wait: int = 0
 var _pending_path: String = ""
 var _pending: Dictionary = {}
 var _accent: Color = Color.WHITE
@@ -151,7 +152,8 @@ void fragment() {
 	set_accent(Color("#9aa5b1"), true)
 
 
-## Shows a car (catalogue id) with a skin's shader values; loads it in the background.
+## Shows a car (catalogue id) with a skin's shader values; loads it two frames later, so the click shows first.
+## On the main thread on purpose: loading materials on another thread can deadlock with a shader being compiled.
 func show_car(id: String, skin_params: Dictionary) -> void:
 	var c: Dictionary = CarCatalog.get_car(id)
 	if c.is_empty():
@@ -162,7 +164,7 @@ func show_car(id: String, skin_params: Dictionary) -> void:
 	car_id = id
 	_pending = {"id": id, "skin": skin_params, "length": float(c.get("length", 4.4))}
 	_pending_path = c["scene"]
-	ResourceLoader.load_threaded_request(_pending_path)
+	_pending_wait = 2
 
 
 ## Repaints the car on the turntable (skin preview).
@@ -199,16 +201,12 @@ func turn_by(radians: float) -> void:
 
 func _process(delta: float) -> void:
 	if not _pending_path.is_empty():
-		var st: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(_pending_path)
-		if st == ResourceLoader.THREAD_LOAD_LOADED:
-			var scene := ResourceLoader.load_threaded_get(_pending_path) as PackedScene
-			var p: Dictionary = _pending
+		_pending_wait -= 1
+		if _pending_wait <= 0:
+			var scene := load(_pending_path) as PackedScene
 			_pending_path = ""
-			if p["id"] == car_id:
-				_swap_model(scene, p)
-		elif st == ResourceLoader.THREAD_LOAD_FAILED or st == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-			push_error("MenuShowroom: could not load " + _pending_path)
-			_pending_path = ""
+			if scene and _pending["id"] == car_id:
+				_swap_model(scene, _pending)
 	# turntable: slow turn, or the momentum of a drag
 	if _user_turn_time > 0.0:
 		_user_turn_time -= delta

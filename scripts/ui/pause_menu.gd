@@ -10,6 +10,9 @@ extends CanvasLayer
 var _root: Control
 var _first: Button
 var _race_buttons: Array[Button] = []
+var _menu: VBoxContainer
+var _settings: SettingsPage
+var _back: Button
 
 
 func _ready() -> void:
@@ -30,6 +33,7 @@ func _ready() -> void:
 	col.offset_left = 120
 	col.add_theme_constant_override("separation", 14)
 	_root.add_child(col)
+	_menu = col
 	col.add_child(MenuTheme.title("PAUSA", 84))
 	_first = _add(col, "CONTINUAR", close, true)
 	_add(col, "REINICIAR CARRO", func() -> void:
@@ -51,6 +55,7 @@ func _ready() -> void:
 			RaceManager.quit_requested.emit()
 		else:
 			act.call(&"quit_activity")))
+	_add(col, "AJUSTES", show_settings.bind(true))
 	_add(col, "MENÚ PRINCIPAL", func() -> void:
 		SaveManager.save_game()
 		if RaceManager.is_racing():
@@ -58,6 +63,27 @@ func _ready() -> void:
 			MapData.clear_race_route()
 		get_tree().paused = false
 		get_tree().change_scene_to_file(menu_scene))
+	_settings = SettingsPage.new()
+	_settings.in_game = true
+	_settings.visible = false
+	_root.add_child(_settings)
+	_back = MenuTheme.button("LISTO", 28, true)
+	_back.custom_minimum_size = Vector2(240, 60)
+	_back.position = Vector2(56, 44)
+	_back.visible = false
+	_back.pressed.connect(show_settings.bind(false))
+	_root.add_child(_back)
+
+
+func show_settings(on: bool) -> void:
+	_menu.visible = not on
+	_settings.visible = on
+	_back.visible = on
+	if on:
+		_settings.refresh()
+		_settings.focus_default()
+	else:
+		_first.grab_focus()
 
 
 ## A mission (or another activity) running now: it joins the group "activity" and has activity_name(),
@@ -77,7 +103,9 @@ func _add(col: VBoxContainer, text: String, cb: Callable, accent: bool = false) 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"pause"):
 		return
-	if _root.visible:
+	if _settings.visible:
+		show_settings(false)
+	elif _root.visible:
 		close()
 	elif not get_tree().paused:          # the map pauses the game too: Esc closes it, not this
 		open()
@@ -93,6 +121,9 @@ func open() -> void:
 		b.visible = RaceManager.is_racing() or act != null
 	_race_buttons[0].text = "REINICIAR " + what
 	_race_buttons[1].text = "SALIR DE LA " + what
+	_menu.visible = true
+	_settings.visible = false
+	_back.visible = false
 	_root.visible = true
 	get_tree().paused = true
 	_first.grab_focus()

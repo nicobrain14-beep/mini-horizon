@@ -271,6 +271,18 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
   - Pruebas locales: `tools/_skill_test.gd`, `_chal_test.gd` (ONLY=tipos), `_mission_test.gd`, `_race_test.gd` (RACE=id, LOCK=1).
 - Skins universales (`CarSkins`): se compran una vez, sirven en todos los carros; libreas en el shader de pintura por espacio del carro (franjas, dos tonos, línea, degradado, carbono, flamas, camuflaje, cuadros) y acabados (metálico, brillante, mate, satinado, perlado, cromo).
 
+## Mundo vivo: sonido, día y noche, clima, festival (hecho)
+- **Sonido** (`AudioManager` autoload, `scripts/audio/`): motor por capas según RPM y carga (`EngineSound`, 6 familias en `assets/audio/engine/`, hechas con `tools/audio/build_engines.py`), llantas, viento, choques, claxon (H), radio con 7 canciones (N siguiente, B apagar), ambiente según lugar y hora (`Ambience`), carros cercanos. Volúmenes en Ajustes. El audio no va en Git LFS.
+- **Día y noche** (`DayNight`, cielo propio `sky.gdshader` con nubes que se mueven, sol, luna y estrellas; valores por hora en el inspector) y **clima** (`Weather`: despejado, nublado, lluvia, tormenta, neblina). Globales de shader: `night_glow`, `wetness`, `rain_amount`. El piso mojado brilla, tiene charcos y agarra menos. Un evento puede fijar hora y clima con `DayNight.hold()` / `Weather.hold()`.
+- **Luces**: faroles (`StreetLamps`, 1,499), faros y calaveras (`CarLights`), ventanas encendidas de noche.
+- **Rebobinar** (R / Y, `Rewind`), regresar a la calle (T), cosas de la calle que salen volando (`StreetProps`), rescate si caes al agua o fuera del mapa (`WorldGuard`).
+- **Tierra lejana** (`FarLand`): el terreno sigue más allá del área jugable hasta el horizonte; donde se acaban los caminos hay barreras y letrero de obra (`ClosedRoads`, datos en `road_ends.json`).
+- **Festival Horizonte** (`scripts/world/festival/`, sitio en `tools/world/build_festival.py`, después de `build_godot_world.py`): es la salida del jugador. Modelos **propios** hechos por código con Blender (`tools/festival/kit.py`, `build_models.py` → `assets/models/festival/`): colores por vértice con sombras horneadas; el nombre del material ("solid", "cloth", "light", "wood", "concrete", "screen") lo cambia `KitMaterials` por los shaders del juego. Letras gigantes a la entrada de cada pueblo (`build_landmarks.py`), globos aerostáticos, fuegos artificiales de noche.
+- **Pasto 3D** (`Grass`, `grass.gdshader`): dos anillos alrededor de la cámara; el shader lee los mapas del terreno (altura, pintura, `grass_mask.bin` de `tools/world/build_grass_mask.py`), se mueve con el viento y se aplasta bajo el carro. En calidad Baja solo queda el anillo lejano.
+- **Carro**: sombra de contacto y rines borrosos (`CarDetail`), chispas y llama del escape (`CarSparks`), polvo en terracería y agua en piso mojado (`CarFx`), bordes de pantalla borrosos a alta velocidad (`SpeedBlur`).
+- **Nunca cargar escenas con materiales en otro hilo** (`ResourceLoader.load_threaded_request` de carros, edificios, etc.): en Godot 4.7 se puede trabar para siempre con la compilación de un shader (pasó al acercarse a una carrera). Se cargan en el hilo principal, una por cuadro. Texturas sueltas sí pueden ir en otro hilo.
+- Después de regenerar el mundo (`build_godot_world.py`): correr `build_festival.py`, `build_landmarks.py`, `build_far_land.py`, `build_grass_mask.py`, `build_missions.py`.
+
 ## Misiones y carreras (100 ideas)
 
 ### Sistemas necesarios (construirlos en este orden)

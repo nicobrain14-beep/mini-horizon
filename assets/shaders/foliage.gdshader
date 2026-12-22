@@ -20,7 +20,8 @@ uniform float wind_amount = 0.5;                          // how much this kind 
 uniform float plant_height = 10.0;
 uniform float near_dist = 100.0;
 uniform float crossfade = 8.0;
-uniform float backlight = 0.35;                           // light through the leaves
+uniform float saturation = 0.76;                          // photo textures lit by a strong sun look neon at full colour
+uniform float backlight = 0.3;                           // light through the leaves
 
 varying float v_fade;
 
@@ -62,6 +63,7 @@ void fragment() {
 	}
 	float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11)) * 2.0;
 	ALBEDO = mix(c.rgb, lum * tint.rgb, tint.a);
+	ALBEDO = max(mix(vec3(dot(ALBEDO, vec3(0.3, 0.59, 0.11))), ALBEDO, saturation), vec3(0.0));
 	ROUGHNESS = roughness;
 	SPECULAR = 0.25;
 	if (has_normal_tex) {

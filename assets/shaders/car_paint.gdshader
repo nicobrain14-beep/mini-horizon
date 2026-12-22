@@ -110,7 +110,7 @@ void fragment() {
 	ALBEDO = mix(t.rgb, col * shade, paint);
 	// flakes fade out where they would be smaller than a pixel (no shimmer far away)
 	vec2 fc = has_albedo_tex ? UV * flake_density : vec2(v_pos.x + v_pos.y * 0.7, v_pos.z + v_pos.y * 0.3) * flake_density * 0.7;
-	float fade = 1.0 - smoothstep(0.4, 1.2, length(fwidth(fc)));
+	float fade = 1.0 - smoothstep(0.12, 0.5, length(fwidth(fc)));
 	vec2 cell = floor(fc);
 	float f = hash(cell);
 	vec2 tilt = vec2(hash(cell + 1.3), hash(cell + 7.1)) - 0.5;

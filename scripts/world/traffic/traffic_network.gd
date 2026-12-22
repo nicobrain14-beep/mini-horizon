@@ -17,7 +17,7 @@ const CELL := 100.0
 const OBS_CELL := 40.0
 const RANKS := {"hwy": 6, "ring": 5, "avenue": 4, "road": 3, "calle": 2, "street": 1}
 
-var area: Rect2 = Rect2(-2600.0, -1200.0, 4000.0, 4000.0)   ## x, z of the built world: roads outside have no ground
+var area: Rect2 = Rect2(-2572.0, -1172.0, 3944.0, 3944.0)   ## x, z of the built world up to the closed roads (ClosedRoads)
 var lane_offset: Dictionary = {}       ## metres right of the centre line, by road kind
 var speed_limit: Dictionary = {}       ## km/h by road kind
 var spawn_spacing: Dictionary = {}     ## metres between spawn points, by road kind (wider = less traffic)

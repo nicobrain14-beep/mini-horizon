@@ -2,7 +2,7 @@ class_name RaceOfferCard
 extends CanvasLayer
 ## The card that slides in on the right when the player stops in a race's start circle: what the race is
 ## (type, name, sprint or circuit and its length, rivals, difficulty), the prize, the player's record and
-## car, and ACEPTAR (Enter / A) or RECHAZAR (Retroceso / B).
+## car, and ACEPTAR (Enter / X) or RECHAZAR (Retroceso / B).
 ## Missions use the same card with their own text (open with an `info` dictionary: kicker, color, title, desc,
 ## rows [[key, value], ...], accept, decline).
 
@@ -20,21 +20,7 @@ var _shown: bool = false
 
 func _ready() -> void:
 	layer = 15
-	_add_action(&"race_accept", [KEY_ENTER, KEY_KP_ENTER], JOY_BUTTON_A)
-	_add_action(&"race_decline", [KEY_BACKSPACE], JOY_BUTTON_B)
 
-
-static func _add_action(action: StringName, keys: Array, button: JoyButton) -> void:
-	if InputMap.has_action(action):
-		return
-	InputMap.add_action(action)
-	for k: Key in keys:
-		var e := InputEventKey.new()
-		e.physical_keycode = k
-		InputMap.action_add_event(action, e)
-	var j := InputEventJoypadButton.new()
-	j.button_index = button
-	InputMap.action_add_event(action, j)
 
 
 func is_open() -> bool:
@@ -158,9 +144,20 @@ func _build() -> void:
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(width - 40.0, 0)
 	col.add_child(desc)
+	if r.has("duel"):
+		var say := MenuTheme.label("«%s»" % String(r["duel"]["say"]), 24, MenuTheme.FONT_SEMI, color.lightened(0.45))
+		say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		say.custom_minimum_size = Vector2(width - 40.0, 0)
+		col.add_child(say)
 	col.add_child(_row("Recorrido", RaceManager.describe(race_id)))
 	col.add_child(_row("Superficie", RaceManager.SURFACE_NAMES.get(r.get("surface", "asphalt"), "Asfalto")))
-	col.add_child(_row("Rivales", str(int(r.get("rivals", 5)))))
+	if r.has("duel"):
+		col.add_child(_row("Su carro", CarCatalog.display_name(CarCatalog.get_car(String(r["duel"]["car"])))))
+	else:
+		col.add_child(_row("Rivales", str(int(r.get("rivals", 5)))))
+	var how := RaceManager.conditions(race_id)
+	if how != "":
+		col.add_child(_row("Condiciones", how, Color(0.6, 0.85, 1.0)))
 	var diff := int(ev.get("difficulty", 2))
 	col.add_child(_row("Dificultad", "●".repeat(diff) + "○".repeat(maxi(3 - diff, 0))))
 	var rec := SaveManager.race_record(race_id)

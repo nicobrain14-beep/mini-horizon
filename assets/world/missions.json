@@ -10,11 +10,11 @@
    "giver": "Mariana",
    "start": {
     "pos": [
-     -331.2,
-     85.3,
-     179.04
+     -497.11,
+     105.16,
+     -145.76
     ],
-    "yaw": 2.8697,
+    "yaw": -3.1129,
     "road": "carretera_lago",
     "hw": 5.0
    },
@@ -33,11 +33,11 @@
      "type": "stop",
      "at": {
       "pos": [
-       -494.51,
-       97.0,
-       -241.43
+       -812.26,
+       75.12,
+       -482.38
       ],
-      "yaw": -2.972,
+      "yaw": -1.8638,
       "road": "carretera_lago",
       "hw": 5.0
      },
@@ -55,11 +55,11 @@
      "type": "stop",
      "at": {
       "pos": [
-       -350.9,
-       80.57,
-       264.76
+       -497.88,
+       107.08,
+       -49.94
       ],
-      "yaw": 2.9604,
+      "yaw": -3.1131,
       "road": "carretera_lago",
       "hw": 5.0
      },
@@ -77,9 +77,9 @@
     "type": "historia",
     "name": "El Primer Día",
     "pos": [
-     -331.2,
-     85.3,
-     179.04
+     -497.11,
+     105.16,
+     -145.76
     ],
     "idea": 51,
     "desc": "Tutorial de manejo: acelera, frena para girar y aprende a derrapar.",

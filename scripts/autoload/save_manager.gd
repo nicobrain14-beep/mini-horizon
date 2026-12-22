@@ -10,6 +10,7 @@ signal cars_changed
 signal selected_car_changed(car_id: String)
 signal skins_changed
 signal fame_changed(level: int, xp: int, need: int)
+signal setting_changed(key: String)
 signal level_up(level: int, spins: int)       ## a new Fama level (and the free spins it gave)
 
 const SAVE_PATH: String = "user://save.json"
@@ -26,6 +27,7 @@ const VERSION: int = 1
 @export var spins_per_level: int = 1
 
 var data: Dictionary = {}
+var seen_roads: Dictionary = {}                 ## stretches of road driven (RoadDiscovery), saved as a list
 
 
 func _ready() -> void:
@@ -40,6 +42,9 @@ func load_game() -> void:
 		if d is Dictionary:
 			for k: String in (d as Dictionary):
 				data[k] = d[k]
+	seen_roads.clear()
+	for id: Variant in data.get("roads", []):
+		seen_roads[int(id)] = true
 	# keep the save valid if cars were renamed or removed
 	var owned: Array = data["cars"]
 	for id: Variant in owned.duplicate():
@@ -51,14 +56,24 @@ func load_game() -> void:
 		data["selected_car"] = owned[0]
 
 
+## Written to a second file first and then swapped in, so a crash or a full disk never leaves half a save.
 func save_game() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data, "\t"))
+	data["roads"] = seen_roads.keys()
+	var temp := SAVE_PATH + ".new"
+	var f := FileAccess.open(temp, FileAccess.WRITE)
+	if f == null:
+		return
+	var written := f.store_string(JSON.stringify(data, "\t"))
+	f.close()
+	if written:
+		DirAccess.rename_absolute(temp, SAVE_PATH)
 
 
 func reset_game() -> void:
+	var settings: Dictionary = data.get("settings", {})
 	data = _fresh()
+	(data["settings"] as Dictionary).merge(settings, true)       # the progress goes, the settings stay
+	seen_roads.clear()
 	if CarCatalog.has_car(starter_car):
 		(data["cars"] as Array).append(starter_car)
 	save_game()
@@ -79,6 +94,8 @@ func _fresh() -> Dictionary:
 		"skins": [CarSkins.DEFAULT_SKIN],
 		"equipped": {},
 		"secrets": {},
+		"feats": [],
+		"roads": [],
 		"races": {},
 		"fame": {"level": 1, "xp": 0, "total": 0},
 		"discovered": [],
@@ -294,6 +311,17 @@ func set_stat(key: String, value: Variant, write: bool = true) -> void:
 		save_game()
 
 
+func feat_done(id: String) -> bool:
+	return id in (data.get("feats", []) as Array)
+
+
+func finish_feat(id: String) -> void:
+	if not data.has("feats"):
+		data["feats"] = []
+	(data["feats"] as Array).append(id)
+	save_game()
+
+
 func setting(key: String, default: Variant = null) -> Variant:
 	return (data["settings"] as Dictionary).get(key, default)
 
@@ -301,3 +329,4 @@ func setting(key: String, default: Variant = null) -> Variant:
 func set_setting(key: String, value: Variant) -> void:
 	(data["settings"] as Dictionary)[key] = value
 	save_game()
+	setting_changed.emit(key)

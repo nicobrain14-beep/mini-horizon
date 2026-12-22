@@ -7,7 +7,7 @@ extends Node3D
 
 @export var level_scene: String = "res://scenes/levels/valle_alto.tscn"
 
-const SECTIONS: Array = [["home", "JUGAR"], ["spin", "GIRAR"], ["garage", "GARAGE"], ["skins", "PINTURA"], ["settings", "AJUSTES"]]
+const SECTIONS: Array = [["home", "JUGAR"], ["spin", "GIRAR"], ["garage", "GARAGE"], ["skins", "PINTURA"], ["feats", "HAZAÑAS"], ["settings", "AJUSTES"]]
 
 var showroom: MenuShowroom
 var gacha: CarGacha
@@ -148,8 +148,9 @@ func _build_pages() -> void:
 	var skins := SkinsPage.new()
 	skins.showroom = showroom
 	skins.sounds = sounds
+	var feats := FeatsPage.new()
 	var settings := SettingsPage.new()
-	_pages = {"home": home, "spin": spin, "garage": garage, "skins": skins, "settings": settings}
+	_pages = {"home": home, "spin": spin, "garage": garage, "skins": skins, "feats": feats, "settings": settings}
 	for k: String in _pages:
 		var p: Control = _pages[k]
 		p.visible = false

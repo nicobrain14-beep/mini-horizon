@@ -1,0 +1,278 @@
+{
+ "i4": {
+  "on": [
+   {
+    "file": "i4_on_0.wav",
+    "rpm": 900.0
+   },
+   {
+    "file": "i4_on_1.wav",
+    "rpm": 1800.0
+   },
+   {
+    "file": "i4_on_2.wav",
+    "rpm": 3000.0
+   },
+   {
+    "file": "i4_on_3.wav",
+    "rpm": 4400.0
+   },
+   {
+    "file": "i4_on_4.wav",
+    "rpm": 5799.98
+   },
+   {
+    "file": "i4_on_5.wav",
+    "rpm": 7200.0
+   }
+  ],
+  "off": [
+   {
+    "file": "i4_off_0.wav",
+    "rpm": 900.0
+   },
+   {
+    "file": "i4_off_1.wav",
+    "rpm": 3000.0
+   },
+   {
+    "file": "i4_off_2.wav",
+    "rpm": 5799.98
+   },
+   {
+    "file": "i4_off_3.wav",
+    "rpm": 7200.0
+   }
+  ]
+ },
+ "boxer": {
+  "on": [
+   {
+    "file": "boxer_on_0.wav",
+    "rpm": 850.0
+   },
+   {
+    "file": "boxer_on_1.wav",
+    "rpm": 1600.0
+   },
+   {
+    "file": "boxer_on_2.wav",
+    "rpm": 2600.01
+   },
+   {
+    "file": "boxer_on_3.wav",
+    "rpm": 3700.02
+   },
+   {
+    "file": "boxer_on_4.wav",
+    "rpm": 4900.0
+   },
+   {
+    "file": "boxer_on_5.wav",
+    "rpm": 6199.98
+   }
+  ],
+  "off": [
+   {
+    "file": "boxer_off_0.wav",
+    "rpm": 850.0
+   },
+   {
+    "file": "boxer_off_1.wav",
+    "rpm": 2600.01
+   },
+   {
+    "file": "boxer_off_2.wav",
+    "rpm": 4900.0
+   },
+   {
+    "file": "boxer_off_3.wav",
+    "rpm": 6199.98
+   }
+  ]
+ },
+ "i6": {
+  "on": [
+   {
+    "file": "i6_on_0.wav",
+    "rpm": 900.0
+   },
+   {
+    "file": "i6_on_1.wav",
+    "rpm": 1800.0
+   },
+   {
+    "file": "i6_on_2.wav",
+    "rpm": 3099.99
+   },
+   {
+    "file": "i6_on_3.wav",
+    "rpm": 4600.01
+   },
+   {
+    "file": "i6_on_4.wav",
+    "rpm": 6100.01
+   },
+   {
+    "file": "i6_on_5.wav",
+    "rpm": 7600.0
+   }
+  ],
+  "off": [
+   {
+    "file": "i6_off_0.wav",
+    "rpm": 900.0
+   },
+   {
+    "file": "i6_off_1.wav",
+    "rpm": 3099.99
+   },
+   {
+    "file": "i6_off_2.wav",
+    "rpm": 6100.01
+   },
+   {
+    "file": "i6_off_3.wav",
+    "rpm": 7600.0
+   }
+  ]
+ },
+ "v8": {
+  "on": [
+   {
+    "file": "v8_on_0.wav",
+    "rpm": 750.0
+   },
+   {
+    "file": "v8_on_1.wav",
+    "rpm": 1400.0
+   },
+   {
+    "file": "v8_on_2.wav",
+    "rpm": 2300.01
+   },
+   {
+    "file": "v8_on_3.wav",
+    "rpm": 3399.99
+   },
+   {
+    "file": "v8_on_4.wav",
+    "rpm": 4600.01
+   },
+   {
+    "file": "v8_on_5.wav",
+    "rpm": 6000.0
+   }
+  ],
+  "off": [
+   {
+    "file": "v8_off_0.wav",
+    "rpm": 750.0
+   },
+   {
+    "file": "v8_off_1.wav",
+    "rpm": 2300.01
+   },
+   {
+    "file": "v8_off_2.wav",
+    "rpm": 4600.01
+   },
+   {
+    "file": "v8_off_3.wav",
+    "rpm": 6000.0
+   }
+  ]
+ },
+ "v12": {
+  "on": [
+   {
+    "file": "v12_on_0.wav",
+    "rpm": 950.0
+   },
+   {
+    "file": "v12_on_1.wav",
+    "rpm": 2000.0
+   },
+   {
+    "file": "v12_on_2.wav",
+    "rpm": 3500.0
+   },
+   {
+    "file": "v12_on_3.wav",
+    "rpm": 5200.0
+   },
+   {
+    "file": "v12_on_4.wav",
+    "rpm": 7000.0
+   },
+   {
+    "file": "v12_on_5.wav",
+    "rpm": 8800.0
+   }
+  ],
+  "off": [
+   {
+    "file": "v12_off_0.wav",
+    "rpm": 950.0
+   },
+   {
+    "file": "v12_off_1.wav",
+    "rpm": 3500.0
+   },
+   {
+    "file": "v12_off_2.wav",
+    "rpm": 7000.0
+   },
+   {
+    "file": "v12_off_3.wav",
+    "rpm": 8800.0
+   }
+  ]
+ },
+ "small": {
+  "on": [
+   {
+    "file": "small_on_0.wav",
+    "rpm": 1100.0
+   },
+   {
+    "file": "small_on_1.wav",
+    "rpm": 1900.01
+   },
+   {
+    "file": "small_on_2.wav",
+    "rpm": 2800.0
+   },
+   {
+    "file": "small_on_3.wav",
+    "rpm": 3800.02
+   },
+   {
+    "file": "small_on_4.wav",
+    "rpm": 4900.0
+   },
+   {
+    "file": "small_on_5.wav",
+    "rpm": 6000.0
+   }
+  ],
+  "off": [
+   {
+    "file": "small_off_0.wav",
+    "rpm": 1100.0
+   },
+   {
+    "file": "small_off_1.wav",
+    "rpm": 2800.0
+   },
+   {
+    "file": "small_off_2.wav",
+    "rpm": 4900.0
+   },
+   {
+    "file": "small_off_3.wav",
+    "rpm": 6000.0
+   }
+  ]
+ }
+}

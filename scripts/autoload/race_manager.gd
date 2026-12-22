@@ -71,14 +71,16 @@ func is_locked(id: String) -> bool:
 	var u: Dictionary = races.get(id, {}).get("unlock", {})
 	if u.is_empty():
 		return false
-	return wins_on(String(u.get("surface", "asphalt")), id) < int(u.get("wins", 1))
+	if u.has("after"):                                       # the next duel opens by winning the one before
+		return int(SaveManager.race_record(String(u["after"])).get("wins", 0)) == 0
+	return wins_on(String(u.get("surface", "")), id) < int(u.get("wins", 1))
 
 
-## How many races on this surface the player has won (each race counts once).
+## How many races on this surface ("" = any) the player has won (each race counts once; duels do not count).
 func wins_on(surface: String, except: String = "") -> int:
 	var n := 0
 	for id: String in races:
-		if id != except and String(races[id].get("surface", "asphalt")) == surface \
+		if id != except and not races[id].has("duel") and (surface == "" or String(races[id].get("surface", "asphalt")) == surface) \
 				and int(SaveManager.race_record(id).get("wins", 0)) > 0:
 			n += 1
 	return n
@@ -92,12 +94,29 @@ func refresh_unlocks() -> void:
 		var u: Dictionary = races[id]["unlock"]
 		if is_locked(id):
 			ev["status"] = "locked"
-			ev["requires"] = "Gana %d carreras de %s (llevas %d)" % [int(u.get("wins", 1)),
-					String(SURFACE_NAMES.get(u.get("surface", "asphalt"), "asfalto")).to_lower(), wins_on(String(u.get("surface", "asphalt")), id)]
+			if u.has("after"):
+				ev["requires"] = "Gana «%s»" % String(event_of(String(u["after"])).get("name", ""))
+			else:
+				var kind := " de " + String(SURFACE_NAMES.get(u["surface"], "")).to_lower() if u.has("surface") else ""
+				ev["requires"] = "Gana %d carreras%s (llevas %d)" % [int(u.get("wins", 1)), kind, wins_on(String(u.get("surface", "")), id)]
 		elif ev.get("status", "") == "locked":
 			ev["status"] = "available"
 			ev.erase("requires")
 			race_unlocked.emit(id)
+
+
+## "De noche · Lluvia" for races with their own hour or weather ("" for the rest).
+func conditions(id: String) -> String:
+	var r: Dictionary = races[id]
+	var out: PackedStringArray = []
+	if r.has("hour"):
+		var h := float(r["hour"])
+		out.append("De noche" if h >= 19.8 or h < 5.5 else ("Al amanecer" if h < 9.0 else ("Al atardecer" if h > 17.8 else "De tarde")))
+	if r.has("weather"):
+		out.append(String(Weather.KINDS[r["weather"]]["text"]))
+	if r.has("weather_change"):
+		out.append("luego " + String(Weather.KINDS[r["weather_change"][1]]["text"]).to_lower())
+	return "  ·  ".join(out)
 
 
 func is_racing() -> bool:
@@ -130,6 +149,10 @@ func route(id: String) -> RaceRoute:
 func describe(id: String) -> String:
 	var r: Dictionary = races[id]
 	var laps := int(r["laps"])
+	if String(r.get("mode", "")) == "elimination":
+		return "Eliminación · %d vueltas de %s" % [laps, format_km(float(r["length"]))]
+	if r.has("duel"):
+		return "Duelo · %s" % format_km(float(r.get("finish_d", r["length"])) - float(r.get("start_d", 0.0)))
 	if laps > 1:
 		return "Circuito · %d vueltas de %s" % [laps, format_km(float(r["length"]))]
 	return "Sprint · %s" % format_km(float(r.get("finish_d", r["length"])) - float(r.get("start_d", 0.0)))
@@ -142,16 +165,32 @@ static func format_km(m: float) -> String:
 static func format_time(t: float) -> String:
 	if t < 0.0:
 		return "--:--.--"
+	if t >= 1.0e6:                                          # elimination: sent off before the finish
+		return "fuera"
 	var m := int(t / 60.0)
 	var s := t - m * 60.0
 	return "%d:%05.2f" % [m, s]
+
+
+## The rivals' level from the settings (0 calm .. 4 unbeatable) and what it pays.
+const LEVELS: Array = [
+	{"name": "Tranquilo", "grip": -0.09, "pace": 0.93, "bonus": 0.8},
+	{"name": "Normal", "grip": 0.0, "pace": 1.0, "bonus": 1.0},
+	{"name": "Difícil", "grip": 0.05, "pace": 1.03, "bonus": 1.25},
+	{"name": "Experto", "grip": 0.09, "pace": 1.05, "bonus": 1.5},
+	{"name": "Imbatible", "grip": 0.13, "pace": 1.08, "bonus": 1.8},
+]
+
+
+func level() -> Dictionary:
+	return LEVELS[clampi(int(SaveManager.setting("difficulty", 1)), 0, LEVELS.size() - 1)]
 
 
 ## Credits for finishing in `place` (1 = first).
 func prize(id: String, place: int) -> int:
 	var base := float(event_of(id).get("reward", 8000)) * reward_scale
 	var share := place_shares[clampi(place - 1, 0, place_shares.size() - 1)]
-	return int(round(base * share / 50.0)) * 50
+	return int(round(base * share * float(level()["bonus"]) / 50.0)) * 50
 
 
 func begin(id: String) -> void:
@@ -171,7 +210,7 @@ func submit_result(id: String, time: float, place: int) -> Dictionary:
 	var rec := SaveManager.race_record(id).duplicate()
 	var best := float(rec.get("best", -1.0))
 	var out := {"credits": prize(id, place), "spins": 0, "new_record": false, "first_win": false, "place": place}
-	if best < 0.0 or time < best:
+	if time > 0.0 and (best < 0.0 or time < best):             # time < 0: out before the finish
 		rec["best"] = time
 		out["new_record"] = best >= 0.0
 		best = time
@@ -182,6 +221,9 @@ func submit_result(id: String, time: float, place: int) -> Dictionary:
 		if int(rec.get("wins", 0)) == 0:
 			out["first_win"] = true
 			out["spins"] = first_win_spins
+			var duel: Dictionary = races[id].get("duel", {})
+			if bool(duel.get("prize", false)) and SaveManager.add_car(String(duel["car"])):
+				out["car"] = String(duel["car"])               # the rival's car
 		rec["wins"] = int(rec.get("wins", 0)) + 1
 		var ev := event_of(id)
 		if not ev.is_empty():

@@ -79,6 +79,7 @@ func apply(car: CarController, c: Dictionary, skin_id: String = CarSkins.DEFAULT
 	# engine and gearbox
 	var redline: float = float(redline_by_body.get(body, 6500.0))
 	car.redline_rpm = redline
+	car.engine_family = EngineBank.family_for(c)
 	car.shift_up_rpm = redline * 0.93
 	car.shift_down_rpm = redline * 0.45
 	car.drivetrain_efficiency = drivetrain_efficiency

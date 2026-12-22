@@ -70,7 +70,7 @@ func _ready() -> void:
 	_rpm_fill.size = Vector2(0, 8)
 	_rpm_back.add_child(_rpm_fill)
 
-	var hint := _label("W/S acelerar y frenar · A/D girar · Espacio freno de mano · C cámara · R reiniciar", 20)
+	var hint := _label("W/S acelerar y frenar · A/D girar · Espacio freno de mano · R rebobinar · T volver a la calle · C cámara · M mapa · N radio · F foto", 20)
 	hint.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	hint.position = Vector2(40, 32)
 	root.add_child(hint)

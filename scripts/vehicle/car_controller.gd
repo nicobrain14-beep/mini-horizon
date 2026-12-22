@@ -9,8 +9,12 @@ signal gear_changed(gear: int)
 signal landed(impact: float)          ## all wheels back on the ground after a jump; impact 0..1
 signal car_reset                      ## teleported (R or flipped): cameras should cut, not glide
 signal crashed(impact: float)         ## hit something hard: m/s of sideways-or-forward speed lost in one step
+signal exhaust_popped                 ## the exhaust backfired (EngineSound): effects show a flame
 
 enum Drivetrain { RWD, AWD, FWD }
+
+## How wet the roads are, 0..1 (Weather sets it for every car): asphalt goes from its dry grip to the "wet" one.
+static var wetness: float = 0.0
 
 @export_group("Body")
 @export var car_mass: float = 1350.0
@@ -31,6 +35,7 @@ enum Drivetrain { RWD, AWD, FWD }
 @export var idle_rpm: float = 900.0
 @export var redline_rpm: float = 7400.0
 @export var engine_braking: float = 900.0        ## N of drag when off the throttle
+@export var engine_family: String = "i4"         ## how it sounds (EngineBank: i4, boxer, i6, v8, v12, small)
 @export var drivetrain: Drivetrain = Drivetrain.RWD
 @export var drivetrain_efficiency: float = 0.85
 
@@ -67,6 +72,7 @@ enum Drivetrain { RWD, AWD, FWD }
 @export var rear_grip: float = 1.4
 @export var peak_slip_deg: float = 8.0           ## slip angle where grip is highest
 @export_range(0.1, 1.0) var slide_grip: float = 0.86   ## grip left when fully sideways
+@export_range(0.0, 1.0) var wet_effect: float = 0.55    ## how much of the way to the "wet" grip a soaked road goes
 @export var surface_grip: Dictionary = {"asphalt": 1.0, "wet": 0.72, "dirt": 0.68, "grass": 0.55}
 
 @export_group("Drift")
@@ -81,6 +87,7 @@ enum Drivetrain { RWD, AWD, FWD }
 @export_range(0.0, 5.0) var drift_assist: float = 2.5
 
 @export_group("Assists")
+@export var manual_gearbox: bool = false              ## the player shifts (gear_up / gear_down)
 @export var traction_control: bool = true
 @export var stability_control: bool = true
 @export_range(0.0, 2.0) var stability_strength: float = 1.0
@@ -106,6 +113,14 @@ var input_locked: bool = false
 ## Where R (or the automatic reset after a flip) puts the car: a Callable that returns a Transform3D.
 ## Empty: the car is set upright where it is. Races point it at the race route.
 var respawn_override: Callable
+## The same when nothing else is set: the nearest road (ValleAlto).
+var home_respawn: Callable
+## Rewind is moving the car: no physics of its own.
+var rewinding: bool = false
+## Share of the air drag that another car in front takes away (Slipstream).
+var draft: float = 0.0
+## Where the festival puts the car (fast travel).
+var festival_spot: Transform3D = Transform3D()
 
 # read by the camera, HUD, effects and sound
 var throttle: float = 0.0
@@ -130,6 +145,8 @@ var _beta: float = 0.0                    # body slip angle (rad, absolute)
 var _ai: Vector4 = Vector4.ZERO           # code driving: throttle, brake, steer (+ left), handbrake (> 0.5)
 var _handbrake_was: bool = false
 var _handbrake_pulled: bool = false       # the handbrake went on this physics step
+var _lamps: Array = []                    # lamp_points(), once
+var _half_length: float = 2.15
 var _flat_velocity: Vector3 = Vector3.ZERO  # last step's velocity without the vertical part (crash check)
 
 
@@ -162,6 +179,21 @@ func _ready() -> void:
 	var fx := CarFx.new()
 	fx.name = "Fx"
 	add_child(fx)
+	var detail := CarDetail.new()
+	detail.name = "Detail"
+	add_child(detail)
+
+
+func on_setting(key: String) -> void:
+	if key in ["traction", "stability", "manual"]:
+		apply_assists()
+
+
+## The player's driving aids from the settings.
+func apply_assists() -> void:
+	traction_control = bool(SaveManager.setting("traction", true))
+	stability_control = bool(SaveManager.setting("stability", true))
+	manual_gearbox = bool(SaveManager.setting("manual", false))
 
 
 func _build_collision() -> void:
@@ -210,6 +242,7 @@ func _build_model() -> void:
 	var lower := CollisionShape3D.new()
 	var lb := BoxShape3D.new()
 	lb.size = Vector3(box.size.x * 0.96, low_top - low_bottom, box.size.z * 0.97)
+	_half_length = box.size.z * 0.5
 	lower.shape = lb
 	lower.position = Vector3(0.0, base_y + (low_top + low_bottom) * 0.5, cz)
 	add_child(lower)
@@ -250,6 +283,8 @@ func _build_wheels() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if rewinding:
+		return
 	_read_input(delta)
 	var basis_now: Basis = global_basis
 	var fwd: Vector3 = -basis_now.z
@@ -298,7 +333,7 @@ func _physics_process(delta: float) -> void:
 
 	# aero and rolling resistance
 	var v: Vector3 = linear_velocity
-	apply_central_force(-v * v.length() * drag_coefficient - v * rolling_resistance)
+	apply_central_force(-v * v.length() * drag_coefficient * (1.0 - draft) - v * rolling_resistance)
 	if any_grounded:
 		apply_central_force(-up * downforce * v.length_squared())
 		_stability(up, fwd)
@@ -384,6 +419,14 @@ func _update_gearbox(delta: float) -> void:
 	if _shift_timer > 0.0:
 		_shift_timer -= delta
 		return
+	if manual_gearbox and player_controlled:
+		if gear >= 1 and Input.is_action_just_pressed(&"gear_up") and gear < gear_ratios.size():
+			_shift(gear + 1)
+		elif gear > 1 and Input.is_action_just_pressed(&"gear_down") and wheel_rpm * gear_ratios[gear - 2] * final_drive < redline_rpm * 1.08:
+			_shift(gear - 1)
+		elif gear > 1 and absf(speed) < 1.0 and throttle < 0.05:
+			_shift(1)
+		return
 	if gear >= 1:
 		if rpm > shift_up_rpm and gear < gear_ratios.size() and throttle > 0.1:
 			_shift(gear + 1)
@@ -436,7 +479,7 @@ func _apply_tire(w: CarWheel, delta: float, drive: float, up: Vector3) -> void:
 	w.forward_speed = v_long
 	w.slip_lateral = v_lat
 
-	var mu: float = (front_grip if w.is_front else rear_grip) * float(surface_grip.get(String(w.surface), 1.0))
+	var mu: float = (front_grip if w.is_front else rear_grip) * _surface_grip(w.surface)
 	if not w.is_front:
 		if handbrake:
 			mu *= handbrake_rear_grip
@@ -479,6 +522,15 @@ func _apply_tire(w: CarWheel, delta: float, drive: float, up: Vector3) -> void:
 		f_long *= k
 		f_lat *= k
 	apply_force(wheel_fwd * f_long + wheel_right * f_lat, r)
+
+
+func _surface_grip(surface: StringName) -> float:
+	var g := float(surface_grip.get(String(surface), 1.0))
+	if wetness <= 0.0:
+		return g
+	if surface == &"asphalt":
+		return lerpf(g, float(surface_grip.get("wet", 0.72)), wetness * wet_effect)
+	return g * lerpf(1.0, 0.9, wetness)                  # mud
 
 
 func _update_drift(delta: float, up: Vector3) -> void:
@@ -529,8 +581,22 @@ func reset_car() -> void:
 	var t := Transform3D(Basis(Vector3.UP, global_rotation.y), global_position + Vector3.UP * 1.5)
 	if respawn_override.is_valid():
 		t = respawn_override.call()
+	elif home_respawn.is_valid():
+		t = home_respawn.call()
 	place(t)
 	car_reset.emit()
+
+
+## Goes on from a moment of the past (Rewind): place, speed, spin and gear.
+func resume(t: Transform3D, velocity: Vector3, spin: Vector3, in_gear: int) -> void:
+	global_transform = t
+	linear_velocity = velocity
+	angular_velocity = spin
+	_flat_velocity = Vector3(velocity.x, 0.0, velocity.z)
+	_flipped_time = 0.0
+	_air_time = 0.0
+	gear = in_gear
+	gear_changed.emit(gear)
 
 
 ## Puts the car at t, stopped and in first gear (cameras are not told: use reset_car for a cut).
@@ -545,6 +611,30 @@ func place(t: Transform3D) -> void:
 	reset_physics_interpolation()
 	gear = 1
 	gear_changed.emit(gear)
+
+
+## Where its lamps are (car space): [headlights, tail lights], two points each as a rule.
+func lamp_points() -> Array:
+	if _lamps.is_empty():
+		if _model:
+			var pts := _model.lamp_points()
+			for k in 2:
+				var list := PackedVector3Array()
+				for p: Vector3 in pts[k]:
+					list.append(_model.transform * p)
+				_lamps.append(list)
+		else:
+			_lamps = [PackedVector3Array([Vector3(-0.65, 0.3, -2.1), Vector3(0.65, 0.3, -2.1)]), PackedVector3Array([Vector3(-0.65, 0.35, 2.1), Vector3(0.65, 0.35, 2.1)])]
+	return _lamps
+
+
+func half_length() -> float:
+	return _half_length
+
+
+## True for the instant the clutch is open between two gears.
+func is_shifting() -> bool:
+	return _shift_timer > 0.0
 
 
 func speed_kmh() -> float:

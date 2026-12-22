@@ -6,6 +6,7 @@ shader_type spatial;
 // Each pixel blends the four nearest control texels, each a mix of two of the twelve real ground textures
 // (Poly Haven) with height-aware blending, a per-texture tint and a slow colour variation over kilometres.
 
+global uniform float wetness;
 uniform sampler2D heightmap : filter_nearest, repeat_disable;
 uniform sampler2D controlmap : filter_nearest, repeat_disable;
 uniform sampler2DArray albedo_array : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -142,8 +143,8 @@ void fragment() {
 	vec3 b = cross(n, t);
 	tnormal.xy *= normal_strength;
 	vec3 wn = normalize(t * tnormal.x + b * tnormal.y + n * max(tnormal.z, 0.05));
-	ALBEDO = albedo;
-	ROUGHNESS = clamp(rough, 0.35, 1.0);
+	ALBEDO = albedo * mix(1.0, 0.68, wetness);                 // rain: darker, a little shinier
+	ROUGHNESS = clamp(rough - 0.22 * wetness, 0.3, 1.0);
 	METALLIC = 0.0;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 }

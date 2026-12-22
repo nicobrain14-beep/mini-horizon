@@ -64,6 +64,84 @@ RACES = [
          desc='La Leyenda te reta: del llano al Mirador de la Sierra y de bajada hasta la orilla del lago. Nadie le ha ganado.',
          waypoints=[{'road': 'ribera_sur_1', 'near': [-620, 20]}, {'road': 'ribera_sur_1', 't': 0.0},
                     {'road': 'ribera_sur', 'near': [-2440, 712]}]),
+    # races with their own hour or weather (RaceSession holds them while the race lasts)
+    dict(id='medianoche', event=None, laps=3, surface='asphalt', rivals=5, checkpoint_every=230.0, avoid={'street': 3.0, 'dirt': 8.0}, hour=0.3,
+         new_event=dict(type='asfalto', name='Medianoche en Tlacotal', idea=6, difficulty=2, reward=11000,
+                        desc='Tres vueltas por el pueblo dormido junto al lago: solo tus faros y los faroles de las esquinas.'),
+         waypoints=[{'road': 'tlacotal_0', 'near': [-1110, -833]}, {'road': 'tlacotal_0', 'near': [-1000, -730]}, {'road': 'tlacotal_0', 'near': [-1180, -605]},
+                    {'road': 'tlacotal_1', 'near': [-1313, -747]}]),
+    dict(id='lluvia', event=None, laps=1, surface='asphalt', rivals=5, checkpoint_every=300.0, weather='rain', hour=17.0,
+         new_event=dict(type='asfalto', name='Carrera bajo la Lluvia', idea=7, difficulty=2, reward=10000,
+                        desc='De los cerros a Tlacotal y al llano por la carretera vieja, con el piso mojado: frena antes y suave con el volante.'),
+         waypoints=[{'road': 'san_lucero_lago_1', 'near': [-1236, 668]}, {'road': 'san_lucero_lago_2', 'near': [-1250, -37]},
+                    {'road': 'carretera_lago', 'near': [-640, -430]}, {'road': 'carretera_lago', 'near': [-502, -180]}]),
+    dict(id='atardecer', event=None, laps=1, surface='asphalt', rivals=5, checkpoint_every=330.0, hour=18.55,
+         new_event=dict(type='asfalto', name='Carrera al Atardecer', idea=5, difficulty=1, reward=8000,
+                        desc='De Ciudad Alta hacia el sol que se mete detrás de la sierra, a fondo por la autopista.'),
+         waypoints=[{'road': 'autopista_valle', 'near': [600, -40]}, {'road': 'autopista_valle', 'near': [-728, 967]}]),
+    dict(id='vuelta_valle', event=None, laps=1, surface='asphalt', rivals=5, checkpoint_every=420.0,
+         new_event=dict(type='asfalto', name='Vuelta al Valle', idea=8, difficulty=3, reward=16000,
+                        desc='La grande: del festival a Tlacotal, la sierra, San Lucero y de regreso por la autopista. Más de cuatro kilómetros sin respiro.'),
+         waypoints=[{'road': 'carretera_lago', 'near': [-505, -200]}, {'road': 'san_lucero_lago_2', 'near': [-1250, -37]}, {'road': 'san_lucero_lago_1', 'near': [-1216, 560]},
+                    {'road': 'volcan', 'near': [-800, 826]}, {'road': 'autopista_valle', 'near': [-350, 268]}, {'road': 'autopista_valle', 'near': [300, 40]}]),
+    dict(id='eliminacion', event=None, laps=4, surface='asphalt', rivals=4, checkpoint_every=240.0, avoid={'street': 2.0, 'dirt': 8.0}, mode='elimination', cross=True,
+         new_event=dict(type='asfalto', name='Eliminación en San Lucero', idea=9, difficulty=2, reward=12000,
+                        desc='Cada vez que cierran una vuelta, el último se va. Cuatro vueltas: al final solo queda uno.'),
+         waypoints=[[-1597, 1440], [-1578, 1520], {'road': 'san_lucero_1_t1', 'near': [-1620, 1575]}, {'road': 'san_lucero_1_t1', 'near': [-1820, 1602]},
+                    [-1838, 1500], {'road': 'san_lucero_1', 'near': [-1760, 1395]}]),
+    dict(id='rally_nocturno', event=None, laps=1, surface='dirt', rivals=5, checkpoint_every=200.0, hour=22.5, weather='mist',
+         new_event=dict(type='tierra', name='Rally Nocturno', idea=20, difficulty=3, reward=11000,
+                        desc='La brecha del norte de noche y con neblina: confía en los faros y en la línea.'),
+         waypoints=[{'road': 'brecha17', 't': 0.04}, {'road': 'brecha44', 't': 0.1}, {'road': 'brecha44', 't': 0.96}]),
+    dict(id='tormenta', event=None, laps=1, surface='dirt', rivals=5, checkpoint_every=260.0, hour=16.0, weather='cloudy', weather_change=[0.35, 'storm'],
+         new_event=dict(type='tierra', name='Contra la Tormenta', idea=22, difficulty=3, reward=13000,
+                        desc='Sube por la falda del volcán antes de que caiga el agua. No vas a alcanzar: la tormenta empieza a media carrera.'),
+         waypoints=[{'road': 'ceniza', 'near': [700, 2420]}, {'road': 'ceniza', 'near': [-290, 1500]}]),
+    dict(id='gran_final', event=None, laps=1, surface='asphalt', rivals=7, checkpoint_every=420.0, hour=18.7, hour_to=20.6, unlock=dict(wins=8),
+         new_event=dict(type='especial', name='Gran Final del Festival', idea=12, difficulty=3, reward=45000,
+                        desc='Los siete mejores del valle, del mar a la puerta del festival. Sale con el último sol y termina de noche, con cohetes.'),
+         waypoints=[{'road': 'autopista_costa', 'near': [-2300, 1780]}, {'road': 'autopista_valle', 'near': [-1144, 1816]}, {'road': 'autopista_valle', 'near': [-451, 395]},
+                    {'road': 'carretera_lago', 'near': [-400, 100]}, {'road': 'carretera_lago', 'near': [-505, -200]}]),
+    # one-on-one duels with the characters of the valley, one opening the next (RaceSession "duel")
+    dict(id='duelo_chuy', event=None, laps=1, surface='asphalt', rivals=1, checkpoint_every=300.0, avoid={'street': 3.0, 'dirt': 8.0},
+         duel=dict(name='Chuy Frenos', car='tecolote_taxi', skin='franjas_negras', grip=0.70, say='¿Tú eres el del festival? Súbete, que aquí el taxímetro corre con el que gana.',
+                   win='¡Órale! Hoy no cobro. Dile a la Güera que vas de mi parte.', lose='Ja. Y eso que traigo pasaje.'),
+         new_event=dict(type='especial', name='Duelo: Chuy Frenos', idea=55, difficulty=1, reward=9000,
+                        desc='El taxista más rápido de Tlacotal. Dice que nadie conoce el malecón como él.'),
+         waypoints=[{'road': 'tlacotal_0', 'near': [-1400, -800]}, {'road': 'tlacotal_0', 'near': [-1180, -605]}, {'road': 'carretera_lago', 'near': [-880, -510]},
+                    {'road': 'carretera_lago', 'near': [-509, -287]}]),
+    dict(id='duelo_guera', event=None, laps=1, surface='asphalt', rivals=1, checkpoint_every=300.0, avoid={'street': 3.0, 'dirt': 8.0}, unlock=dict(after='duelo_chuy'),
+         duel=dict(name='La Güera Montes', car='hayate_gota_r', skin='dos_tonos', grip=0.76, say='San Lucero es mi casa. Si me sigues el paso hasta la salida, te invito las aguas.',
+                   win='Manejas como de aquí. El que sigue vive allá arriba, en el camino del norte.', lose='Te perdiste en la segunda cuadra, ¿verdad?'),
+         new_event=dict(type='especial', name='Duelo: La Güera Montes', idea=55, difficulty=2, reward=12000,
+                        desc='Repartidora de día, corredora de noche. Se sabe cada tope de San Lucero.'),
+         waypoints=[{'road': 'link6_town0', 'near': [-2250, 1000]}, {'road': 'san_lucero_lago', 'near': [-1361, 1021]}, {'road': 'volcan_town0', 'near': [-1180, 1470]}]),
+    dict(id='duelo_fito', event=None, laps=1, surface='asphalt', rivals=1, checkpoint_every=300.0, unlock=dict(after='duelo_guera'), hour=8.2,
+         duel=dict(name='Don Fito', car='volcan_estrella', skin='linea_lateral', grip=0.80, say='Este carro es más viejo que tú, muchacho. Y también más rápido.',
+                   win='Mmm. A tu edad yo tampoco soltaba el pie. Busca a Nayeli junto al lago.', lose='Paciencia. La carretera no se va a ningún lado.'),
+         new_event=dict(type='especial', name='Duelo: Don Fito', idea=55, difficulty=2, reward=14000,
+                        desc='Lleva cuarenta años corriendo la carretera del norte al amanecer, en el mismo carro.'),
+         waypoints=[{'road': 'valle_norte', 'near': [520, -1080]}, {'road': 'valle_norte', 'near': [360, 0]}]),
+    dict(id='duelo_nayeli', event=None, laps=1, surface='asphalt', rivals=1, checkpoint_every=300.0, unlock=dict(after='duelo_fito'), weather='rain', hour=19.4,
+         duel=dict(name='Nayeli Turbo', car='hayate_trueno', skin='camuflaje_sierra', grip=0.84, say='¿Agua? Mejor. En seco cualquiera corre.',
+                   win='¡Eso! Ten cuidado con el que sigue: corre sin luces.', lose='Levanta el pie antes de la curva, no adentro.'),
+         new_event=dict(type='especial', name='Duelo: Nayeli Turbo', idea=55, difficulty=3, reward=17000,
+                        desc='Tres veces campeona de rally de la sierra. Solo acepta duelos cuando llueve.'),
+         waypoints=[{'road': 'ribera_norte_1', 'near': [-640, -1090]}, {'road': 'ribera_norte_1', 'near': [-740, -868]}, {'road': 'carretera_lago', 'near': [-509, -287]},
+                    {'road': 'ribera_sur_1', 'near': [-760, 60]}]),
+    dict(id='duelo_sombra', event=None, laps=1, surface='asphalt', rivals=1, checkpoint_every=300.0, unlock=dict(after='duelo_nayeli'), hour=1.5, weather='mist',
+         duel=dict(name='La Sombra', car='jaguarundi_sombra', skin='mate_grafito', grip=0.87, say='...',
+                   win='Nadie me había visto las luces de atrás de cerca. Rayo te espera en la autopista.', lose='...'),
+         new_event=dict(type='especial', name='Duelo: La Sombra', idea=55, difficulty=3, reward=20000,
+                        desc='Aparece de noche en la subida del volcán. Nadie sabe quién maneja.'),
+         waypoints=[{'road': 'autopista_valle', 'near': [-1000, 1450]}, {'road': 'volcan_1', 'near': [-1118, 1612]}, {'road': 'volcan_1', 'near': [-560, 2010]}]),
+    dict(id='duelo_rayo', event=None, laps=1, surface='asphalt', rivals=1, checkpoint_every=450.0, unlock=dict(after='duelo_sombra'), hour=18.4,
+         duel=dict(name='Rayo Rentería', car='quetzal_tormenta', skin='franjas_blancas', grip=0.90, prize=True,
+                   say='Cinco años sin perder en la autopista. Si me ganas, te llevas las llaves. Así de seguro estoy.',
+                   win='Un trato es un trato. Cuídalo: nunca ha dormido afuera.', lose='Vuelve cuando quieras. Aquí voy a estar, ganando.'),
+         new_event=dict(type='especial', name='Duelo: Rayo Rentería', idea=55, difficulty=3, reward=30000,
+                        desc='El rey de la autopista. Toda la recta, de Ciudad Alta a San Lucero. Si le ganas, su carro es tuyo.'),
+         waypoints=[{'road': 'autopista_valle', 'near': [600, -40]}, {'road': 'autopista_valle', 'near': [-1144, 1816]}, {'road': 'autopista_valle', 't': 0.02}]),
 ]
 
 
@@ -120,7 +198,15 @@ def main():
         d = np.hypot(pts[:, 0] - w[0], pts[:, 2] - w[1]) + np.where(allowed & inside, 0.0, 1e9)
         return int(np.argmin(d))
 
-    def shortest(a, b, mult):
+    # places where the asphalt of two roads touches though the network has no junction there: only for races with cross=True
+    from scipy.spatial import cKDTree
+    touch = [[] for _ in range(n)]
+    for a, b in cKDTree(pts).query_pairs(3.0):
+        if road_of[a] != road_of[b] and abs(pts[a, 1] - pts[b, 1]) < 0.5:
+            c = float(np.hypot(*(pts[a, [0, 2]] - pts[b, [0, 2]]))) + 0.5
+            touch[a].append((b, c)); touch[b].append((a, c))
+
+    def shortest(a, b, mult, cross=False):
         dist = {a: 0.0}; prev = {}; heap = [(0.0, a)]
         while heap:
             d, u = heapq.heappop(heap)
@@ -128,7 +214,7 @@ def main():
                 break
             if d > dist.get(u, 1e30):
                 continue
-            for v, c in adj[u]:
+            for v, c in (adj[u] + touch[u] if cross else adj[u]):
                 if not inside[v]:
                     continue
                 nd = d + c * mult[kind[v]]
@@ -151,7 +237,7 @@ def main():
         legs = list(zip(wps, wps[1:] + ([wps[0]] if circuit else [])))
         ids = []
         for a, b in legs:
-            seg = shortest(a, b, mult)
+            seg = shortest(a, b, mult, spec.get('cross', False))
             ids += seg if not ids else seg[1:]
         if circuit and ids[-1] == ids[0]:
             ids = ids[:-1]
@@ -170,6 +256,7 @@ def main():
         widths = np.array([hw[i] for i in ids])
         res, rw, spacing = resample(line, widths, STEP, circuit)
         res = smooth(res, circuit, 2)
+        res = round_corners(res, circuit)
         res, pushed = keep_on_road(res, rw, roads, circuit)
         length = len(res) * spacing if circuit else (len(res) - 1) * spacing   # distances count points, as the game does
         start_d = 0.0 if circuit else min(GRID_ROOM, length * 0.1)
@@ -188,7 +275,7 @@ def main():
                     start=[round(float(v), 2) for v in start], heading=round(heading, 4),
                     pts=[[round(float(p[0]), 2), round(float(p[1]), 2), round(float(p[2]), 2)] for p in res],
                     hw=[round(float(w), 2) for w in rw])
-        for k in ('legend', 'unlock'):
+        for k in ('legend', 'unlock', 'hour', 'hour_to', 'weather', 'weather_change', 'mode', 'duel'):
             if k in spec:
                 race[k] = spec[k]
         ev = dict(events.get(spec['event'], {})) if spec['event'] else dict(spec['new_event'], id=spec['id'])
@@ -277,6 +364,34 @@ def ease_junctions(ids, pts, road_of, closed, reach=8.0, max_turn=50.0):
             break
         del ids[bk]
     return ids
+
+
+def round_corners(p, closed, max_turn=42.0, passes=30):
+    """A corner from one road into another (90 degrees in one step) becomes a curve a car can follow: the points around
+    it are averaged with their neighbours until no 6 m turn more than `max_turn` degrees. Heights stay."""
+    p = p.copy(); n = len(p)
+    for _ in range(passes):
+        a = np.roll(p, 1, 0); b = np.roll(p, -1, 0)
+        u, v = (p - a)[:, [0, 2]], (b - p)[:, [0, 2]]
+        cosang = (u * v).sum(1) / np.maximum(np.hypot(*u.T) * np.hypot(*v.T), 1e-9)
+        t = np.degrees(np.arccos(np.clip(cosang, -1, 1)))
+        if not closed:
+            t[0] = t[-1] = 0
+        two = t + np.maximum(np.roll(t, 1), np.roll(t, -1))
+        bad = np.nonzero(two > max_turn)[0]
+        if not len(bad):
+            break
+        near = np.zeros(n, bool)
+        for i in bad:
+            for d in range(-4, 5):
+                j = i + d
+                if closed:
+                    near[j % n] = True
+                elif 2 <= j < n - 2:
+                    near[j] = True
+        q = (a + 2 * p + b) / 4
+        p[near] = np.where(near[:, None], q, p)[near]
+    return p
 
 
 def keep_on_road(p, widths, roads, closed, depth=0.4, passes=4):

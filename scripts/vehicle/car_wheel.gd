@@ -27,6 +27,7 @@ var slip_lateral: float = 0.0         # m/s sideways at the contact patch
 var slip_longitudinal: float = 0.0    # 0..1, how much the tire is spinning or locking
 var forward_speed: float = 0.0        # m/s along the wheel
 var spin_angle: float = 0.0
+var rim_offset: float = 0.1           ## metres from the wheel's middle to its outer face
 
 var _prev_compression: float = 0.0
 var _visual: Node3D
@@ -40,6 +41,9 @@ func setup(p_car: RigidBody3D, p_radius: float, p_rest: float, visual: Node3D) -
 	add_exception(car)
 	enabled = true
 	_visual = visual
+	for mi: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
+		rim_offset = maxf(rim_offset, mi.get_aabb().size.x * mi.transform.basis.get_scale().x * 0.5 - 0.035)
+		break
 	add_child(_visual)
 
 

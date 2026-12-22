@@ -32,6 +32,7 @@ extends Node3D
 @export var glass_color: Color = Color(0.05, 0.065, 0.08)       ## the glass, a little brighter or darker per window
 @export var curtain_color: Color = Color(0.42, 0.37, 0.3)       ## some windows have a curtain behind the glass
 @export_range(0.0, 1.0) var curtain_chance: float = 0.3
+@export_range(0.0, 1.0) var lit_chance: float = 0.46            ## windows with the light on at night
 @export_group("Paint")
 ## Whitewashed houses (`paint` in assets/models/buildings/library.json: the name of their wall material) get the
 ## colours of a Mexican town, one per house, with damp at the foot of the walls (assets/shaders/house_paint.gdshader).
@@ -58,6 +59,17 @@ const PAINT_SHADER := preload("res://assets/shaders/house_paint.gdshader")
 const STONE_ALBEDO := "res://assets/textures/polyhaven/stone_wall/stone_wall_diff_1k.jpg"
 const STONE_NORMAL := "res://assets/textures/polyhaven/stone_wall/stone_wall_nor_gl_1k.jpg"
 
+## Where the street lamps stand (their feet), for StreetLamps.
+var lamps := PackedVector3Array()
+
+## Every loose thing on the streets, for StreetProps (which makes them fly when a car hits them): one entry each.
+var loose_mesh: Array[MultiMesh] = []
+var loose_index := PackedInt32Array()          # which copy in that MultiMesh
+var loose_model := PackedInt32Array()          # index in `models`
+var loose_at: Array[Transform3D] = []
+var loose_shape: Array[CollisionShape3D] = []  # its collision, or null when it had none
+var models_info: Array = []
+
 var _meshes: Dictionary = {}                  # model index -> Mesh
 var _shapes: Dictionary = {}                  # model index -> ConcavePolygonShape3D (the building's real shape)
 var _glass_material: ShaderMaterial
@@ -77,6 +89,7 @@ func _prop_view(m: Dictionary, kit: String) -> float:
 
 
 func build(models: Array, buildings: Array, props: Array) -> void:
+	models_info = models
 	var groups: Dictionary = {}               # Vector3i(model, cx, cz) -> Array of entries
 	var n_buildings := buildings.size()
 	var all: Array = buildings + props
@@ -155,8 +168,17 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 				for pane: Array in model_panes:
 					for c: Array in pane:
 						(glass[glass_key] as Array).append(xf * Vector3(float(c[0]), float(c[1]), float(c[2])))
+			var loose: bool = is_prop and StreetProps.is_loose(kit, String(m["path"]))
+			if loose:
+				loose_mesh.append(mm)
+				loose_index.append(i)
+				loose_model.append(key.x)
+				loose_at.append(Transform3D(basis.scaled_local(Vector3.ONE * sc), origin))
+				loose_shape.append(null)
+			if kit == "prop_lamp":
+				lamps.append(origin)
 			if collide == "none" or kit in ["prop_clutter", "prop_pot", "prop_shrub", "prop_works", "prop_chair"]:
-				continue                                        # small things: the car just drives through
+				continue                                        # small things: they fly (StreetProps), nothing to stop the car
 			var shape := CollisionShape3D.new()
 			if collide == "post" or (collide == "" and is_prop and kit not in ["prop_car", "prop_utility", "prop_bench", "prop_barrier", "prop_planter", "prop_cafe", "prop_cart", "prop_picnic"]):
 				var cyl := CylinderShape3D.new()                # posts and trunks
@@ -183,6 +205,8 @@ func build(models: Array, buildings: Array, props: Array) -> void:
 					var corner := Vector3(hi.x if c & 1 else lo.x, hi.y if c & 2 else lo.y, hi.z if c & 4 else lo.z)
 					(boxes[ck] as Array).append(origin + basis * corner)
 			body.add_child(shape)
+			if loose:
+				loose_shape[loose_shape.size() - 1] = shape
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "%s_%d_%d" % [String(m["path"]).get_file().get_basename(), key.y, key.z]
 		mmi.multimesh = mm
@@ -333,7 +357,8 @@ func _glass_panes(corners: PackedVector3Array, gk: Vector3i) -> MeshInstance3D:
 		var tint := glass_color * lerpf(0.7, 1.35, r1)
 		if r2 < curtain_chance:
 			tint = glass_color.lerp(curtain_color, lerpf(0.35, 0.7, r1))
-		tint.a = 1.0
+		var r3 := fposmod(h * 3.77, 1.0)
+		tint.a = 0.15 + 0.85 * r3 / lit_chance if r3 < lit_chance else 0.0     # at night: how it is lit (window_glass.gdshader)
 		for k in 4:
 			normals[o + k] = nrm
 			colors[o + k] = tint

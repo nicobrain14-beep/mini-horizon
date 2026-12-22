@@ -14,10 +14,15 @@ uniform float transom_height = 1.1;        // taller than this: a bar across, at
 uniform float glass_roughness = 0.28;     // a mirror (0) turns white at a slant: the sky near the horizon
 uniform float glass_specular = 0.5;
 
+uniform float lit_strength = 2.2;         // how bright a lit window is
+global uniform float night_glow;
+
 varying vec2 size;
+varying float lit;                         // 0: dark at night; else how warm its light is (COLOR.a, one per window)
 
 void vertex() {
 	size = UV2;
+	lit = COLOR.a;
 }
 
 float band(float x, float centre, float half_width) {
@@ -40,4 +45,12 @@ void fragment() {
 	ROUGHNESS = mix(glass_roughness, 0.7, frame);
 	SPECULAR = mix(glass_specular, 0.4, frame);
 	METALLIC = 0.0;
+	if (night_glow > 0.02 && lit > 0.02) {
+		// a lamp inside: brighter in the middle, a curtain's folds, off in the frame
+		vec2 c = UV - vec2(0.5, 0.62);
+		float inside = (1.0 - 0.55 * dot(c, c) * 4.0) * (0.86 + 0.14 * sin(m.x * 38.0));
+		vec3 warm = mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.82, 0.6), lit);
+		float on = smoothstep(lit * 0.5, lit * 0.5 + 0.25, night_glow);          // they go on one after another
+		EMISSION = warm * max(inside, 0.0) * (1.0 - frame) * on * lit_strength * (0.35 + 0.65 * lit);
+	}
 }

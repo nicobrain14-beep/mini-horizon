@@ -16,14 +16,6 @@ const TEX_DIR: String = "res://assets/textures/terrain/"
 const PH: String = "res://assets/textures/polyhaven/"
 const ROAD: String = "res://assets/textures/road_mockup/"
 
-@export_group("Sky and light")
-@export var hdri: Texture2D = preload("res://assets/hdri/kloppenheim_06_puresky_2k.hdr")
-@export_range(0.1, 4.0) var exposure: float = 1.0
-@export var sun_rotation_deg: Vector3 = Vector3(-16.0, 139.0, 0.0)
-@export var sun_energy: float = 2.0
-@export var sun_color: Color = Color(1.0, 0.8, 0.58)
-@export var shadow_distance: float = 220.0
-@export var fog_density: float = 0.00045
 @export_group("Terrain")
 ## Texture repeats per vertex for each terrain texture, in the order of area_a.json "textures".
 @export var terrain_uv_scales: PackedFloat32Array = PackedFloat32Array([0.25, 0.22, 0.12, 0.16, 0.16, 0.2, 0.14, 0.14, 0.2, 0.22, 0.34, 0.5])
@@ -47,69 +39,46 @@ const ROAD: String = "res://assets/textures/road_mockup/"
 
 var info: Dictionary
 var terrain: Node3D
+var day: DayNight
+var weather: Weather
+var bounds: Rect2                                ## the built area (x, z)
+var spots: RoadSpots                             ## the nearest road to a point
+var _town: TownModels
+var _water: Dictionary = {}                      # Vector2i (WATER_CELL m) -> PackedVector3Array of water surface points
+const WATER_CELL: float = 16.0
 
 
 func _ready() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string(DIR + "area_a.json"))
-	_build_environment()
-	_build_sun()
+	bounds = Rect2(float(info["area"]["x0"]), float(info["area"]["z0"]), float(info["area"]["size"]), float(info["area"]["size"]))
+	spots = RoadSpots.new()
+	spots.load_json(MapData.WORLD_DIR + "roads.json", bounds)
+	_build_sky()
 	_build_terrain()
 	_build_meshes()
 	_build_town()
 	_build_vegetation()
 	_build_setpieces()
 	_build_sea()
+	_build_far_land()
 	_spawn_player()
+	_build_festival()
+	var grass := Grass.new()
+	grass.name = "Grass"
+	add_child(grass)
+	grass.build(terrain as WorldTerrain, info["textures"], DIR + "grass_mask.bin", get_node("Car") as Node3D)
+	get_tree().create_timer(3.0).timeout.connect(AudioManager.start_radio)
 
 
-# ---------------------------------------------------------------- sky, light
-func _build_environment() -> void:
-	var sky_mat := PanoramaSkyMaterial.new()
-	sky_mat.panorama = hdri
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	sky.radiance_size = Sky.RADIANCE_SIZE_128
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = exposure
-	env.ssao_enabled = true
-	env.ssao_radius = 1.5
-	env.ssr_enabled = true
-	env.ssr_max_steps = 32
-	env.glow_enabled = true
-	env.glow_intensity = 0.5
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 1.2
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.86, 0.8, 0.72)
-	env.fog_density = fog_density
-	env.fog_sky_affect = 0.1
-	env.fog_aerial_perspective = 0.7
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.05
-	env.adjustment_saturation = 1.1
-	var we := WorldEnvironment.new()
-	we.name = "WorldEnvironment"
-	we.environment = env
-	add_child(we)
-
-
-func _build_sun() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.rotation_degrees = sun_rotation_deg
-	sun.light_energy = sun_energy
-	sun.light_color = sun_color
-	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = shadow_distance
-	sun.directional_shadow_blend_splits = true
-	sun.light_angular_distance = 0.5
-	add_child(sun)
+# ---------------------------------------------------------------- sky, light, weather
+func _build_sky() -> void:
+	day = DayNight.new()
+	day.name = "DayNight"
+	add_child(day)
+	weather = Weather.new()
+	weather.name = "Weather"
+	weather.day_path = NodePath("../DayNight")
+	add_child(weather)
 
 
 # ---------------------------------------------------------------- terrain
@@ -130,6 +99,46 @@ func _build_terrain() -> void:
 ## Ground height at a world point (x, z).
 func height_at(x: float, z: float) -> float:
 	return (terrain as WorldTerrain).height_at(x, z) if terrain is WorldTerrain else 0.0
+
+
+## Height of the water's surface at (x, z), or -INF where there is none.
+func water_level(x: float, z: float) -> float:
+	var c := Vector2i(floori(x / WATER_CELL), floori(z / WATER_CELL))
+	var best := -INF
+	var best_d := 14.0 * 14.0
+	for cx in range(-1, 2):
+		for cz in range(-1, 2):
+			for v: Vector3 in _water.get(c + Vector2i(cx, cz), PackedVector3Array()):
+				var d := (v.x - x) * (v.x - x) + (v.z - z) * (v.z - z)
+				if d < best_d:
+					best_d = d
+					best = v.y
+	if height_at(x, z) < 0.0:
+		best = maxf(best, 0.0)
+	return best
+
+
+## Metres to the nearest water within `reach` (x) and whether it is the sea or the lake (y = 1) or a river (0).
+func water_near(p: Vector3, reach: float) -> Vector2:
+	var best := INF
+	var open_water := 0.0
+	var c := Vector2i(floori(p.x / WATER_CELL), floori(p.z / WATER_CELL))
+	var n := ceili(reach / WATER_CELL)
+	for cx in range(-n, n + 1):
+		for cz in range(-n, n + 1):
+			var k := c + Vector2i(cx, cz)
+			if _water.has(k):
+				var d := Vector2(cx, cz).length() * WATER_CELL
+				if d < best:
+					best = d
+					open_water = 1.0 if absf((_water[k] as PackedVector3Array)[0].y - float(info.get("lake_level", 42.0))) < 0.6 else 0.0
+	for a in 12:
+		for r: float in [30.0, 80.0, reach]:
+			var q := Vector2(p.x, p.z) + Vector2.from_angle(TAU * a / 12.0) * r
+			if r < best and height_at(q.x, q.y) < -0.3:
+				best = r
+				open_water = 1.0
+	return Vector2(best, open_water)
 
 
 # ---------------------------------------------------------------- roads, sidewalks, water
@@ -167,6 +176,12 @@ func _build_meshes() -> void:
 		if kind == "water":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(mi)
+		if kind == "water":
+			for v: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				var wc := Vector2i(floori(v.x / WATER_CELL), floori(v.z / WATER_CELL))
+				var list: PackedVector3Array = _water.get(wc, PackedVector3Array())
+				list.append(v)
+				_water[wc] = list
 		if kind != "water":                                     # the car drives on roads and sidewalks
 			var body := StaticBody3D.new()
 			body.set_meta(&"surface", "asphalt")
@@ -220,45 +235,24 @@ func _road_material() -> ShaderMaterial:
 	return m
 
 
-## Sidewalks: concrete slabs with a worn kerb (textures from the "City Road Layout Mockup", CC BY).
-func _bridge_material() -> ORMMaterial3D:
-	var m := ORMMaterial3D.new()
+func _bridge_material() -> ShaderMaterial:
 	var dir := "res://assets/textures/polyhaven/concrete_pavement_02/concrete_pavement_02_"
-	m.albedo_texture = load(dir + "diff_1k.jpg")
-	m.albedo_color = bridge_tint
-	m.orm_texture = load(dir + "arm_1k.jpg")
-	m.normal_enabled = true
-	m.normal_texture = load(dir + "nor_gl_1k.jpg")
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3(bridge_scale, bridge_scale, bridge_scale)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return m
+	return _concrete(dir + "diff_1k.jpg", dir + "arm_1k.jpg", dir + "nor_gl_1k.jpg", bridge_scale, bridge_tint)
 
 
-func _sidewalk_material() -> ORMMaterial3D:
-	var m := ORMMaterial3D.new()
-	m.albedo_texture = load(ROAD + "sidewalk_diff.jpg")
-	m.orm_texture = load(ROAD + "sidewalk_orm.jpg")
-	m.normal_enabled = true
-	m.normal_texture = load(ROAD + "sidewalk_nor_gl.jpg")
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3(sidewalk_scale, sidewalk_scale, sidewalk_scale)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return m
+## Sidewalks: concrete slabs with a worn kerb (textures from the "City Road Layout Mockup", CC BY).
+func _sidewalk_material() -> ShaderMaterial:
+	return _concrete(ROAD + "sidewalk_diff.jpg", ROAD + "sidewalk_orm.jpg", ROAD + "sidewalk_nor_gl.jpg", sidewalk_scale, Color.WHITE)
 
 
-func _orm_material(id: String, scale: float) -> ORMMaterial3D:
-	var m := ORMMaterial3D.new()
-	m.albedo_texture = load(PH + "%s/%s_diff_1k.jpg" % [id, id])
-	m.orm_texture = load(PH + "%s/%s_arm_1k.jpg" % [id, id])
-	m.normal_enabled = true
-	m.normal_texture = load(PH + "%s/%s_nor_gl_1k.jpg" % [id, id])
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3(scale, scale, scale)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+func _concrete(albedo: String, orm: String, normal: String, scale: float, tint: Color) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://assets/shaders/triplanar_wet.gdshader")
+	m.set_shader_parameter("albedo_tex", load(albedo))
+	m.set_shader_parameter("orm_tex", load(orm))
+	m.set_shader_parameter("normal_tex", load(normal))
+	m.set_shader_parameter("scale", scale)
+	m.set_shader_parameter("tint", tint)
 	return m
 
 
@@ -285,6 +279,11 @@ func _build_town() -> void:
 	town.name = "Town"
 	add_child(town)
 	town.build(info.get("models", []), info.get("buildings", []), info.get("props", []))
+	_town = town
+	var lamps := StreetLamps.new()                        # light at night
+	lamps.name = "StreetLamps"
+	add_child(lamps)
+	lamps.build(town.lamps)
 
 
 ## Trees, palms, cacti, magueys and bushes by biome (WorldVegetation: full models near, impostors far, wind).
@@ -335,6 +334,39 @@ func _build_sea() -> void:
 	add_child(sea)
 
 
+## The rest of the valley on the horizon.
+func _build_far_land() -> void:
+	var far := FarLand.new()
+	far.name = "FarLand"
+	add_child(far)
+	far.build(DIR + "height_far.bin", info["area"])
+
+
+## The festival, the balloons, each town's big letters and the barriers where the roads end.
+func _build_festival() -> void:
+	if info.has("festival_site"):
+		var fest := Festival.new()
+		fest.name = "Festival"
+		fest.car_path = NodePath("../Car")
+		add_child(fest)
+		fest.build(self, info["festival_site"])
+	var air := Balloons.new()
+	air.name = "Balloons"
+	add_child(air)
+	air.build(self)
+	var side := Roadside.new()
+	side.name = "Roadside"
+	add_child(side)
+	side.build(DIR + "roadside.json")
+	var ends := ClosedRoads.new()
+	ends.name = "ClosedRoads"
+	add_child(ends)
+	ends.build(DIR + "road_ends.json", self)
+	for l: Dictionary in info.get("landmarks", []):
+		KitMaterials.place(self, String(l["model"]).get_file().get_basename(),
+				Transform3D(Basis(Vector3.UP, float(l["yaw"])), Vector3(l["x"], l["y"], l["z"])), 500.0)
+
+
 # ---------------------------------------------------------------- player
 func _spawn_player() -> void:
 	var s: Dictionary = info["spawn"]
@@ -344,13 +376,22 @@ func _spawn_player() -> void:
 	var spec: Dictionary = CarCatalog.get_car(car_id)
 	if not spec.is_empty():
 		(car_tuning if car_tuning else CarTuning.get_default()).apply(car, spec, SaveManager.equipped_skin(car_id))
+	car.apply_assists()
+	SaveManager.setting_changed.connect(car.on_setting)
 	car.position = Vector3(s["x"], s["y"], s["z"])
 	car.rotation.y = -float(s["heading"])
+	car.add_to_group(&"player_car")
+	var home := Transform3D(Basis(Vector3.UP, -float(s["heading"])), car.position)
+	car.home_respawn = func() -> Transform3D:             # "volver a la calle": the nearest road, not under water
+		var f := -car.global_basis.z
+		return spots.nearest(car.global_position, Vector2(f.x, f.z), home, 0.6)
+	car.festival_spot = home
 	add_child(car)
 	var cam := CarCamera.new()
 	cam.name = "CarCamera"
 	cam.car_path = NodePath("../Car")
 	add_child(cam)
+	_add_car_systems()
 	var hud := CarHud.new()
 	hud.name = "CarHud"
 	hud.car_path = NodePath("../Car")
@@ -385,10 +426,26 @@ func _spawn_player() -> void:
 	skills.name = "Skills"
 	skills.car_path = NodePath("../Car")
 	add_child(skills)
+	var breakables := StreetProps.new()                  # chairs, pots, signs, lamps... fly when you hit them
+	breakables.name = "StreetProps"
+	breakables.car_path = NodePath("../Car")
+	breakables.skills_path = NodePath("../Skills")
+	add_child(breakables)
+	breakables.setup(_town)
+	breakables.lamp_broken.connect((get_node("StreetLamps") as StreetLamps).set_broken)
 	var skill_hud := SkillHud.new()
 	skill_hud.name = "SkillHud"
 	skill_hud.chain_path = NodePath("../Skills")
 	add_child(skill_hud)
+	var guard := WorldGuard.new()                        # water, the edge of the map, falling through
+	guard.name = "WorldGuard"
+	guard.car_path = NodePath("../Car")
+	guard.world = self
+	add_child(guard)
+	guard.rescued.connect(func(why: String) -> void: feed.post("DE VUELTA AL CAMINO", why, MenuTheme.ACCENT_2))
+	weather.changed.connect(func(kind: String, text: String) -> void:
+		if kind != "clear":
+			feed.post("CLIMA", text + ("  ·  el piso se pone resbaloso" if kind in ["rain", "storm"] else ""), Color(0.55, 0.75, 1.0)))
 	var discovery := EventDiscovery.new()                # "Nuevo evento descubierto"
 	discovery.name = "Discovery"
 	discovery.car_path = NodePath("../Car")
@@ -436,3 +493,82 @@ func _spawn_player() -> void:
 	pause.name = "PauseMenu"
 	pause.car_path = NodePath("../Car")
 	add_child(pause)
+	_add_horizon_functions(feed, skills)
+
+
+## Horizon-style functions: arrows on the road, slipstream, fast travel, roads discovered, feats and photo mode.
+func _add_horizon_functions(feed: GameFeed, skills: SkillChain) -> void:
+	var line := RoadLine.new()
+	line.name = "RoadLine"
+	line.car_path = NodePath("../Car")
+	add_child(line)
+	var tow := Slipstream.new()
+	tow.name = "Slipstream"
+	tow.car_path = NodePath("../Car")
+	tow.skills_path = NodePath("../Skills")
+	add_child(tow)
+	var roads := RoadDiscovery.new()
+	roads.name = "RoadDiscovery"
+	roads.car_path = NodePath("../Car")
+	add_child(roads)
+	roads.milestone.connect(func(percent: int) -> void:
+		feed.banner("%d %% DE LOS CAMINOS" % percent, "+1 giro gratis", MenuTheme.ACCENT_2))
+	var travel := FastTravel.new()
+	travel.name = "FastTravel"
+	travel.car_path = NodePath("../Car")
+	travel.spots = spots
+	add_child(travel)
+	travel.refused.connect(func(why: String) -> void: feed.post("VIAJE RÁPIDO", why, MenuTheme.ACCENT_2))
+	(get_node("WorldMap") as WorldMap).can_travel = true
+	var feats := Feats.new()
+	feats.name = "Feats"
+	feats.car_path = NodePath("../Car")
+	add_child(feats)
+	feats.watch(skills)
+	feats.reached.connect(func(f: Dictionary) -> void:
+		feed.post("HAZAÑA  ·  +%s CR" % MenuTheme.format_credits(int(f["cr"])), String(f["name"]), MenuTheme.ACCENT_2))
+	(get_node("StreetProps") as StreetProps).broke.connect(func(_kind: String, _where: Vector3, _heavy: bool) -> void: Feats._add("props", 1))
+	var photo := PhotoMode.new()                         # last, so it hears the keys first
+	photo.name = "PhotoMode"
+	photo.car_path = NodePath("../Car")
+	photo.day_path = NodePath("../DayNight")
+	add_child(photo)
+	photo.photo_taken.connect(func(path: String) -> void: feed.post("FOTO GUARDADA", path, MenuTheme.ACCENT_2))
+
+
+## What makes the car sound, shine and rewind.
+func _add_car_systems() -> void:
+	var sound := CarAudio.new()
+	sound.name = "CarAudio"
+	sound.car_path = NodePath("../Car")
+	add_child(sound)
+	var others := NearCarsAudio.new()
+	others.name = "NearCarsAudio"
+	others.car_path = NodePath("../Car")
+	add_child(others)
+	var place := Ambience.new()
+	place.name = "Ambience"
+	place.car_path = NodePath("../Car")
+	place.people_path = NodePath("../People")
+	add_child(place)
+	var lights := CarLights.new()
+	lights.name = "CarLights"
+	lights.car_path = NodePath("../Car")
+	add_child(lights)
+	var sparks := CarSparks.new()
+	sparks.name = "CarSparks"
+	sparks.car_path = NodePath("../Car")
+	add_child(sparks)
+	var blur := SpeedBlur.new()
+	blur.name = "SpeedBlur"
+	blur.car_path = NodePath("../Car")
+	add_child(blur)
+	var rewind := Rewind.new()
+	rewind.name = "Rewind"
+	rewind.car_path = NodePath("../Car")
+	add_child(rewind)
+	var world_hud := WorldHud.new()
+	world_hud.name = "WorldHud"
+	world_hud.day_path = NodePath("../DayNight")
+	world_hud.weather_path = NodePath("../Weather")
+	add_child(world_hud)

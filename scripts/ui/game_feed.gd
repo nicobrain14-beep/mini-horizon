@@ -57,6 +57,7 @@ func _ready() -> void:
 	_chime = AudioStreamPlayer.new()
 	_chime.stream = MenuSounds._tone([659.25, 783.99, 987.77, 1318.5], 0.9, 0.4)
 	_chime.volume_db = chime_volume_db
+	_chime.bus = &"Interfaz"
 	add_child(_chime)
 	SaveManager.level_up.connect(func(level: int, spins: int) -> void:
 		banner("¡NIVEL %d!" % level, "+%d giro%s gratis" % [spins, "" if spins == 1 else "s"], MenuTheme.ACCENT_2))

@@ -27,6 +27,8 @@ float bayer4(vec2 p) {
 	return (float(m[y * 4 + x]) + 0.5) / 16.0;
 }
 
+uniform float saturation = 0.76;
+
 void vertex() {
 	int k = clamp(int(INSTANCE_CUSTOM.x + 0.5), 0, 15);
 	vec4 p = params[k];
@@ -50,6 +52,7 @@ void fragment() {
 	if (c.a < alpha_cut || bayer4(FRAGCOORD.xy) >= v_fade) {
 		discard;
 	}
+	c.rgb = mix(vec3(dot(c.rgb, vec3(0.3, 0.59, 0.11))), c.rgb, saturation);      // as in foliage.gdshader
 	ALBEDO = c.rgb * brightness;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.15;

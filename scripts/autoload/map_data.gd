@@ -7,6 +7,7 @@ extends Node
 signal waypoint_changed
 signal waypoint_reached
 signal selection_changed(event_id: String)
+signal fast_travel_requested(event_id: String)
 
 ## The world the game plays: its data folder (Valle Alto). The city-only test world is "res://assets/world_city/".
 const WORLD_DIR: String = "res://assets/world/"
@@ -33,6 +34,7 @@ const TYPES: Dictionary = {
 const REROUTE_DISTANCE: float = 45.0
 const ARRIVE_DISTANCE: float = 30.0
 const REROUTE_CHECK_SECONDS: float = 1.0
+const FAST_TRAVEL_COST: float = 1000.0
 const TYPE_ORDER: Array[String] = ["historia", "asfalto", "tierra", "desafio", "especial", "exploracion", "festival"]
 
 ## Side of the square the map covers, metres (read from zones.json).
@@ -219,6 +221,20 @@ static func event_position(e: Dictionary) -> Vector2:
 
 func distance_to_event(e: Dictionary) -> float:
 	return player_position.distance_to(event_position(e))
+
+
+## Fast travel goes to the festival and to events already found; the price falls with every bonus board broken.
+func can_fast_travel(e: Dictionary) -> bool:
+	if e.is_empty() or not play_area.has_point(event_position(e)):
+		return false
+	return e.get("type", "") == "festival" or SaveManager.is_discovered(String(e["id"]))
+
+
+func fast_travel_cost(e: Dictionary) -> int:
+	if e.get("type", "") == "festival":
+		return 0
+	var left := maxf(1.0 - Feats.value("boards") / 20.0, 0.0)
+	return int(round(FAST_TRAVEL_COST * left / 50.0)) * 50
 
 
 func select_event(id: String) -> void:

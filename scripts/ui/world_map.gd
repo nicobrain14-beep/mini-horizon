@@ -24,6 +24,7 @@ const DETAIL_NEXT: Array[String] = ["Menos detalles", "Solo misiones y carreras"
 
 @export var open_on_start: bool = false
 @export var pause_game: bool = true
+var can_travel: bool = false                ## the world turns it on when it has a FastTravel
 @export_group("Look")
 @export var legend_width: float = 420.0
 @export var accent: Color = Color(1.0, 0.36, 0.62)                ## festival pink, as in the HUD
@@ -58,6 +59,8 @@ var _card_desc: Label
 var _card_stats: GridContainer
 var _card_buttons: HBoxContainer
 var _route_button: Button
+var _travel_button: Button
+var _roads_label: Label
 
 
 func _ready() -> void:
@@ -108,9 +111,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_route_to_event(MapData.selected_event)
 	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_R:
 		_cycle_detail()
+	elif event.is_action_pressed(&"photo_mode"):            # F, or up on the cross
+		_travel()
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Closes the map and goes there (FastTravel moves the car).
+func _travel() -> void:
+	var e := MapData.event_by_id(MapData.selected_event)
+	if not can_travel or not MapData.can_fast_travel(e):
+		return
+	close()
+	MapData.fast_travel_requested.emit(String(e["id"]))
 
 
 func toggle() -> void:
@@ -127,6 +141,7 @@ func open() -> void:
 	if pause_game:
 		get_tree().paused = true
 	_here.text = "Estás en: " + _or_dash(MapData.zone_at(MapData.player_position))
+	_roads_label.text = "Caminos recorridos: %d %%" % int(RoadDiscovery.share() * 100.0)
 	_canvas.show_whole_map(true)
 	_rebuild_groups()
 	if MapData.selected_event == "" and not _groups.is_empty():
@@ -158,6 +173,8 @@ func _build_top_left() -> void:
 	box.add_child(_area)
 	_here = _outlined("", 15, Color.WHITE)
 	box.add_child(_here)
+	_roads_label = _outlined("", 15, Color(1, 1, 1, 0.8))
+	box.add_child(_roads_label)
 	_route_chip = PanelContainer.new()
 	_route_chip.add_theme_stylebox_override("panel", _tag(Color(0, 0, 0, 0.7), 10, 5))
 	_route_text = _label("", 15, Color.WHITE, true)
@@ -257,6 +274,12 @@ func _build_card() -> void:
 		if not e.is_empty():
 			_canvas.focus_on(MapData.event_position(e), maxf(_canvas.min_zoom() * 4.0, 0.5)))
 	_card_buttons.add_child(center)
+	_travel_button = Button.new()
+	_travel_button.theme_type_variation = &"MapChip"
+	_travel_button.focus_mode = Control.FOCUS_NONE
+	_travel_button.custom_minimum_size = Vector2(0, 36)
+	_travel_button.pressed.connect(_travel)
+	card.add_child(_travel_button)
 
 
 ## Controls, bottom right: the action, then its key.
@@ -513,6 +536,11 @@ func _update_card() -> void:
 			_stat("Adentro", CarCatalog.display_name(CarCatalog.get_car(str(c.get("car", "")))) if crec.get("found", false) else "¿?")
 	elif t in ["asfalto", "tierra", "desafio"]:
 		_stat("Récord", "Sin récord")
+	_travel_button.visible = can_travel
+	var open := MapData.can_fast_travel(e)
+	var cost := MapData.fast_travel_cost(e)
+	_travel_button.disabled = not open
+	_travel_button.text = ("Viaje rápido  ·  %s  (F)" % ("Gratis" if cost == 0 else MenuTheme.format_credits(cost) + " CR")) if open else "Viaje rápido  ·  descubre primero el lugar"
 	var routed: bool = MapData.has_waypoint and MapData.waypoint_event == e["id"]
 	_route_button.text = "Quitar ruta" if routed else "Marcar ruta  (Enter)"
 

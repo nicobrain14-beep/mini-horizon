@@ -36,6 +36,7 @@ func _player(stream: AudioStream) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.volume_db = volume_db
+	p.bus = &"Interfaz"
 	add_child(p)
 	return p
 

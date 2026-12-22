@@ -29,6 +29,9 @@ uniform vec3 yellow_paint : source_color = vec3(0.92, 0.7, 0.16);
 uniform float asphalt_tint = 0.9;
 uniform float under_push = 0.03;          // a road under another: drawn this fraction of the distance further back
 
+global uniform float wetness;              // 0 dry .. 1 soaked (Weather)
+global uniform float rain_amount;
+
 varying vec3 world_pos;
 varying vec4 data;
 varying vec2 road_uv;
@@ -52,6 +55,27 @@ float dashes(float v, float on, float period) {
 	float f = mod(v, period);
 	float aa = fwidth(v) + 1e-4;
 	return smoothstep(0.0, aa, f) * (1.0 - smoothstep(on, on + aa, f));
+}
+
+float hash2(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float vnoise2(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// rings of the raindrops in a puddle: the slope of the water
+vec2 drops(vec2 p, float t) {
+	vec2 cell = floor(p);
+	vec2 d = fract(p) - 0.5 - (vec2(hash2(cell), hash2(cell + 7.7)) - 0.5) * 0.5;
+	float age = fract(t + hash2(cell + 3.1));
+	float r = length(d);
+	float ring = sin((r - age * 0.45) * 60.0) * exp(-abs(r - age * 0.45) * 26.0) * (1.0 - age);
+	return d / max(r, 0.01) * ring;
 }
 
 void fragment() {
@@ -114,5 +138,21 @@ void fragment() {
 	AO = arm.r;
 	ROUGHNESS = mix(arm.g, 0.55, paint);
 	METALLIC = 0.0;
-	NORMAL_MAP = mix(nrm, vec3(0.5, 0.5, 1.0), paint * 0.7);
+	vec3 nm = mix(nrm, vec3(0.5, 0.5, 1.0), paint * 0.7);
+	if (wetness > 0.01) {
+		// wet: darker and shiny everywhere, and puddles in the low spots (by the kerbs and in the tyre tracks)
+		float low = vnoise2(world_pos.xz * 0.23) * 0.65 + vnoise2(world_pos.xz * 0.9) * 0.35;
+		low += 0.12 * smoothstep(0.6, 0.95, abs(road_uv.x));
+		float puddle = smoothstep(0.62, 0.7, low * (0.55 + 0.45 * wetness) + 0.06) * wetness;
+		ALBEDO *= mix(1.0, 0.5, wetness) * mix(1.0, 0.72, puddle);
+		ROUGHNESS = mix(mix(ROUGHNESS, 0.16 + 0.22 * arm.g, wetness * 0.85), 0.03, puddle);
+		nm = mix(nm, vec3(0.5, 0.5, 1.0), max(puddle * 0.97, wetness * 0.45));
+		if (rain_amount > 0.02 && puddle > 0.05) {
+			float near = 1.0 - smoothstep(12.0, 30.0, length(VERTEX));
+			vec2 s = drops(world_pos.xz * 3.0, TIME * 1.7) + drops(world_pos.zx * 4.1 + 3.0, TIME * 2.1);
+			nm.xy += s * 0.35 * rain_amount * puddle * near;
+		}
+		SPECULAR = mix(0.5, 0.65, wetness);
+	}
+	NORMAL_MAP = nm;
 }

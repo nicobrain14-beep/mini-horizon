@@ -60,6 +60,7 @@ func _player(stream: AudioStream) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.volume_db = beep_volume_db
+	p.bus = &"Interfaz"
 	add_child(p)
 	return p
 
@@ -299,6 +300,8 @@ func show_results(title: String, rows: Array, result: Dictionary) -> void:
 	prize.add_child(MenuTheme.label("+%s CR" % MenuTheme.format_credits(int(result.get("credits", 0))), 40, MenuTheme.FONT_TITLE, MenuTheme.ACCENT_2))
 	if int(result.get("spins", 0)) > 0:
 		prize.add_child(MenuTheme.label("+%d GIRO GRATIS" % int(result["spins"]), 40, MenuTheme.FONT_TITLE, MenuTheme.GOOD))
+	if result.has("car"):
+		prize.add_child(MenuTheme.label("+ %s" % CarCatalog.display_name(CarCatalog.get_car(String(result["car"]))).to_upper(), 40, MenuTheme.FONT_TITLE, MenuTheme.ACCENT))
 	if bool(result.get("new_record", false)):
 		prize.add_child(MenuTheme.label("¡NUEVO RÉCORD!", 40, MenuTheme.FONT_TITLE, Color(0.4, 0.8, 1.0)))
 	col.add_child(MenuTheme.label("Tu mejor tiempo: %s" % RaceManager.format_time(float(result.get("best", -1.0))), 24, MenuTheme.FONT_SEMI, MenuTheme.TEXT_DIM))

@@ -8,6 +8,9 @@ extends Node3D
 @export var smoke_lifetime: float = 2.4
 @export var smoke_color: Color = Color(0.82, 0.82, 0.84, 0.55)
 @export var dust_color: Color = Color(0.55, 0.45, 0.32, 0.5)
+@export var spray_color: Color = Color(0.78, 0.82, 0.88, 0.16)
+@export var dust_speed: Vector2 = Vector2(6.0, 32.0)          ## m/s: a dirt road starts to raise dust, full trail
+@export var spray_speed: Vector2 = Vector2(13.0, 45.0)        ## the same for the water of a wet road
 @export_group("Skid marks")
 @export var max_marks: int = 1600                     ## quads in the ring buffer (one draw call)
 @export var mark_width: float = 0.24
@@ -23,6 +26,7 @@ var _last_mark: Array[Vector3] = []
 var _marking: Array[bool] = []
 var _marks: MultiMeshInstance3D
 var _next_mark: int = 0
+var _spray: GPUParticles3D
 
 
 func _ready() -> void:
@@ -40,16 +44,72 @@ func _physics_process(_delta: float) -> void:
 		var amount: float = _slide_amount(w)
 		var p: GPUParticles3D = _smokes[i]
 		var on_dirt: bool = w.surface == &"dirt" or w.surface == &"grass"
+		var col: Color = dust_color if on_dirt else smoke_color
+		# the back wheels also raise dust on dirt without sliding (not when it is wet)
+		if w.grounded and not w.is_front:
+			var v := absf(w.forward_speed)
+			if w.surface == &"dirt":
+				var trail := clampf(inverse_lerp(dust_speed.x, dust_speed.y, v), 0.0, 1.0) * (1.0 - CarController.wetness * 0.85) * 0.8
+				amount = maxf(amount, trail)
 		p.emitting = amount > 0.05
 		if p.emitting:
 			p.global_position = w.contact_point + Vector3.UP * 0.15
 			p.amount_ratio = clampf(amount, 0.25, 1.0)
-			var col: Color = dust_color if on_dirt else smoke_color
+			col.a *= lerpf(0.55, 1.0, clampf(amount, 0.0, 1.0))
+			col = _lit(col)
 			(p.draw_pass_1.surface_get_material(0) as StandardMaterial3D).albedo_color = col
-		if amount > 0.15 and not on_dirt:
+		if _slide_amount(w) > 0.15 and not on_dirt:
 			_add_mark(i, w, amount)
 		else:
 			_marking[i] = false
+	_spray_water()
+
+
+## Smoke takes no light, so it is dimmed by hand at night.
+func _lit(c: Color) -> Color:
+	var k := DayNight.daylight
+	return Color(c.r * k, c.g * k, c.b * k * lerpf(1.25, 1.0, k), c.a)
+
+
+## The mist of water behind a car on a wet road: one emitter as wide as the car, made the first time it rains.
+func _spray_water() -> void:
+	var k := smoothstep(0.35, 0.8, CarController.wetness)
+	var back := _car.wheels[2]
+	var on := k > 0.0 and back.grounded and back.surface != &"dirt" and back.surface != &"grass"
+	k *= clampf(inverse_lerp(spray_speed.x, spray_speed.y, absf(back.forward_speed)), 0.0, 1.0)
+	on = on and k > 0.03
+	if _spray == null:
+		if not on:
+			return
+		_spray = _make_spray()
+	_spray.emitting = on
+	if not on:
+		return
+	_spray.amount_ratio = clampf(k, 0.2, 1.0)
+	_spray.global_position = (_car.wheels[2].contact_point + _car.wheels[3].contact_point) * 0.5 + Vector3.UP * 0.12
+	_spray.global_basis = _car.global_basis
+	var pm := _spray.process_material as ParticleProcessMaterial
+	var v := _car.linear_velocity * 0.42 + Vector3.UP * (1.2 + 2.2 * k)
+	pm.direction = _car.global_basis.inverse() * v.normalized()
+	pm.initial_velocity_min = v.length() * 0.8
+	pm.initial_velocity_max = v.length() * 1.1
+	var c := _lit(spray_color)
+	c.a *= lerpf(0.5, 1.0, k)
+	(_spray.draw_pass_1.surface_get_material(0) as StandardMaterial3D).albedo_color = c
+
+
+func _make_spray() -> GPUParticles3D:
+	var p := _make_smoke()
+	p.amount = 130
+	p.lifetime = 0.75
+	var pm := p.process_material as ParticleProcessMaterial
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(_car.track_width * 0.55, 0.05, 0.5)
+	pm.spread = 14.0
+	pm.gravity = Vector3(0, -2.5, 0)
+	pm.damping_min = 2.0
+	pm.damping_max = 6.0
+	return p
 
 
 func _slide_amount(w: CarWheel) -> float:

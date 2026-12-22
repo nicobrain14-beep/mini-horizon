@@ -25,6 +25,10 @@ var body_aabb: AABB = AABB()                    # model space, the "Body" mesh
 var _wheels: Array[Node3D] = []
 var _tail_mats: Array[StandardMaterial3D] = []
 var _paint_mats: Array[ShaderMaterial] = []
+var _head_points := PackedVector3Array()        # lamps, model space
+var _tail_points := PackedVector3Array()
+
+static var _lamp_cache: Dictionary = {}         # mesh -> where its lamps are (shared by all copies of a car)
 
 
 ## Instances the model and reads the wheels. Call before the car builds its wheels.
@@ -77,6 +81,42 @@ func _to_model(n: Node3D) -> Transform3D:
 	return t
 
 
+## Where the headlights and the tail lights are (model space): [heads, tails]. Read from the lamps' own faces;
+## cars without marked lamps get them at the corners of the body.
+func lamp_points() -> Array:
+	var heads := _head_points
+	var tails := _tail_points
+	var b := body_aabb if body_aabb.size != Vector3.ZERO else AABB(Vector3(-0.85, 0.2, -2.1), Vector3(1.7, 1.2, 4.2))
+	var y := b.position.y + b.size.y * 0.47
+	var x := b.size.x * 0.37
+	var cx := b.get_center().x
+	if heads.is_empty():
+		heads = PackedVector3Array([Vector3(cx - x, y, b.position.z), Vector3(cx + x, y, b.position.z)])
+	if tails.is_empty():
+		tails = PackedVector3Array([Vector3(cx - x, y, b.end.z), Vector3(cx + x, y, b.end.z)])
+	return [heads, tails]
+
+
+## The middle of the lamp's faces on each side of the car (one or two points).
+func _lamps_of(mi: MeshInstance3D, surface: int) -> PackedVector3Array:
+	var key := "%s:%d" % [mi.mesh.get_rid().get_id(), surface]
+	if not _lamp_cache.has(key):
+		var sum := [Vector3.ZERO, Vector3.ZERO]
+		var count := [0, 0]
+		var xf := _to_model(mi)
+		for v: Vector3 in mi.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+			var p := xf * v
+			var side := 0 if p.x < 0.0 else 1
+			sum[side] += p
+			count[side] += 1
+		var out := PackedVector3Array()
+		for side in 2:
+			if count[side] > 0:
+				out.append(sum[side] / count[side])
+		_lamp_cache[key] = out
+	return _lamp_cache[key]
+
+
 func set_braking(amount: float) -> void:
 	for m: StandardMaterial3D in _tail_mats:
 		m.emission_energy_multiplier = lerpf(tail_energy, brake_energy, clampf(amount, 0.0, 1.0))
@@ -112,6 +152,7 @@ func _setup_materials(mi: MeshInstance3D) -> void:
 			m.emission_energy_multiplier = tail_energy
 			mi.set_surface_override_material(i, m)
 			_tail_mats.append(m)
+			_tail_points.append_array(_lamps_of(mi, i))
 		elif n in head_material_names:
 			var h := src.duplicate() as StandardMaterial3D
 			h.emission_enabled = true
@@ -119,3 +160,4 @@ func _setup_materials(mi: MeshInstance3D) -> void:
 			h.emission_texture = src.albedo_texture
 			h.emission_energy_multiplier = head_energy
 			mi.set_surface_override_material(i, h)
+			_head_points.append_array(_lamps_of(mi, i))

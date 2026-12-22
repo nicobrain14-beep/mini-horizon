@@ -29,6 +29,8 @@ var size: int = 0                             # samples per side
 var heights: PackedFloat32Array
 
 
+var _material: ShaderMaterial
+
 func build(area: Dictionary, n: int, height_bytes: PackedByteArray, control_bytes: PackedByteArray, texture_names: Array,
 		uv_scales: PackedFloat32Array, tints: PackedColorArray, macro1: Color, macro2: Color, albedo_array: TextureLayered,
 		normal_array: TextureLayered, ground_ranges: Array = []) -> void:
@@ -90,6 +92,7 @@ func build(area: Dictionary, n: int, height_bytes: PackedByteArray, control_byte
 	for l in range(1, 3):
 		mats[l].set_shader_parameter("heightmap", mats[0].get_shader_parameter("heightmap"))
 		mats[l].set_shader_parameter("controlmap", mats[0].get_shader_parameter("controlmap"))
+	_material = mats[0]
 	var meshes: Array[ArrayMesh] = [_grid(CHUNK_CELLS, spacing), _grid(CHUNK_CELLS / 4, spacing * 4.0), _grid(CHUNK_CELLS / 16, spacing * 16.0)]
 	var ranges := [[0.0, lod0_distance], [lod0_distance, lod1_distance], [lod1_distance, far_distance]]
 	var chunks := int(ceil(float(n - 1) / CHUNK_CELLS))
@@ -147,6 +150,11 @@ func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
 		RenderingServer.global_shader_parameter_set(&"veg_camera", cam.global_position)
+
+
+## The finest level's material (the grass reads the same maps).
+func ground_material() -> ShaderMaterial:
+	return _material
 
 
 ## Ground height at a world point (bilinear on the 2 m grid).

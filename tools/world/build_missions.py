@@ -30,7 +30,7 @@ MARGIN = 120.0
 CALM = ('calle', 'street', 'road', 'avenue')   # where a mission may stop the player
 STEP = 4.0
 
-FESTIVAL = (-348.0, 249.0)          # the player's spawn at the festival
+FESTIVAL = (-497.0, -75.0)          # the lake road in front of the festival's entrance (build_festival.py)
 SAN_LUCERO_START = (-1627.0, 1674.0)
 SANTA_CLARA = (840.0, 504.0)        # Ciudad Alta, west colonias (inside the area)
 TAXI_STOPS = [(1150.0, 459.0), (965.0, -144.0), (1113.0, 785.0), (926.0, 129.0)]

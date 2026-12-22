@@ -19,6 +19,8 @@ Complementos:
 - Stone Wall (`stone_wall`, base de piedra bajo las casas): https://polyhaven.com/a/stone_wall
 - leafy_grass (terrain grass), concrete_pavement_02 (sidewalks), cobblestone_floor_08 (San Lucero streets), clay_plaster (house walls). https://polyhaven.com
 
+- Rock on the boulders: `rock_face_03` (CC0).
+
 ## Characters and animations
 - Universal Animation Library and Universal Animation Library 2 (standard editions), mannequin models and
   animations by Quaternius — CC0 1.0. https://quaternius.com (downloaded from OpenGameArt).
@@ -299,6 +301,31 @@ texturas reducidas, materiales renombrados, nombres del juego propios (tools/car
 - Colibrí Estepa — "Ukrainer '79 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/7129af29b710479ca62cd5376fbc4aa4
 - Colibrí Urbano — "Urban '10 - Low poly model" de DanielZhabotinsky — https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d
 <!-- cars:end -->
+
+## Sonido y música
+Preparados con `tools/audio/` (motores: `build_engines.py`; lo demás: `build_sounds.py`). Viento, rodado, grava y
+cambios de marcha están hechos ahí mismo por código.
+
+Con crédito obligatorio:
+- "Car Engine Loop 96kHz, 4s" de qubodup — CC BY 3.0 — https://opengameart.org/content/car-engine-loop-96khz-4s (recortado, afinado y mezclado)
+- "Car Tire Squeal Skid Loop" de audible-edge (Tom Haigh) — CC BY 3.0 — https://opengameart.org/content/car-tire-squeal-skid-loop (recortado)
+- "Thunder & Lightning Ambience" de Gregor Quendel — CC BY 4.0 — https://opengameart.org/content/thunder-lightning-ambience-field-recording (recortado)
+
+CC0 (OpenGameArt, https://opengameart.org/content/...):
+- Motores: `racing-car-engine-sound-loops` (domasx2), `car-sound-effects-pack-low-quality` (GGBotNet)
+- Lluvia: `amb-rain-loop-1`, `amb-rain-loop-2` (Kresiek The Furry); grillos: `crickets-ambient-noise-loopable` (Wolfgang_)
+- Pájaros, río y árboles: `park-ambiences` (Thimras); olas: `beach-ocean-waves` (jasinski); gente: `crowd-shoutingspeaking-ambience` (StarNinjas); aplausos: `applause-in-a-large-hall-or-church` (eXpl0it3r)
+- Choques y golpes: `crash-collision` (qubodup), `metal-impact-sounds` (BMacZero), `75-cc0-breaking-falling-hit-sfx`, `25-cc0-bang-firework-sfx`, `30-cc0-sfx-loops` (rubberduck), `glass-break` (Till Behrend)
+- Música: `funked-up` (Joth), `funky-house` (Of Far Different Nature), `hot-roadway` y `fever-stadium` (MintoDog), `a-flawless-getaway` y `gravity-turn` (vitalezzz)
+
+## Cielo
+- Nubes (`assets/textures/sky/clouds.png`): sacadas de los HDRI de Poly Haven (CC0) `kloofendal_48d_partly_cloudy_puresky` y `kloofendal_overcast_puresky`.
+
+## Modelos propios (hechos por código con Blender para este juego)
+- Festival (`assets/models/festival/`, `tools/festival/kit.py` y `build_models.py`): arco, escenario, rueda de la fortuna, taller, gradas,
+  puestos, camiones de comida, globos, banderas, vallas, barreras y las letras gigantes de los pueblos. Papel picado: `assets/textures/festival/`.
+- Orillas de los caminos (`tools/festival/build_roadside.py`): barreras metálicas, postes con reflejante, señales, letreros verdes, nichos,
+  rocas, gasolinera Colibrí, faro, antena de radio, aerogeneradores y papalotes de rancho.
 
 ## Fuentes
 - Barlow Condensed (Medium, SemiBold, Bold Italic, ExtraBold Italic) — The Barlow Project Authors (https://github.com/jpt/barlow),

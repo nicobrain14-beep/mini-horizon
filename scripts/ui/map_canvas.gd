@@ -36,6 +36,7 @@ const HD_TILES: int = 16                           # 16 x 16 tiles of 512 px = t
 @export var region_color: Color = Color(0.82, 0.84, 0.82)
 @export var city_color: Color = Color(1.0, 1.0, 1.0)
 @export var colonia_color: Color = Color(0.7, 0.72, 0.74)
+@export var unseen_color: Color = Color(0.17, 0.21, 0.2, 1.0)     ## roads you have not driven yet
 @export var name_outline: Color = Color(0.03, 0.04, 0.05, 0.85)
 
 var hidden_types: Dictionary = {}                 ## event type -> true while filtered out
@@ -55,6 +56,8 @@ var _bold: FontVariation
 var _tiles: Dictionary = {}                       # path -> Texture2D
 var _tile_order: Array[String] = []               # oldest first, for dropping tiles out of view
 var _pending: Dictionary = {}                     # path -> true while loading
+var _dark: ArrayMesh                               # the roads not driven yet, darker
+var _dark_seen: int = -1
 
 
 func _ready() -> void:
@@ -210,6 +213,7 @@ func _draw() -> void:
 		draw_texture_rect(_texture, Rect2(tl, world_to_screen(Vector2(half, half)) - tl), false)
 	if _zoom >= hd_zoom:
 		_draw_hd_tiles()
+	_draw_unseen_roads()
 	_draw_names()
 	_draw_route()
 	for e in MapData.events:
@@ -228,6 +232,39 @@ func _draw() -> void:
 	if MapData.has_waypoint:
 		_draw_pin(world_to_screen(MapData.waypoint))
 	_draw_player(world_to_screen(MapData.player_position))
+
+
+## Roads you have not driven are drawn dark, over the map's (RoadDiscovery).
+func _draw_unseen_roads() -> void:
+	RoadDiscovery.load_roads()
+	if _dark_seen != SaveManager.seen_roads.size():
+		_dark_seen = SaveManager.seen_roads.size()
+		var v := PackedVector2Array()
+		for id: int in RoadDiscovery.stretches:
+			if SaveManager.seen_roads.has(id):
+				continue
+			var s: Array = RoadDiscovery.stretches[id]
+			var line: PackedVector2Array = s[0]
+			var w: float = maxf(float(s[1]) + 2.0, 5.5)
+			var prev := line[0]
+			for k in range(1, line.size()):
+				var q := line[k]
+				if q.distance_to(prev) < 9.0 and k < line.size() - 1:
+					continue
+				var n := (q - prev).normalized().orthogonal() * w
+				var e := (q - prev).normalized() * 2.0
+				v.append_array(PackedVector2Array([prev - n - e, q - n + e, q + n + e, prev - n - e, q + n + e, prev + n - e]))
+				prev = q
+		_dark = null
+		if not v.is_empty():
+			_dark = ArrayMesh.new()
+			var a := []
+			a.resize(Mesh.ARRAY_MAX)
+			a[Mesh.ARRAY_VERTEX] = v
+			_dark.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	if _dark:
+		var o := world_to_screen(Vector2.ZERO)
+		draw_mesh(_dark, null, Transform2D(Vector2(_zoom, 0), Vector2(0, _zoom), o), unseen_color)
 
 
 func _draw_names() -> void:
