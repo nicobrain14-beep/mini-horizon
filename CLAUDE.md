@@ -297,7 +297,7 @@ Usarlas cuando apliquen (licencias en `.claude/third_party_licenses/`):
 - **Historia, capítulo 2** (`build_missions.py`, `build_story.py`, `mission_chase.gd`, `mission_flyer.gd`): carreras contra una avioneta y contra un ladrón, amanecer, cometa, la Gran Noche.
 - **Zonas de derrape y de velocidad**: se manejan en los dos sentidos (de bajada se derrapa mucho mejor); la subida al volcán solo de subida. El texto "sentido contrario" no se usa en ningún lado (pedido del usuario).
 - **Revisión de calles**: `tools/_holes.gd` (local) recorre todas las calles cada 3 m: 102,980 puntos sin un solo hoyo; en los carriles solo hay carros estacionados y obras.
-- **Orden después de `build_godot_world.py`**: `restyle_houses.py`, `build_races.py`, `build_missions.py`, `build_festival.py`, `build_roadside.py`, `build_landmarks.py`, `build_far_land.py`, `build_grass_mask.py`, `plant_roadsides.py`, `build_garlands.py`.
+- **Orden después de `build_godot_world.py`**: `restyle_houses.py`, `build_races.py`, `build_missions.py`, `build_festival.py`, `paint_gardens.py` (pasto en la plaza y frente a las iglesias), `build_roadside.py`, `build_landmarks.py`, `build_far_land.py`, `build_grass_mask.py`, `plant_roadsides.py`, `build_garlands.py`.
 
 ## Misiones y carreras (100 ideas)
 

@@ -83,9 +83,9 @@ def clear_roads(A, slack=.5, reach=7.0):
 KIOSK = (-1656.8, 1368.1)
 # benches facing it (the jacarandas are planted by plant_roadsides.py): kind, x, y, z, yaw (heights measured in the game: tools/_plaza_spots.gd)
 PLAZA_THINGS = [
-    ('bench', -1662.11, 68.43, 1387.9, 2.927),
+    ('bench', -1656.8, 68.82, 1388.6, -3.093),
     ('bench', -1671.3, 68.2, 1382.6, 2.392),
-    ('bench', -1667.05, 68.26, 1385.85, 2.661),
+    ('bench', -1664.65, 68.34, 1387.04, 2.795),
     ('bench', -1638.61, 70.21, 1357.6, -1.07),
 ]
 KIOSK_AT = (-1657.8, 70.1, 1368.1)                            # on the sloping square its base clears the high side
@@ -104,7 +104,7 @@ def open_plaza(A, houses=20.0, clutter=19.0):
     for b in A['buildings']:
         if 'quiosco' in M[int(b[0])]['path']: b[1:4] = KIOSK_AT
     A['buildings'] = [b for b in A['buildings'] if M[int(b[0])].get('style') == 'plaza' or math.hypot(b[1] - KIOSK[0], b[3] - KIOSK[1]) > 60 or gap(b) > houses]
-    ours = {(round(t[1], 1), round(t[3], 1)) for t in PLAZA_THINGS} | {(-1661.3, 1385.0), (-1669.2, 1380.5), (-1665.5, 1383.3), (-1665.6, 1383.3), (-1662.2, 1388.4), (-1667.3, 1386.3), (-1675.0, 1378.6), (-1636.5, 1362.7)}
+    ours = {(round(t[1], 1), round(t[3], 1)) for t in PLAZA_THINGS} | {(-1662.1, 1387.9), (-1667.0, 1385.8), (-1667.1, 1385.8), (-1667.0, 1385.9), (-1661.3, 1385.0), (-1669.2, 1380.5), (-1665.5, 1383.3), (-1665.6, 1383.3), (-1662.2, 1388.4), (-1667.3, 1386.3), (-1675.0, 1378.6), (-1636.5, 1362.7)}
     A['props'] = [q for q in A['props'] if math.hypot(q[1] - KIOSK[0], q[3] - KIOSK[1]) > (clutter if M[int(q[0])]['kit'] not in ('prop_lamp', 'prop_traffic_light') else 15.0) + 4 * (M[int(q[0])]['kit'] == 'prop_car')
                   and (round(q[1], 1), round(q[3], 1)) not in ours]
     find = lambda kit, i=0: [j for j, m in enumerate(M) if m['kit'] == kit][i]
