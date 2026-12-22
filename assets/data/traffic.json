@@ -1,0 +1,63 @@
+[
+ {
+  "id": "taxi",
+  "role": "taxi",
+  "scene": "res://assets/models/cars/hayate_gota_86/hayate_gota_86.gltf",
+  "body": "sedan",
+  "mass": 1150,
+  "hp": 95,
+  "top_kmh": 165,
+  "wheel_radius": 0.3,
+  "drive": "FWD",
+  "rarity": "common",
+  "length": 4.31,
+  "width": 1.76,
+  "height": 1.32,
+  "color": "#d3186a",
+  "color2": "#f4f2ec",
+  "skin": "dos_tonos"
+ },
+ {
+  "id": "microbus",
+  "role": "bus",
+  "scene": "res://assets/models/cars/microbus/microbus.glb",
+  "body": "truck",
+  "mass": 3900,
+  "hp": 190,
+  "top_kmh": 110,
+  "wheel_radius": 0.42,
+  "drive": "RWD",
+  "rarity": "common",
+  "length": 7.3,
+  "width": 2.24,
+  "height": 2.78,
+  "colors": [
+   "#0f6b45",
+   "#b8241c",
+   "#1c4f94",
+   "#d3186a"
+  ]
+ },
+ {
+  "id": "camion_redilas",
+  "role": "truck",
+  "scene": "res://assets/models/cars/camion_redilas/camion_redilas.glb",
+  "body": "truck",
+  "mass": 3600,
+  "hp": 200,
+  "top_kmh": 115,
+  "wheel_radius": 0.44,
+  "drive": "RWD",
+  "rarity": "common",
+  "length": 6.8,
+  "width": 2.24,
+  "height": 2.6,
+  "colors": [
+   "#1d4f9c",
+   "#e0a21c",
+   "#b3261c",
+   "#2b6b3f",
+   "#e8e4d8"
+  ]
+ }
+]

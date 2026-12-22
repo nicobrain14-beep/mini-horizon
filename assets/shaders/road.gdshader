@@ -24,6 +24,7 @@ uniform float zebra_length = 3.6;
 uniform float bike_lane_width = 1.6;
 uniform float asphalt_scale = 0.22;        // texture repeats per metre
 uniform float cobble_scale = 0.62;
+uniform vec3 old_town = vec3(-1700.0, 1400.0, 380.0);   // x, z, radius: every street of the old San Lucero is cobbled
 uniform vec3 white_paint : source_color = vec3(0.88, 0.88, 0.85);
 uniform vec3 yellow_paint : source_color = vec3(0.92, 0.7, 0.16);
 uniform float asphalt_tint = 0.9;
@@ -80,6 +81,9 @@ vec2 drops(vec2 p, float t) {
 
 void fragment() {
 	int style = int(round(data.r * 8.0));
+	if (style <= 1 && distance(world_pos.xz, old_town.xy) < old_town.z) {
+		style = 5;
+	}
 	float fade = data.g;
 	float hw = data.b * 10.0;
 	float x = road_uv.x * hw;                 // metres from the centre line

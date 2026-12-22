@@ -8,7 +8,7 @@ extends Node3D
 @export var car_path: NodePath
 @export_group("Alive")
 @export var wheel_turn_seconds: float = 95.0
-@export var crowd_size: int = 18
+@export var crowd_size: int = 26
 @export var crowd_distance: float = 170.0          ## people dance in front of the stage when you are this close
 @export var music_reach: float = 230.0
 @export var songs: PackedStringArray = PackedStringArray(["funky_house", "fever_stadium", "gravity_turn"])
@@ -35,6 +35,7 @@ var _crowd: Array[Npc] = []
 var _crowd_t := PackedFloat32Array()
 var _crowd_wait: float = 0.0
 var _stage_t: Transform3D
+var _seats: Array = []                             # [transform, kind]: what people can sit at, buy from or look at (add_places)
 
 
 func build(world: Node, site: Dictionary) -> void:
@@ -70,10 +71,10 @@ func _at(x: float, z: float, deg: float = 0.0, up: float = 0.0) -> Transform3D:
 func _ground() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://assets/shaders/festival_ground.gdshader")
-	var dir := "res://assets/textures/polyhaven/asphalt_02/asphalt_02_"
-	m.set_shader_parameter("albedo_tex", load(dir + "diff_2k.jpg"))
-	m.set_shader_parameter("orm_tex", load(dir + "arm_2k.jpg"))
-	m.set_shader_parameter("normal_tex", load(dir + "nor_gl_2k.jpg"))
+	var dir := "res://assets/textures/road_clean/asphalt_"
+	m.set_shader_parameter("albedo_tex", load(dir + "diff.jpg"))
+	m.set_shader_parameter("orm_tex", load(dir + "arm.jpg"))
+	m.set_shader_parameter("normal_tex", load(dir + "nor_gl.jpg"))
 	m.set_shader_parameter("grime", KitMaterials.grime())
 	m.set_shader_parameter("centre", centre)
 	m.set_shader_parameter("radius", 23.0)
@@ -214,17 +215,17 @@ func _turn_wheel() -> void:
 
 # ---------------------------------------------------------------- food, market, workshop
 func _food() -> void:
-	KitMaterials.place(self, "tent_tacos", _at(-30.0, -11.5, 0.0), 420.0)
-	KitMaterials.place(self, "tent_aguas", _at(-23.5, -17.0, 20.0), 420.0)
-	KitMaterials.place(self, "tent_artesanias", _at(-30.0, 11.5, 180.0), 420.0)
-	KitMaterials.place(self, "tent_elotes", _at(-23.5, 17.0, 160.0), 420.0)
+	_stall("tent_tacos", _at(-30.0, -11.5, 0.0))
+	_stall("tent_aguas", _at(-23.5, -17.0, 20.0))
+	_stall("tent_artesanias", _at(-30.0, 11.5, 180.0))
+	_stall("tent_elotes", _at(-23.5, 17.0, 160.0))
 	# a second row of stalls behind, towards the lake road
 	for e: Array in [["tent_elotes", -38.0, -21.0, 0.0], ["tent_artesanias", -31.0, -23.5, 10.0], ["tent_aguas", -38.0, 21.0, 180.0], ["tent_tacos", -31.0, 23.5, 170.0],
 			["tent_artesanias", 36.0, -31.0, -50.0], ["tent_aguas", 40.0, 26.0, -120.0], ["tent_tacos", 43.5, 32.5, -110.0]]:
-		KitMaterials.place(self, String(e[0]), _at(e[1], e[2], e[3]), 420.0)
-	KitMaterials.place(self, "truck_birria", _at(-9.0, -31.0, -90.0), 420.0)
-	KitMaterials.place(self, "truck_mariscos", _at(31.0, -22.0, -140.0), 420.0)
-	KitMaterials.place(self, "bleachers", _at(27.0, 33.0, 205.0), 500.0)
+		_stall(String(e[0]), _at(e[1], e[2], e[3]))
+	_stall("truck_birria", _at(-9.0, -31.0, -90.0))
+	_stall("truck_mariscos", _at(31.0, -22.0, -140.0))
+	_stall("bleachers", _at(27.0, 33.0, 205.0), 500.0)
 	# tables with parasols between the trucks and the plaza (the town's own furniture)
 	var table := "res://assets/models/props/picnic/wooden_picnic_table.gltf"
 	if ResourceLoader.exists(table):
@@ -232,8 +233,50 @@ func _food() -> void:
 			var t: Node3D = (load(table) as PackedScene).instantiate()
 			add_child(t)
 			t.transform = _at(p.x, p.y, p.x * 17.0)
+			_seats.append([t.transform, "picnic"])
 			for mi: MeshInstance3D in t.find_children("*", "MeshInstance3D", true, false):
 				mi.visibility_range_end = 160.0
+
+
+func _stall(kind: String, t: Transform3D, view: float = 420.0) -> void:
+	KitMaterials.place(self, kind, t, view)
+	_seats.append([t, kind.get_slice("_", 0)])
+
+
+## Where people stay at the festival, for NpcManager: selling and buying at the stalls and trucks, eating at the
+## tables, watching from the stand, in the queue of the wheel and around the cars on show.
+func add_places(places: NpcPlaces) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 41
+	var put := func(t: Transform3D, x: float, z: float, turn: float, what: Array, up: float = -1.0) -> void:
+		var p := t * Vector3(x, 0.0, z)
+		p.y = _y(p.x, p.z) if up < 0.0 else t.origin.y + up
+		places.add(p, t.basis.get_euler().y + turn, what)
+	for e: Array in _seats:
+		var t: Transform3D = e[0]
+		match String(e[1]):
+			"tent":
+				put.call(t, rng.randf_range(-0.9, 0.9), 0.2, 0.0, NpcPlaces.SELLING)
+				for k in rng.randi_range(1, 3):
+					put.call(t, -1.1 + 1.1 * k + rng.randf_range(-0.2, 0.2), 2.3 + rng.randf_range(0.0, 0.5), PI + rng.randf_range(-0.4, 0.4), NpcPlaces.BUYING)
+			"truck":
+				for k in 4:                                     # a queue at the window
+					put.call(t, 2.3 + 0.15 * (k % 2), -1.0 + 0.85 * k, -PI * 0.5 + rng.randf_range(-0.3, 0.3), NpcPlaces.BUYING if k < 2 else NpcPlaces.WAITING)
+			"picnic":
+				for q: Array in [[-0.4, -0.75, PI * 0.5], [-0.4, 0.45, PI * 0.5], [0.4, -0.4, -PI * 0.5], [0.4, 0.8, -PI * 0.5]]:
+					put.call(t, q[0], q[1], q[2], NpcPlaces.SEATED)
+			"bleachers":
+				for row in 5:
+					for k in 5:
+						if rng.randf() < 0.55:
+							put.call(t, -4.6 + 2.2 * k + rng.randf_range(-0.6, 0.6), 0.33 - 0.8 * row, 0.0, NpcPlaces.SEATED, 0.03 + 0.42 * row)
+			"podium":
+				for k in 4:
+					var a := TAU * (k + rng.randf_range(0.1, 0.7)) / 4.0
+					put.call(t, sin(a) * 4.6, cos(a) * 4.6, a + PI, NpcPlaces.WAITING)
+	var wheel := _at(8.0, -49.0, -38.0)
+	for k in 6:                                             # the queue of the ferris wheel
+		put.call(wheel, 1.6 + 0.8 * k, 5.4 + 0.15 * (k % 2), -PI * 0.5 + rng.randf_range(-0.3, 0.3), NpcPlaces.WAITING)
 
 
 func _workshop() -> void:
@@ -250,6 +293,7 @@ func _workshop() -> void:
 		holder.transform = pt * Transform3D(Basis(), Vector3(0, 0.31, 0))
 		_show_car("p%d" % _podiums.size(), Transform3D(), holder)
 		_podiums.append(holder)
+		_seats.append([pt, "podium"])
 
 
 ## A car on show: just its model, always one the player does not have to know yet (picked by a fixed seed).

@@ -22,7 +22,7 @@ const ROAD: String = "res://assets/textures/road_mockup/"
 ## Tint for each terrain texture (real ground photos are dull; a tint keeps the detail and adds life).
 @export var terrain_tints: PackedColorArray = PackedColorArray([Color(0.86, 1.0, 0.62), Color(0.8, 1.0, 0.62), Color(1.08, 0.98, 0.88), Color(1.05, 1.0, 0.86),
 		Color(1, 1, 1), Color(1.05, 1.0, 0.92), Color(1, 1, 1), Color(1, 1, 1), Color(1, 1, 1), Color(1, 0.98, 0.92),
-		Color(0.8, 0.79, 0.78), Color(0.95, 0.9, 0.88)])
+		Color(0.8, 0.79, 0.78), Color(0.88, 0.87, 0.88)])
 ## Large-scale colour variation over the ground, so wide slopes are never one flat colour.
 @export var macro_variation_1: Color = Color(0.9, 1.0, 0.85)
 @export var macro_variation_2: Color = Color(1.0, 0.92, 0.82)
@@ -350,6 +350,7 @@ func _build_festival() -> void:
 		fest.car_path = NodePath("../Car")
 		add_child(fest)
 		fest.build(self, info["festival_site"])
+		fest.add_places((get_node("People") as NpcManager).places)
 	var air := Balloons.new()
 	air.name = "Balloons"
 	add_child(air)
@@ -412,6 +413,8 @@ func _spawn_player() -> void:
 	people.car_path = NodePath("../Car")
 	add_child(people)
 	people.setup(info.get("walkways", []), info.get("walkway_ends", []))
+	people.setup_places(info.get("models", []), info.get("props", []))
+	people.places.add_meeting(info.get("meeting", []))
 	var traffic := Traffic.new()                         # everyday cars on the paved roads
 	traffic.name = "Traffic"
 	traffic.car_path = NodePath("../Car")
@@ -436,6 +439,7 @@ func _spawn_player() -> void:
 	breakables.skills_path = NodePath("../Skills")
 	add_child(breakables)
 	breakables.setup(_town)
+	breakables.broke.connect(people.on_broke)
 	breakables.lamp_broken.connect((get_node("StreetLamps") as StreetLamps).set_broken)
 	var skill_hud := SkillHud.new()
 	skill_hud.name = "SkillHud"

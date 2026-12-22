@@ -398,7 +398,7 @@ def main():
     top = snap(*VOLCANO_ROAD_END, kinds=('road', 'dirt', 'calle', 'street', 'avenue'))
     secrets = dict(
         ocelote_obsidiana=dict(kind='still', pos=top['pos'], radius=30.0, seconds=10.0),
-        fantasma_kiosco=dict(kind='laps', pos=[KIOSK[0], 69.0, KIOSK[1]], radius=130.0, laps=3, drift_per_lap=350),
+        fantasma_kiosco=dict(kind='laps', pos=[KIOSK[0], 69.0, KIOSK[1]], radius=130.0, laps=3, drift_per_lap=220),
         relampago_reversa=dict(kind='reverse', metres=1000.0),
     )
     out = dict(area=list(AREA), missions=missions, secrets=secrets)

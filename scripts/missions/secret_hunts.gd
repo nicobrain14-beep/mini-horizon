@@ -21,6 +21,7 @@ signal note(kicker: String, text: String, color: Color)
 @export var drift_points_per_second: float = 120.0
 @export var stop_kmh: float = 4.0               ## slower than this for stop_seconds counts as stopped
 @export var stop_seconds: float = 1.5
+@export var traffic_radius: float = 14.0        ## while you go round the kiosk no traffic passes this close to it
 @export var reverse_min_speed: float = 1.0      ## m/s backwards that counts as reversing
 @export var reverse_notes: PackedFloat32Array = PackedFloat32Array([250.0, 500.0, 750.0])
 
@@ -71,7 +72,8 @@ func progress(id: String) -> Dictionary:
 
 
 func _reset(id: String) -> void:
-	_state[id] = {"t": 0.0, "angle": 0.0, "prev": INF, "laps": 0, "drift": 0.0, "slow": 0.0, "metres": 0.0, "noted": 0}
+	_state[id] = {"t": 0.0, "angle": 0.0, "prev": INF, "laps": 0, "drift": 0.0, "slow": 0.0, "metres": 0.0, "noted": 0, "clear": false}
+	get_tree().call_group(&"traffic", &"keep_out", StringName(id), Vector3.ZERO, 0.0)
 
 
 func _on_crashed(impact: float) -> void:
@@ -113,6 +115,9 @@ func _laps(id: String, s: Dictionary, p: Vector3, kmh: float, slip: float, delta
 	if float(st["prev"]) != INF:
 		st["angle"] = float(st["angle"]) + wrapf(ang - float(st["prev"]), -PI, PI)
 	st["prev"] = ang
+	if not st["clear"] and absf(float(st["angle"])) > 1.2:      # going round it: the traffic takes other streets meanwhile
+		st["clear"] = true
+		get_tree().call_group(&"traffic", &"keep_out", StringName(id), Vector3(float(at[0]), p.y, float(at[2])), traffic_radius)
 	if slip >= drift_angle and kmh >= drift_min_kmh:
 		st["drift"] = float(st["drift"]) + SkillChain.drift_points(slip, kmh, delta, drift_points_per_second)
 	var laps := int(st["laps"])

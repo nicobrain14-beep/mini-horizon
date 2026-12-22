@@ -207,5 +207,6 @@ void fragment() {
 	ALBEDO = albedo * mix(1.0, 0.68, wetness);                 // rain: darker, a little shinier
 	ROUGHNESS = clamp(rough - 0.22 * wetness, 0.3, 1.0);
 	METALLIC = 0.0;
+	SPECULAR = mix(0.14, 0.5, wetness);                        // dry earth and grass do not mirror a low sun
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 }

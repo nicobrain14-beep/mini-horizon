@@ -5,10 +5,12 @@ extends Node3D
 ## WALK along a sidewalk (own pace and walk style; some carry things, some are in a hurry), CROSS the street
 ## at a corner, STAND for a while doing something (phone call, arms folded, eating, watering plants, fixing
 ## something, nodding...), TALK with someone, DODGE a car (jog or roll out of the way, then shake the head at
-## the driver), CHEER when a car drifts by. If a car does hit them, they fly as a rag doll (real physics, no
+## the driver), CHEER when a car drifts by. In their PLACE they stay put: sitting on a bench or at a café table,
+## selling at a cart, waiting for the bus (NpcPlaces). Some walk with a friend beside them (`leader`).
+## If a car does hit them, they fly as a rag doll (real physics, no
 ## blood), lie there a few seconds, get up and walk on, annoyed.
 
-enum State { WALK, CROSS, STAND, TALK, DODGE, CHEER, RAGDOLL, GET_UP }
+enum State { WALK, CROSS, STAND, TALK, DODGE, CHEER, RAGDOLL, GET_UP, PLACE }
 
 signal knocked_down(npc: Npc)
 
@@ -53,6 +55,14 @@ var snap_ground: bool = false                # true: the feet follow `ground_y` 
 var ground_y: float = 0.0
 var ray_t: float = 0.0                       # seconds to the next ground ray (NpcManager)
 var anim_acc: float = 0.0                    # animation time not played yet (NpcManager advances far people less often)
+var leader: Npc = null                       # the friend this person walks beside (null: on their own)
+var beside: float = 0.7                      # metres to the friend's right
+var lane_home: float = 0.0                   # where they walk on the sidewalk when nobody comes the other way
+var place: int = -1                          # the bench, cart... they are at (NpcPlaces); -1: none
+var place_clips: Array = []                  # what they do there, by turns
+var place_left: float = 0.0                  # seconds until they get up and walk on
+var covered: bool = false                                          ## behind a wall now, seen from the camera
+var far_shadow: bool = true
 var fade: float = 1.0                        # 0..1 while appearing (a dithered fade-in: alpha hash while it lasts)
 var _mats: Array[BaseMaterial3D] = []        # this person's own copies of the body's materials
 var _mat_alpha := PackedFloat32Array()       # their own alpha and transparency, back once the fade is over
@@ -61,6 +71,7 @@ var _current: String = ""
 var _ragdoll: PhysicalBoneSimulator3D
 var _hitbox: Area3D
 var _skeleton: Skeleton3D
+var _meshes: Array[MeshInstance3D] = []
 
 ## The animation catalog (npc_catalog.json), shared: category -> clips.
 static var catalog: Dictionary = {}
@@ -82,7 +93,8 @@ func setup(person: int, lib: AnimationLibrary, seed_value: int) -> void:
 	walk_anim = "Walk" if style < 0.6 else ("Walk_Formal" if style < 0.85 else "Walk_Carry")
 	speed = WALKS[walk_anim] * rng.randf_range(0.9, 1.1)
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		mi.visibility_range_end = 150.0
+		_meshes.append(mi)
+		mi.visibility_range_end = 160.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		for s in mi.mesh.get_surface_count():
 			var m := mi.get_surface_override_material(s) as BaseMaterial3D
@@ -119,6 +131,7 @@ func knock_down(velocity: Vector3) -> void:
 	state = State.RAGDOLL
 	timer = rng.randf_range(4.0, 6.0)
 	partner = null
+	leader = null
 	style_clip = ""
 	_hitbox.set_deferred("monitoring", false)
 	_ragdoll = NpcRagdoll.start(_skeleton, velocity, rng)
@@ -167,6 +180,91 @@ func set_fade(f: float) -> void:
 		m.albedo_color.a = _mat_alpha[i] * f
 
 
+## Behind a house (NpcManager looks): not drawn at all.
+func set_covered(on: bool) -> void:
+	if on == covered:
+		return
+	covered = on
+	for m in _meshes:
+		m.visible = not on
+
+
+## People far away cast no shadow (a few pixels, but every shadow is drawn again).
+func set_shadow(on: bool) -> void:
+	if on == far_shadow:
+		return
+	far_shadow = on
+	for mi in _meshes:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Takes a place (a seat, behind a cart...) at `at`, turned to `yaw`, for `seconds`; walks on afterwards along `points`
+## (the sidewalk nearest to it; empty: they never leave).
+func take_place(index: int, at: Vector3, yaw: float, clips: Array, seconds: float, points: PackedVector3Array, id: int, i: int) -> void:
+	state = State.PLACE
+	place = index
+	place_clips = clips
+	place_left = seconds
+	leader = null
+	hurrying = false
+	style_clip = ""
+	path = points
+	path_id = id
+	dir = 1 if rng.randf() < 0.5 else -1
+	next_i = i
+	global_position = at
+	ground_y = at.y
+	rotation.y = yaw
+	timer = rng.randf_range(4.0, 14.0)
+	play(clips[rng.randi() % clips.size()], 0.0)
+	anim.seek(rng.randf() * anim.current_animation_length, true)
+
+
+func is_sitting() -> bool:
+	return state == State.PLACE and _current.begins_with("Sitting")
+
+
+## Walks beside `friend`, going where they go; talks with them when they stop.
+func walk_with(friend: Npc) -> void:
+	leader = friend
+	beside = rng.randf_range(0.62, 0.8)
+	friend.lane_home = -0.3
+	walk_on(friend.path, friend.path_id, clampi(friend.next_i - friend.dir, 0, friend.path.size() - 1), friend.dir)
+	rotation.y = friend.rotation.y
+
+
+## One step beside the friend. False when they lost each other: from there on they walk alone.
+func _follow(delta: float) -> bool:
+	if leader == null or leader.state in [State.RAGDOLL, State.GET_UP, State.PLACE, State.DODGE] or leader.leader != null:
+		return false
+	path = leader.path
+	path_id = leader.path_id
+	next_i = leader.next_i
+	dir = leader.dir
+	var goal := leader.global_position + Basis(Vector3.UP, leader.rotation.y) * Vector3(-beside, 0.0, 0.0)    # they face +Z: right is -X
+	var to := goal - global_position
+	to.y = 0.0
+	if to.length() > 9.0:
+		return false
+	var walking := leader.state in [State.WALK, State.CROSS] and (leader.style_clip == "" or not RUNS.has(leader.style_clip))
+	if walking or to.length() > 0.5:
+		var pace := leader.hurry_speed if leader.hurrying else (leader.style_speed if leader.style_clip != "" else leader.speed)
+		var v := minf(to.length() * 3.0, pace * 1.5)
+		if walking:
+			v = maxf(v, pace * 0.6)
+		global_position += to.normalized() * minf(v * delta, to.length())
+		if leader.hurrying:
+			play("Jog_Fwd", 0.15, leader.hurry_speed / RUNS["Jog_Fwd"])
+		else:
+			play(walk_anim, 0.25, pace / WALKS[walk_anim])
+		rotation.y = lerp_angle(rotation.y, leader.rotation.y, 1.0 - exp(-TURN_RATE * delta))
+	else:
+		_turn_to(leader.global_position, delta)
+		if not anim.is_playing() or _current == walk_anim or _current == "Jog_Fwd":
+			play("Idle_Talking" if rng.randf() < 0.4 else "Idle")
+	return true
+
+
 ## Starts walking along `points` from index `i` in direction `d` (+1 or -1).
 func walk_on(points: PackedVector3Array, id: int, i: int, d: int) -> void:
 	path = points
@@ -178,6 +276,8 @@ func walk_on(points: PackedVector3Array, id: int, i: int, d: int) -> void:
 	state = State.WALK
 	hurrying = false
 	style_clip = ""
+	place = -1
+	lane = lane_home
 	play(walk_anim, 0.2, speed / WALKS[walk_anim])
 	anim.seek(rng.randf() * anim.current_animation_length, true)
 
@@ -233,6 +333,7 @@ func do_clip(clip: String, seconds: float) -> void:
 ## close and there is room for it. `away` (sideways) already stops short of walls (NpcManager).
 func dodge(away: Vector3, close: bool, run_speed: float) -> void:
 	state = State.DODGE
+	leader = null
 	style_clip = ""
 	hurrying = false
 	target = global_position + away
@@ -251,7 +352,7 @@ func dodge(away: Vector3, close: bool, run_speed: float) -> void:
 
 
 func cheer(car_pos: Vector3) -> void:
-	if state in [State.DODGE, State.RAGDOLL, State.GET_UP]:
+	if state in [State.DODGE, State.RAGDOLL, State.GET_UP, State.PLACE]:
 		return
 	state = State.CHEER
 	face_to = car_pos
@@ -263,7 +364,28 @@ func cheer(car_pos: Vector3) -> void:
 ## a crossing or turns the person around).
 func tick(delta: float) -> bool:
 	match state:
+		State.PLACE:
+			place_left -= delta
+			timer -= delta
+			if place_left <= 0.0 and not path.is_empty():
+				var sat := is_sitting()
+				state = State.STAND                                       # gets up and walks on
+				timer = 1.0 if sat else 0.2
+				play("Sitting_Exit" if sat else "Idle", 0.15)
+			elif timer <= 0.0 or not anim.is_playing():
+				timer = rng.randf_range(4.0, 14.0)
+				play(place_clips[rng.randi() % place_clips.size()], 0.45)
+			return false                                                 # they stay where the seat is
 		State.WALK:
+			if path.is_empty():
+				stand("Idle", 8.0)
+				return false
+			if leader != null:
+				if not _follow(delta):
+					leader = null
+				if snap_ground:
+					global_position.y = lerpf(global_position.y, ground_y, 1.0 - exp(-14.0 * delta))
+				return false
 			if style_clip != "":
 				style_left -= delta
 				if _current != style_clip:
@@ -369,7 +491,7 @@ func wait_at_curb(car_pos: Vector3, seconds: float) -> void:
 
 ## Stops to look at something (a person hit by a car, a car that stopped beside them).
 func look_at_point(p: Vector3, seconds: float, clip: String = "Idle") -> void:
-	if state in [State.RAGDOLL, State.GET_UP, State.DODGE, State.CROSS]:
+	if state in [State.RAGDOLL, State.GET_UP, State.DODGE, State.CROSS, State.PLACE]:
 		return
 	state = State.CHEER                          # stands turned towards it (CHEER turns to face_to)
 	face_to = p

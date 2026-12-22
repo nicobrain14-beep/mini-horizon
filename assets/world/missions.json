@@ -1614,7 +1614,7 @@
    ],
    "radius": 130.0,
    "laps": 3,
-   "drift_per_lap": 350
+   "drift_per_lap": 220
   },
   "relampago_reversa": {
    "kind": "reverse",

@@ -100,8 +100,11 @@ for r in json.load(open(os.path.join(W, 'roads.json')))['roads']:
                 o = r['hw'] + (6.4 if kind == 'huizache' else 3.4) + rng.uniform(0, 5.5); u = rng.uniform(-6, 6)
                 plant(kind, p[0] - v[2] / m * o * sd + v[0] / m * u, p[2] + v[0] / m * o * sd + v[2] / m * u, rng.uniform(.75, 1.25), p[1])
         s += verge * rng.uniform(1.2, 4.0)
+# the square of San Lucero: jacarandas around the kiosk, on the paving (heights measured in the game)
+for x, y, z, s in [(-1662.24, 68.41, 1388.38, .82), (-1667.3, 68.23, 1386.29, .7), (-1674.99, 68.17, 1378.6, .9), (-1636.52, 70.56, 1362.66, .8)]:
+    out.append((KIND['jacaranda'], x, y - .05, z, rng.uniform(0, 6.283), s))
 new = np.array(out, '<f4')
 np.vstack([veg, new]).astype('<f4').tofile(os.path.join(G, 'veg_a.bin'))
 A['vegetation']['wild'] = int(base); A['vegetation']['count'] = int(base + len(new))
-json.dump(A, open(AREA_FILE, 'w'), separators=(',', ':'))
+json.dump(A, open(AREA_FILE, 'w'), indent=1)
 print('roadside plants', len(new), {lib[k]['name']: int((new[:, 0] == k).sum()) for k in np.unique(new[:, 0]).astype(int)}, 'of', base)

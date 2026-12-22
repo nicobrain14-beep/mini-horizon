@@ -65,11 +65,11 @@ static func triplanar(id: String, scale: float, tint: Color) -> ShaderMaterial:
 	return m
 
 
-## A model's mesh with the game's materials on it.
+## A model's mesh with the game's materials on it (its name in assets/models/festival, or a whole path).
 static func mesh(name: String) -> ArrayMesh:
 	if _meshes.has(name):
 		return _meshes[name]
-	var root: Node = (load(DIR + name + ".glb") as PackedScene).instantiate()
+	var root: Node = (load(name if name.begins_with("res://") else DIR + name + ".glb") as PackedScene).instantiate()
 	var mi: MeshInstance3D = root if root is MeshInstance3D else root.find_children("*", "MeshInstance3D", true, false)[0]
 	var out: ArrayMesh = mi.mesh
 	for s in out.get_surface_count():

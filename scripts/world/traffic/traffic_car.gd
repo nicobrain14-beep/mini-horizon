@@ -10,6 +10,18 @@ extends RefCounted
 var car: CarController
 var net: TrafficNetwork
 var id: int = 0
+var role: String = "car"               ## car, taxi, bus or truck
+var half := Vector2(0.95, 2.3)         ## half width, half length
+var avoid_kinds := PackedStringArray() ## roads a big one does not turn into while there is another way
+var dist: float = 0.0                  ## metres to the player (a few times a second)
+var stride: int = 1                    ## far away it moves every 2nd or 4th physics step
+var every: int = 1                     ## and thinks on every 4th brain step
+var debt: float = 0.0                  ## seconds it has to catch up on
+var shadow: bool = true
+var covered: bool = false              ## behind a house now, seen from the camera
+var model: Node3D
+var meshes: Array[GeometryInstance3D] = []
+var colors := PackedColorArray()       ## what it may be painted
 var active: bool = false
 var physics: bool = false
 var pace: float = 1.0                  ## this driver's share of the speed limit
@@ -163,6 +175,24 @@ func speed_ahead(decel: float, top: float) -> float:
 	return best
 
 
+## Shadows only near the player (each car is a dozen draws for every shadow cascade).
+func set_shadow(on: bool) -> void:
+	if on == shadow:
+		return
+	shadow = on
+	for m in meshes:
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Behind houses (Traffic looks): not drawn at all.
+func set_covered(on: bool) -> void:
+	if on == covered:
+		return
+	covered = on
+	if model != null:
+		model.visible = not on
+
+
 ## Rail: slide along the line toward `target`.
 func move_rail(delta: float, accel: float, decel: float) -> void:
 	if target > v:
@@ -286,6 +316,13 @@ func _choose(options: PackedInt32Array, rng: RandomNumberGenerator) -> int:
 				open.append(m)
 		if not open.is_empty():
 			options = open
+	if options.size() > 1 and not avoid_kinds.is_empty():
+		var wide := PackedInt32Array()
+		for m in options:
+			if not avoid_kinds.has(net.kind(m)):
+				wide.append(m)
+		if not wide.is_empty():
+			options = wide
 	if options.size() == 1:
 		return options[0]
 	var weights := PackedFloat32Array()

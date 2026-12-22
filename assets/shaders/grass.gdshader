@@ -115,6 +115,7 @@ void fragment() {
 	}
 	ALBEDO = v_col * mix(1.0, 0.75, wetness);
 	ROUGHNESS = 0.9;
+	SPECULAR = mix(0.16, 0.5, wetness);
 	AO = mix(0.55, 1.0, v_h);
 	BACKLIGHT = v_col * 0.45 * v_h;
 }

@@ -81,15 +81,11 @@ def clear_roads(A, slack=.5, reach=7.0):
 
 
 KIOSK = (-1656.8, 1368.1)
-# benches (facing the kiosk) and jacarandas around it: kind, x, y, z, yaw (heights measured in the game: tools/_plaza_spots.gd)
+# benches facing it (the jacarandas are planted by plant_roadsides.py): kind, x, y, z, yaw (heights measured in the game: tools/_plaza_spots.gd)
 PLAZA_THINGS = [
-    ('bench', -1661.33, 68.58, 1385.0, 2.936),
-    ('bench', -1669.17, 68.37, 1380.47, 2.398),
-    ('bench', -1665.55, 68.43, 1383.26, 2.669),
-    ('tree', -1662.24, 68.41, 1388.38, 2.926),
-    ('tree', -1667.3, 68.23, 1386.29, 2.66),
-    ('tree', -1674.99, 68.17, 1378.6, 2.119),
-    ('tree', -1636.52, 70.56, 1362.66, -1.321),
+    ('bench', -1662.11, 68.43, 1387.9, 2.927),
+    ('bench', -1671.3, 68.2, 1382.6, 2.392),
+    ('bench', -1667.05, 68.26, 1385.85, 2.661),
     ('bench', -1638.61, 70.21, 1357.6, -1.07),
 ]
 KIOSK_AT = (-1657.8, 70.1, 1368.1)                            # on the sloping square its base clears the high side
@@ -108,13 +104,54 @@ def open_plaza(A, houses=20.0, clutter=19.0):
     for b in A['buildings']:
         if 'quiosco' in M[int(b[0])]['path']: b[1:4] = KIOSK_AT
     A['buildings'] = [b for b in A['buildings'] if M[int(b[0])].get('style') == 'plaza' or math.hypot(b[1] - KIOSK[0], b[3] - KIOSK[1]) > 60 or gap(b) > houses]
-    ours = {(round(t[1], 1), round(t[3], 1)) for t in PLAZA_THINGS}
+    ours = {(round(t[1], 1), round(t[3], 1)) for t in PLAZA_THINGS} | {(-1661.3, 1385.0), (-1669.2, 1380.5), (-1665.5, 1383.3), (-1665.6, 1383.3), (-1662.2, 1388.4), (-1667.3, 1386.3), (-1675.0, 1378.6), (-1636.5, 1362.7)}
     A['props'] = [q for q in A['props'] if math.hypot(q[1] - KIOSK[0], q[3] - KIOSK[1]) > (clutter if M[int(q[0])]['kit'] not in ('prop_lamp', 'prop_traffic_light') else 15.0) + 4 * (M[int(q[0])]['kit'] == 'prop_car')
                   and (round(q[1], 1), round(q[3], 1)) not in ours]
     find = lambda kit, i=0: [j for j, m in enumerate(M) if m['kit'] == kit][i]
     for kind, x, y, z, yaw in PLAZA_THINGS:
-        A['props'].append([find('prop_bench') if kind == 'bench' else find('prop_tree_plaza'), x, y, z, yaw, 1.0 if kind == 'bench' else .7])
-    print(f'[houses] the square: {n - len(A["buildings"])} houses and {k + len(PLAZA_THINGS) - len(A["props"])} things cleared, {len(PLAZA_THINGS)} benches and trees set')
+        A['props'].append([find('prop_bench'), x, y, z, yaw, 1.0])
+    print(f'[houses] the square: {n - len(A["buildings"])} houses and {k + len(PLAZA_THINGS) - len(A["props"])} things cleared, {len(PLAZA_THINGS)} benches set')
+
+
+def squares(A, per_square=11):
+    """Where groups of friends stand talking in front of the churches and town halls and around the kiosk: A['meeting'] =
+    [x, y, z, yaw] per person, off the roads, clear of houses and things (NpcPlaces puts people there now and then)."""
+    M, rng = A['models'], np.random.default_rng(7)
+    P, W = [], []
+    for r in json.load(open(os.path.join(ROOT, 'assets', 'world', 'roads.json')))['roads']:
+        q = np.array(r['pts'], float)
+        for a, b in zip(q, q[1:]):
+            n = max(1, int(np.linalg.norm(b - a) / 2))
+            P += [a + (b - a) * t / n for t in range(n)]; W += [r['hw']] * n
+    P, W = np.array(P), np.array(W); T = cKDTree(P[:, [0, 2]])
+
+    def gap(b, x, z):
+        m = M[int(b[0])]; dx, dz = x - b[1], z - b[3]; c, s = math.cos(b[4]), math.sin(b[4])
+        lx, lz = (dx * c - dz * s) / b[5], (dx * s + dz * c) / b[5]
+        return math.hypot(max(m['min'][0] - lx, lx - m['max'][0], 0), max(m['min'][2] - lz, lz - m['max'][2], 0)) * b[5]
+
+    out, middles = [], []
+    for b in [b for b in A['buildings'] if M[int(b[0])].get('style') == 'plaza']:
+        m = M[int(b[0])]; kiosk = 'quiosco' in m['path']; c, s = math.cos(b[4]), math.sin(b[4])
+        near = [q for q in A['buildings'] + A['props'] if math.hypot(q[1] - b[1], q[3] - b[3]) < 75]
+        got = 0
+        for _ in range(400):
+            if got == per_square: break
+            if kiosk:
+                a, r = rng.uniform(0, math.tau), rng.uniform(17, 30); x, z = b[1] + r * math.cos(a), b[3] + r * math.sin(a)
+            else:
+                u, v = rng.uniform(m['min'][0], m['max'][0]) * b[5], m['max'][2] * b[5] + rng.uniform(3, 17); x, z = b[1] + u * c + v * s, b[3] - u * s + v * c
+            j = T.query_ball_point((x, z), 20)
+            if j and (np.hypot(P[j][:, 0] - x, P[j][:, 2] - z) - W[j]).min() < 2.2: continue
+            if any(math.hypot(x - q[0], z - q[1]) < 4.5 for q in middles) or any(gap(q, x, z) < 1.5 for q in near): continue
+            middles.append((x, z)); got += 1
+            n = int(rng.choice([2, 2, 3, 4])); a0 = rng.uniform(0, math.tau); rad = {2: .45, 3: .6, 4: .72}[n]
+            for i in range(n):
+                a = a0 + math.tau * i / n + rng.uniform(-.15, .15)
+                px, pz = x + rad * math.sin(a), z + rad * math.cos(a)
+                out.append([round(px, 2), round(b[2], 2), round(pz, 2), round(a + math.pi, 3)])
+    A['meeting'] = out
+    print(f'[houses] {len(middles)} groups of friends in the squares, {len(out)} people')
 
 
 def main():
@@ -164,6 +201,9 @@ def main():
     A['models'] = base
     clear_roads(A)
     open_plaza(A)
+    squares(A)
+    for m in A['models']:                                      # the game's own cast-iron bench (tools/festival/build_street.py), at a height to sit on
+        if m['kit'] == 'prop_bench': m.update(path='res://assets/models/props/own/banca.glb', min=[-0.78, 0.0, -0.33], max=[0.78, 0.88, 0.28])
     json.dump(A, open(AREA, 'w'), indent=1)
     st = {}
     for key, k in chosen.values(): st[C[key][k]['style']] = st.get(C[key][k]['style'], 0) + 1

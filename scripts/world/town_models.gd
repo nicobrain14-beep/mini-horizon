@@ -68,6 +68,7 @@ extends Node3D
 const GLASS_PATH := "res://assets/models/buildings/glass.json"
 const GLASS_SHADER := preload("res://assets/shaders/window_glass.gdshader")
 const FOOTPRINTS_PATH := "res://assets/models/buildings/footprints.json"
+const OWN_PROPS_DIR := "res://assets/models/props/own/"      # made by tools/festival/build_street.py, with the KitMaterials
 const LIBRARY_PATH := "res://assets/models/buildings/library.json"
 const PAINT_SHADER := preload("res://assets/shaders/house_paint.gdshader")
 const CASA_DIR := "res://assets/models/casas/"          ## the game's own houses (tools/buildings/build_casas.py)
@@ -496,6 +497,8 @@ func _mesh(index: int, path: String) -> Mesh:
 				if _casa_mat == null:
 					_casa_mat = casa_material()
 				mesh.surface_set_material(0, _casa_mat)
+			elif path.begins_with(OWN_PROPS_DIR):
+				mesh = KitMaterials.mesh(path)
 			if _paint.has(path) and mesh is ArrayMesh:
 				mesh = _painted(mesh, String(_paint[path]))
 		node.free()

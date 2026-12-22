@@ -11,7 +11,7 @@ const WAITING: Array[String] = ["Idle", "Idle_FoldArms", "Idle_Talking", "Idle_T
 ## Cheering: jumps, waves, fists up, dances.
 const CHEERING: Array[String] = ["Yes", "Jump", "cmu_113_27", "cmu_111_37", "cmu_141_16", "Dance", "cmu_113_04", "Yes"]
 
-@export var people: int = 14
+@export var people: int = 20
 @export var spread_back: float = 34.0          ## metres of road before the start line with people
 @export var spread_ahead: float = 14.0         ## ...and after it
 @export var step_back_from_road: Vector2 = Vector2(2.6, 6.5)   ## metres from the road's edge (min, max)
